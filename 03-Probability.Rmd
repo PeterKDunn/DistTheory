@@ -11,11 +11,11 @@ source("R/SetColours.R")
 Upon completion of this chapter you should be able to:
 
 * understand the concepts of probability, and apply rules of probability.
-* define probability from using different methods and apply them to compute probabilities in various situations.
+* define probability using different methods and apply them to compute probabilities in various situations.
+* use combinations and permutations to compute the probabilities of various events involving counting problems.
 * apply the concepts of conditional probability and independence.
 * differentiate between mutually exclusive events and independent events.
 * apply Bayes' Theorem.
-* use combinations and permutations to compute the probabilities of various events involving counting problems.
 :::
 
 
@@ -42,13 +42,18 @@ While the outcome of any instance of a random process is unknown, the possible o
 
 ## Sample spaces {#SampleSpaces}
 
-When talking about probability, the [*universal set*](#def:UniversalSet) is the set of all possible outcomes that can result from a random process, and is usually denoted  $S$, $\Omega$ or $U$.
-In probability, a sample space is a special case of a universal set.
-The universal set is 'all things we care about', whereas the sample space is 'all outcomes that can occur'.
+In set theory, the [*universal set*](#def:UniversalSet) contains all the elements under consideration.
+In probability, this role is played by the *sample space*: the set of all possible outcomes of a random process.
 
 
 ::: {.definition #SampleSpace name="Sample space"}
-A *sample space* (or *event space*, or *outcome space*)\index{Sample space} for a random process is a set of all possible outcomes from a random process, usually denoted by\ $U$ (for the 'universal set'), $S$ or\ $\Omega$.
+A *sample space* (or *outcome space*)\index{Sample space} is the set of all possible outcomes of a random process.
+It is usually denoted by\ $S$ or\ $\Omega$ (sometimes\ $U$, for the 'universal set').
+:::
+
+
+::: {.definition #SamplePoint name="Sample point"}
+Each element of a sample space is called a *sample point*\index{Sample points} (or an *outcome*).
 :::
 
 
@@ -77,31 +82,26 @@ The sample space is *continuous* (see Example\ \@ref(exm:HeightsOfPeople)).
 :::
 
 
-Sample spaces can also be a *mixture* of discrete and continuous sample spaces.\index{Sample space!mixed}
-In these sample spaces, part of the sample space is discrete, and part is continuous.
-The most common example is when the discrete component refers to\ $0$ and the continuous part refers to the positive real numbers\ $\mathbb{R}$.
+Sometimes outcomes have both a discrete and a continuous character.\index{Sample space!mixed}
+The most common example is a quantity that is either *exactly*\ $0$, or any positive real number.
+The sample space is then $[0, \infty)$; what is 'mixed' is how probability is assigned over that sample space: a positive probability at exactly\ $0$, and a density (Sect.\ \@ref(PDFs)) over the positive values.
 
 
-:::{.example #MixedSampleSpace name="Mixed sample space"}
+:::{.example #MixedSampleSpace name="Rainfall: discrete and continuous parts"}
 Consider the random process where we observe the rainfall recorded on any given day, $R$.
 
 If no rain falls, the rainfall recorded is exactly $R = 0$; this is the discrete component.
-However, if rain does fall, the *exact* amount cannot be recorded exactly; this is the continuous component.
+However, if rain does fall, the amount can be any positive real; this is the continuous component.
 
-The sample space is
-$$
-  S = \{0\}\cup \mathbb{R}.
-$$
-The sample space is *mixed*.
+The sample space is $[0, \infty)$.
+The probability distribution on it is mixed: a positive probability at exactly zero, and a density over the positive values.
 :::
 
 
 ## Events {#Events}
 \index{Event}
 
-### Simple events {#SimpleEvents}
-
-While\index{Events!simple} the sample space defines the set of *all* possible outcomes, usually we are interested in just some of those elements of the sample space.
+While the sample space defines the set of *all* possible outcomes, usually we are interested in just some of the sample points.
 Events are *subsets*\index{Set operations!subset} of the sample space (and hence are also sets).
 
 
@@ -153,6 +153,17 @@ That is, $T = \varnothing$.\index{Empty set}
 :::
 
 
+An important concept is that of an *occurrence* of an event.
+
+
+::: {.definition #Occurrence name="Occurrence"}
+An event $A$ *occurs*\index{Occurrence} on a particular trial of a [random process](#def:RandomProcess)\index{Random process} if the outcome of that trial is an element of\ $A$.
+:::
+
+
+### Simple events {#SimpleEvents}
+
+
 ::: {.definition #ElementaryEvent name="Simple (elementary) event"}
 In a sample space with a finite or countable infinite number of elements, an *simple event* (or a *elementary event*)\index{Events!simple} is an event with one sample point, that cannot be decomposed into smaller events.
 :::
@@ -167,18 +178,13 @@ The six simple events are:
 $$
 \begin{array}{lll}
    E_1 = \{1\}\ \text{(i.e., roll a 1)};  & E_2 = \{2\}\ \text{(i.e., roll a 2)};  & E_3 = \{3\}\ \text{(i.e., roll a 3)}; \\
-   E_2 = \{4\}\ \text{(i.e., roll a 4)};  & E_5 = \{5\}\ \text{(i.e., roll a 5)};  & E_6 = \{6\}\ \text{(i.e., roll a 6)}.
+   E_4 = \{4\}\ \text{(i.e., roll a 4)};  & E_5 = \{5\}\ \text{(i.e., roll a 5)};  & E_6 = \{6\}\ \text{(i.e., roll a 6)}.
 \end{array}
 $$
 :::
 
 
-An important concept is that of an *occurrence* of an event.
 
-
-::: {.definition #Occurrence name="Occurrence"}
-An event $A$ *occurs*\index{Occurrence} on a particular trial of a [random process](#def:RandomProcess)\index{Random process} if the outcome of the trial is an element of the subset\ $A$ from the random process.
-:::
 
 
 ### Compound events {#CompoundEvents}
@@ -188,7 +194,7 @@ These are called *compound events*.\index{Events!compound}
 
 
 ::: {.definition #CompoundEvents name="Compound event"}
-A collection of simple events is called a *compound event*.
+A *compound event* is an event containing more than one sample point; equivalently, a union of two or more simple events.
 :::
 
 
@@ -202,11 +208,11 @@ Consider observing the outcome on a single roll of a die, as shown in Example\ \
 Define the event $T$ as 'numbers divisible by\ $3$' and event $D$ as 'numbers divisible by\ $2$'. 
 $T$ and $D$ are compound events:
 $$
-   T =\{E_3, E_6\} = \{3, 6 \}
+   T = E_3\cup E_6 = \{3, 6 \}
    \quad
    \text{and}
    \quad
-   D = \{E_2, E_4, E_6\} = \{2, 4, 6 \}.
+   D = E_2\cup E_4\cup E_6 = \{2, 4, 6 \}.
 $$
 :::
 
@@ -223,7 +229,7 @@ That is, Events $A$ and $B$ are *mutually exclusive* if the corresponding sets a
 
 
 ```{r CompareLanguage, echo=FALSE}
-languageCompare <- array( dim = c(10, 3) )
+languageCompare <- array( dim = c(11, 3) )
 
 colnames(languageCompare) <- c("Set theory",
                                "Probability",
@@ -232,33 +238,36 @@ colnames(languageCompare) <- c("Set theory",
 languageCompare[1, ] <- c("Set",
                           "Event",
                           "")
-languageCompare[2, ] <- c("Element of set $x \\in A$",
-                          "Simple events",
+languageCompare[2, ] <- c("Element of set $x \\in S$",
+                          "Sample point/outcome",
+                          "$1$")
+languageCompare[3, ] <- c("Singleton $\\{x\\}$",
+                          "Simple event",
                           "$\\{1\\}$")
-languageCompare[3, ] <- c("Universal set, $U$",
+languageCompare[4, ] <- c("Universal set, $U$",
                           "Sample space, $S$",
                           "$\\{1, 2, 3, 4, 5, 6\\}$")
-languageCompare[4, ] <- c("Subset $A\\subseteq S$",
+languageCompare[5, ] <- c("Subset $A\\subseteq S$",
                           "$A$ is an event in $S$",
                           "")
-languageCompare[5, ] <- c("Union $A\\cup B$",
+languageCompare[6, ] <- c("Union $A\\cup B$",
                           "$A$ \\textbf{or} $B$",
                           "$\\{1, 2, 3, 6\\}$")
-languageCompare[6, ] <- c("Intersection $A\\cap B$",
+languageCompare[7, ] <- c("Intersection $A\\cap B$",
                           "$A$ \\textbf{and} $B$",
                           "$\\{1\\}$")
-languageCompare[7, ] <- c("Complement $A^c$",
+languageCompare[8, ] <- c("Complement $A^c$",
                           "Not $A$",
                           "$\\{4, 5, 6\\}$")
-languageCompare[8, ] <- c("Empty set $\\varnothing$",
+languageCompare[9, ] <- c("Empty set $\\varnothing$",
                           "Impossible event",
                           "")
-languageCompare[9, ] <- c("Disjoint sets",
+languageCompare[10, ] <- c("Disjoint sets",
                           "Mutually exclusive events",
                           "")
-languageCompare[10, ] <- c("Set difference $A\\setminus B$",
+languageCompare[11, ] <- c("Set difference $A\\setminus B$",
                            "$A$ occurs, but not $B$",
-                           "")
+                           "$A\\setminus B = \\{2, 3\\}$")
 if( knitr::is_latex_output() ) {
   knitr::kable(languageCompare,
                format = "latex",
@@ -629,8 +638,7 @@ These axioms formally define the rules that apply to all probabilities.
 
 
 ::: {.tipBox .tip data-latex="{iconmonstr-info-6-240.png}"}
-An **axiom** is a self-evident truth that does not require proof, or cannot be proven.
-They form the starting point for building further proofs.
+An **axiom** is a statement accepted without proof, as a starting point from which other results are derived.
 :::
 
 
@@ -648,6 +656,8 @@ Kolmogorov's three axioms of probability are:
 $$
       \Pr(A_1 \cup A_2) = \Pr(A_1) + \Pr(A_2).
 $$
+Kolmogorov's third axiom actually requires countable additivity: for any sequence of mutually exclusive events $A_1, A_2, \dots$, $\Pr(\bigcup_i A_i)=\sum_i \Pr(A_i)$. 
+The two-event version suffices for finite sample spaces.
 :::
 \index{Axioms of probability|)}
 
@@ -677,10 +687,8 @@ We give two examples of using the axiom to prove these results.
 ::: {.example #CompRule name="Empty sets"}
 For the empty set $\varnothing$: $\Pr(\varnothing) = 0$.\index{Empty set}
 
-While this may appear 'obvious', it is not one of the three axioms.
-By definition, the empty set $\varnothing$ contain no outcomes; hence $\varnothing \cup A = A$ for any event $A$; the two events are [mutually exclusive](#def:MutuallyExclusive).
-
-So, $\varnothing\cap A = \varnothing$ by the definition of the intersection, as $\varnothing$ and $A$ are mutually exclusive.
+By definition, the empty set $\varnothing$ contains no outcomes.
+Hence, for any event\ $A$, $\varnothing\cap A = \varnothing$ (by the definition of intersection), so $\varnothing$ and\ $A$ are [mutually exclusive](#def:MutuallyExclusive).
 Hence, by the [third axiom](#def:ThreeAxioms)
 \begin{equation}
    \Pr(\varnothing\cup A) = \Pr(\varnothing) + \Pr(A).
@@ -751,17 +759,18 @@ Methods for carefully counting the number of elements in events and sample space
 
 ### Relative frequency (empirical) approach {#EmpiricalApproach}
 
-The mathematical definition\index{Probability!relative frequency probability} of probability through our axioms describe the *properties* of a probability measure. 
+The axioms\index{Probability!relative frequency probability} describe the *properties* of a probability, but not how to find one.
 The classical definition of probability naturally satisfies these axioms, but requires equally-likely outcomes in the sample space\ $S$.
 
 However, outcomes are rarely equally likely; the probability of 'receiving rain tomorrow' is not always the same as the probability of 'not receiving rain tomorrow'.
 When a random process can be repeated many times, counting the number of times the event of interest occurs means we can compute the *proportion* of times the event occurs.
-Mathematically, if the random process is repeated\ $n$ times, and event\ $E$ occurs in\ $m$ of these ($m < n$), then the *probability* of the event occurring is
+Suppose the random process is repeated\ $n$ times, independently and under the same conditions, and event\ $E$ occurs in\ $m_n$ of these repetitions (so $0 \le m_n \le n$).
+Then the relative frequency $m_n/n$ estimates the probability of\ $E$:
 $$
-   \Pr(E) = \lim_{n\to\infty} \frac{m}{n}.
+   \Pr(E) \approx \frac{m_n}{n}\quad\text{for large $n$}.
 $$
-In practice, $n$ needs to be very large, and the repetitions need to be random, to compute relative frequency probabilities with accuracy.
-In practice then, only approximate probabilities can be found (since\ $n$ can only ever be finite in practice).
+The estimate generally improves as\ $n$ increases; this idea is made precise by the *Law of Large Numbers* (Sect.\ \@ref(SimulationTheoryDemo)).
+Since\ $n$ is always finite in practice, only approximate probabilities can be found.
 
 This is the *relative frequency* (or *empirical*) approach to probability.
 
@@ -771,7 +780,7 @@ Crashing thousands of cars is not a financially viable way to estimate the proba
 Fortunately, car manufacturers can crash a small numbers of cars to get a very approximate indications of the probabilities of correct air bag deployment.
 Sometimes, computer simulations can be used to approximate the probabilities.
 
-Again, the definition assigns a probability of\ $0$ to an event that *never* occurs (i.e., $E$ corresponds to an *impossible* event), and\ $1$ to an event that is *certain* to occur (i.e., $E$ is equivalent to the universal set), as $n\to\infty$.
+Again, the definition assigns a probability of\ $0$ to an event that *never* occurs (i.e., $E$ corresponds to an *impossible* event), and\ $1$ to an event that is *certain* to occur (i.e., $E$ is the sample space\ $S$).
 The relative frequency approach conforms to the restriction on probabilities as numbers between\ $0$ and\ $1$ inclusive, a result that follows from the three axioms of probability.
 
 
@@ -787,7 +796,7 @@ The relative frequency approach can be used to *estimate* the probabilities of d
    &\approx \frac{33}{200\,745} = 0.000164,
 \end{align*}
 where '$\approx$' means 'approximately equal to'.
-The estimated *probability* of contracting polio in the control group is about 3.5 times greater than in the control group.
+The estimated *probability* of contracting polio in the control group is about 3.5 times greater than in the vaccinated group.
 The precision of these sample estimates could be quantified by producing a confidence interval\index{Confidence interval} for the proportions.
 :::
 
@@ -953,12 +962,12 @@ The basic counting principle is the *multiplication rule*.
 
 
 :::{.definition #MultiplicationRule name="Multiplication rule"}
-If Event\ 1 has $m_1$\ possible outcomes, and Event\ 2 has $m _2$\ possible outcomes, then the total number of combined outcomes is $m_1\times m_2$.
+If one operation can be performed in $m_1$ ways and, for each of these, a second operation can be performed in $m_2$ ways, then the two operations together can be performed in $m_1\times m_2$ ways.
 :::
 
 
 The principle can be extended to any number of events.
-For three sets of events with\ $m_1$, $m_2$ and\ $m_3$ outcomes respectively, the number of distinct triplets containing one element from each set is $m_1\times m_2\times m_3$.
+For three operations with\ $m_1$, $m_2$ and\ $m_3$ outcomes respectively, the number of distinct triplets containing one element from each set is $m_1\times m_2\times m_3$.
 
 
 :::{.example #CountingElements2 name="Counting elements"}
@@ -1010,15 +1019,8 @@ $n$-factorial is denoted\ $n!$, and is defined as
 $$
   n! = n\times(n - 1)\times (n - 2)\times\cdots\times 1,
 $$
-for integer $n \ge 0$.
-By definition, $0! = 1$.
+for positive integers $n$, and $0! = 1$ by definition.
 :::
-
-::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
-As noted, $0! = 1$ by definition.
-With this definition, many formulas apply for all valid choices of\ $n$ and\ $r$.
-:::
-
 
 ::: {.softwareBox .software data-latex="{iconmonstr-laptop-4-240.png}"}
 In **R**, $n!$ is found using `factorial(n)`.
@@ -1046,6 +1048,128 @@ $$
 Notice that the top line did not need evaluation.
 This trick is often used to simplify factorials.
 :::
+
+
+
+### Permutations {#PermutationSelectWithoutReplacement}
+
+Permutations concern selecting elements from a fixed number of elements without replacement, where the order of selection is important.\index{Selecting!without replacement}
+
+
+:::{.definition #Permutations name="Permutations"}
+A *permutation* is an *ordered* selection of elements (without replacement).\index{Permutation}
+:::
+
+As an example, suppose eight competitors compete in a swimming race, and Gold, Silver and Bronze medals for first, second and third place are awarded.
+There are\ $8$ people to whom the gold medal can be awarded; then, there are\ $7$ people to whom the silver can be awarded; and there are\ $6$ for the bronze.
+There is no replacement; once a person is awarded a Gold medal, the same competitor cannot also win Silver or Bronze. 
+In total, there are
+$$
+  8\times 7\times 6 = 336
+$$
+ways to award the three medals.
+Permutations are appropriate, since the order is important; awarding a Silver medal to the first-place competitor would not be received well!
+
+Permutations and combinations are used to count outcomes when selections are made from a fixed number of elements, without replacement.
+If the order of selection *is* important, *permutations* are appropriate.\index{Permutations}
+If the order of selection *is not* important, *combinations* are appropriate.\index{Combinations}
+
+
+::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
+This may help you remember when to use combinations and permutations: 
+
+* **P**ermutations are used when **p**osition (i.e., order of selection) is important.
+* **C**ombinations are used when dealing **c**ards, when order is not important.
+:::
+
+
+Sometimes, we need to select without replacement, but we do not need to select all elements of the sample space.
+Instead, consider a finite, discrete sample space\ $S$ with\ $n$ distinct elements again where we wish to count the number of *permutations* of size\ $r\le n$ that can be drawn from\ $S$, when selected items *cannot* be reselected ('*without* replacement').\index{Selecting!without replacement}
+
+As before, there are\ $n$ options for the first item selected, and\ $n - 1$ options for the second item selected, since the element selected first *cannot* be re-selected.
+The same idea applies for all\ $r$ elements.
+Therefore, the number of permutations of size\ $r$, when selection is *without* replacement, is (using the *multiplication rule* in Def.\ \@ref(def:MultiplicationRule) and the idea in Example\ \@ref(exm:FactorialTrick)):
+$$
+   n \times (n - 1)\times (n - 2)\times\cdots\times (n - r + 1) 
+   = \frac{n!}{(n - r)!}.
+$$
+
+
+:::{.definition #PermutationFormula name="Permutation"}
+The number of permutations of $r$\ elements drawn from $n$\ elements, where order *is* important, is
+$$
+  P^n_r
+  = \frac{n!}{(n - r)!}
+$$
+when elements are selected without replacement.\index{Selecting!without replacement}
+:::
+
+::: {.notationBox .notation data-latex="{iconmonstr-infinity-8-240.png}"}
+Notation for permutations varies.
+Other notation for permutations include $nPr$, $^nP_r$, $P_r^n$ or $P(n,r)$.
+In this book, we use $P^n_r$.
+:::
+
+
+::: {.example #ChooseDigits name="Selecting digits"}
+Consider the set of integers $\{1, 3, 5, 7\}$ (chosen so that all products, and all quotients, are distinct).
+Choose two numbers, *without replacement*; call the first $a$ and the second $b$.
+If we then compute $a\times b$, then $\binom{4}{2} = 6$ answers are possible since the *selection order is not important* (e.g., $3 \times 7$ gives the *same* answer as $7 \times 3$).\smallskip
+
+However, if we compute $a\div b$, then $P^4_2 = 12$ answers are possible, since the *selection order is important* (e.g., $3 \div 7$ gives a *different* answer than $7 \div 3$).
+:::
+
+
+<!-- I removed itemising here, as we had things that could be misinterpreted, like  - factorial(n) --> 
+::: {.softwareBox .software data-latex="{iconmonstr-laptop-4-240.png}"}
+No **R** function exists for computing the *number* of permutations, but two options for computing the value of $P^n_r$ are 
+`   factorial(n) / factorial(n - r)`  
+and  
+`   prod( n : (n - r + 1) )`  
+(`prod()` computes the *product* of all given elements).
+
+For example, 
+$$
+   P^{12}_3 =\frac{12\times 11\times 10\times 9!}{9!} = 12\times 11\times 10 = 1320,
+$$
+where `n = 12` and ` r = 3`, could be computed as follows:
+
+```{r}
+factorial(12) / factorial(12 - 3)
+prod(10 : 12)
+```
+:::
+
+
+Some common properties of permutations are given below.
+
+:::::: {.cols data-latex=""}
+::: {.col data-latex="{0.24\textwidth}"}
+
+* $\displaystyle P^n_n = n!$.
+* $\displaystyle P^n_0 = 1$.
+* $\displaystyle P^n_1 = n$.
+* $\displaystyle P^n_r = r!\binom{n}{r}$.
+* $\displaystyle P^n_{n - 1} = n!$.
+
+:::
+
+::: {.col data-latex="{0.025\textwidth}"}
+\ 
+<!-- an empty Div (with a white space), serving as
+a column separator -->
+:::
+
+::: {.col data-latex="{0.65\textwidth}"}
+
+* $\displaystyle\frac{P^n_r}{P^n_{r - 1}} = n - r + 1$.
+* $\displaystyle P^n_r = P^{n - 1}_r + r \times P^{n - 1}_{r - 1}$.
+* $\displaystyle P^n_r = n \times P^{n - 1}_{r - 1} = n \times (n - 1) \times P^{n - 2}_{r - 2}$, and so on.
+
+:::
+
+::::::
+
 
 
 
@@ -1077,12 +1201,12 @@ So, if we wish to deal\ $5$ cards in total, the pattern continues; the number of
 $$
    52\times 51\times 50\times 49\times 48 = 311\,875\,200.
 $$
-However, *many of these combinations are the same* if the order is not important.
-For instance, two of these $311\,875\,200$ combinations are 
+However, *many of these ordered deals give the same hand* if the order is not important.
+For instance, two of these $311\,875\,200$ ordered combinations are 
 $$
-  \{3\spadesuit, 5\heartsuit, Q\heartsuit, 2\heartsuit, 4\clubsuit\}
+  (3\spadesuit, 5\heartsuit, Q\heartsuit, 2\heartsuit, 4\clubsuit)
   \qquad\text{and}\qquad 
-  \{2\heartsuit, Q\heartsuit, 5\heartsuit, 3\spadesuit, 4\clubsuit\}.
+  (2\heartsuit, Q\heartsuit, 5\heartsuit, 3\spadesuit, 4\clubsuit).
 $$
 as given above.
 However, since the order is which the cards are dealt is not important, they should not be counted separately.
@@ -1099,10 +1223,9 @@ More generally, consider a finite, discrete sample space\ $S$ with\ $n$ distinct
 There are\ $n$ possible ways to select the first element; and then $n - 1$ ways to select the next element (by the multiplication rule), and so on.
 If we wish to select\ $r$ elements in total, the pattern continues; the number of ways to select\ $r$ elements from\ $n$ elements, without replacement, is
 $$
-   n\times (n - 1)\times (n - 2) \times\cdots\times (n - (r + 1))
+   n\times (n - 1)\times (n - 2) \times\cdots\times (n - r + 1)
 $$
-However, there are $r!$ ways for\ $r$ cards to be selected in any order.
-This is called a *combination*.
+This is $P^n_r$. However, each selection of\ $r$ elements can be ordered in $r!$ ways, so the number of combinations is $P^n_r/r!$.
 
 
 
@@ -1119,6 +1242,13 @@ when elements are selected without replacement.\index{Selecting!without replacem
 ::: {.notationBox .notation data-latex="{iconmonstr-infinity-8-240.png}"}
 Notation for combinations varies.
 Other notation for combinations include $nCr$, $C^n_r$, ${}^nC_r$, or $C(n,r)$.
+In this book, we use $\binom{n}{r}$ (read '$n$ choose $r$').
+:::
+
+
+::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
+As noted, $0! = 1$ by definition.
+With this definition, many formulas apply for all valid choices of\ $n$ and\ $r$.
 :::
 
 
@@ -1143,7 +1273,7 @@ A *list* of all combinations of `n` elements, `r` at a time is given by `combn(n
 :::{.example #CombinationOzLotto name="Oz Lotto combinations"}
 In *Oz Lotto*, players select seven numbers from 47, and try to match these with seven randomly selected numbers.
 The order in which the seven numbers are selected in not important, so *combinations*) are appropriate.
-That is, if winning numbers are drawn in the order $\{1, 2, 3, 4, 5, 6, 7\}$, this is effectively the same as if they were drawn in the order $\{7, 2, 1, 3, 4, 6, 5\}$.\smallskip
+That is, if winning numbers are drawn in the order $(1, 2, 3, 4, 5, 6, 7)$, this is effectively the same as if they were drawn in the order $(7, 2, 1, 3, 4, 6, 5)$.\smallskip
 
 The number of options for players to choose from is, using **R**:
 
@@ -1167,8 +1297,7 @@ Some common properties of combinations are given below.
 * $\displaystyle\binom{n}{n} = \binom{n}{0} = 1$.
 * $\displaystyle\binom{n}{1} = n$.
 * $\displaystyle\binom{n}{r} = \binom{n}{n - r}$.
-* $\displaystyle\binom{n}{r} + \binom{n}{r - 1} = \binom{n + 1}{r}$.
-* $\displaystyle\binom{n}{r} = 0$ if $r > n$ or $r < 0$.
+* $\displaystyle\binom{n}{r} = 0$ if $r > n$ or $r < 0$ by convention.
 :::
 
 ::: {.col data-latex="{0.025\textwidth}"}
@@ -1185,132 +1314,6 @@ a column separator -->
 :::
 
 ::::::
-
-
-### Permutations {#PermutationSelectWithoutReplacement}
-
-Like combinations, permutations concern selecting elements from a fixed number of elements without replacement; however, for permutations, the *order of selection is important*.\index{Selecting!without replacement}
-
-
-:::{.definition #Permutations name="Permutations"}
-A *permutation* is an *ordered* selection of elements (without replacement).\index{Permutation}
-:::
-
-As an example, suppose eight competitors compete in a swimming race, and Gold, Silver and Bronze medals for first, second and third place are awarded.
-There are\ $8$ people to whom the gold medal can be awarded; then, there are\ $7$ people to whom the silver can be awarded; and there are\ $6$ for the bronze.
-There is no replacement; once a person is awarded a Gold medal, the same competitor cannot also win Silver or Bronze. 
-In total, there are
-$$
-  8\times 7\times 6 = 336
-$$
-ways to award the three medals.
-Permutations are appropriate, since the order is important; awarding a Silver medal to the first-place competitor would not be received well!
-
-Permutations and combinations are used to count outcomes when selections are made from a fixed number of elements, without replacement.
-If the order of selection *is* important, *permutations* are appropriate.\index{Permutations}
-If the order of selection *is not* important, *combinations* are appropriate.\index{Combinations}
-
-
-::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
-This may help you remember when to use combinations and permutations: 
-
-* **P**ermutations are used when **p**osition (i.e., order of selection) is important.
-* **C**ombinations are used when dealing **c**ards, when order is not important.
-:::
-
-
-:::{.definition #PermutationFormula name="Permutation"}
-The number of permutations of $r$\ elements drawn from $n$\ elements, where order *is* important, is
-$$
-  P^n_r
-  = \frac{n!}{(n - r)!}
-$$
-when elements are selected without replacement.\index{Selecting!without replacement}
-:::
-
-
-Sometimes, we need to select without replacement, but we do not need to select all elements of the sample space.
-Instead, consider a finite, discrete sample space\ $S$ with\ $n$ distinct elements again where we wish to count the number of *permutations* of size\ $r\le n$ that can be drawn from\ $S$, when selected items *cannot* be reselected ('*without* replacement').\index{Selecting!without replacement}
-
-As before, there are\ $n$ options for the first item selected, and\ $n - 1$ options for the second item selected, since the element selected first *cannot* be re-selected.
-The same idea applies for all\ $r$ elements.
-Therefore, the number of permutations of size\ $r$, when selection is *without* replacement, is (using the *multiplication rule* in Def.\ \@ref(def:MultiplicationRule) and the idea in Example\ \@ref(exm:FactorialTrick)):
-$$
-   n \times (n - 1)\times (n - 2)\times\cdots\times (n - r + 1) 
-   = \frac{n!}{(n - r)!}.
-$$
-This number is denoted by $^nP_r$, and we write
-$$
-   P^n_r = n(n - 1)(n - 2)\ldots (n - r + 1) = \frac{n!}{(n - r)!}.
-$$
-This expression is referred to as *the number of permutations of\ $r$ elements from\ $n$ elements*.
-
-
-::: {.notationBox .notation data-latex="{iconmonstr-infinity-8-240.png}"}
-Notation for permutations varies.
-Other notation for permutations include $nPr$, $^nP_r$, $P_n^r$ or $P(n,r)$.
-:::
-
-
-::: {.example #ChooseDigits name="Selecting digits"}
-Consider the set of integers ${1, 3, 5, 7}$ (these prime integers have no common factors).
-Choose two numbers, *without replacement*; call the first $a$ and the second $b$.
-If we then compute $a\times b$, then $C^4_2 = 6$ answers are possible since the *selection order is not important* (e.g., $3 \times 7$ gives the *same* answer as $7 \times 3$).\smallskip
-
-However, if we compute $a\div b$, then $P^4_2 = 12$ answers are possible, since the *selection order is important* (e.g., $3 \div 7$ gives a *different* answer than $7 \div 3$).
-:::
-
-
-<!-- I removed itemising here, as we had things that could be misinterpreted, like  - factorial(n) --> 
-::: {.softwareBox .software data-latex="{iconmonstr-laptop-4-240.png}"}
-No **R** function exists for computing the *number* of permutations, but two options for computing the value of $^nP_r$ are  
-`   factorial(n) / factorial(n - r)`  
-and  
-`   prod( n : (n - r + 1) )`  
-(`prod()` computes the *product* of all given elements).
-
-For example, 
-$$
-   P^{12}_3 =\frac{12\times 11\times 10\times 9!}{9!} = 12\times 11\times 10 = 1320,
-$$
-where `n = 12` and ` r = 3`, could be computed as follows:
-
-```{r}
-factorial(12) / factorial(12 - 3)
-prod(10 : 12)
-```
-:::
-
-
-Some common properties of permutations are given below.
-
-:::::: {.cols data-latex=""}
-::: {.col data-latex="{0.24\textwidth}"}
-
-* $\displaystyle P^n_n = n!$.
-* $\displaystyle P^n_0 = 1$.
-* $\displaystyle P^n_1 = n$.
-* $\displaystyle P^n_r = r!\, C^n_r$.
-* $\displaystyle P^n_{n - 1} = n!$.
-
-:::
-
-::: {.col data-latex="{0.025\textwidth}"}
-\ 
-<!-- an empty Div (with a white space), serving as
-a column separator -->
-:::
-
-::: {.col data-latex="{0.65\textwidth}"}
-
-* $\displaystyle\frac{P^n_r}{P^n_{r - 1}} = n - r + 1$.
-* $\displaystyle P^n_r = P^{n - 1}_r + r \times P^{n - 1}_{r - 1}$.
-* $\displaystyle P^n_r = n \times P^{n - 1}_{r - 1} = n \times (n - 1) \times P^{n - 2}_{r - 2}$, and so on.
-
-:::
-
-::::::
-
 
 
 :::{.example #PermAndCombSizes name="Permutations and combinations"}
@@ -1331,20 +1334,21 @@ However, if the order *was* important, then the two hands are different, and bot
 
 As a larger example:
 ```{r}
-# The number of *combinations* of r = 3 items from n = 20:
+# The number of *combinations* of r = 3 items from n = 10:
 choose(10, 3)
 
-# The number of *permutations* of r = 3 items from n = 20:
+# The number of *permutations* of r = 3 items from n = 10:
 choose(10, 3) * factorial(3)
 ```
 :::
+
 
 ## Assigning probabilities: continuous sample spaces {#AssignProbContinuous}
 
 ### Allocating probabilities {#AllocatingProbabilitiesContinuous}
 
 Events defined on a continuous sample space do not have elements that can be counted (Sect.\ \@ref(InfiniteSets)), so different methods are needed to compute probabilities in these situations.
-In fact, for a continuous sample space, the probability of observing any specific, individual outcome has probability\ $0$.
+In fact, for a continuous sample space, the probability of observing any specific, individual outcome is\ $0$ (when probability is described by a density (Sect.\ @ref(PDFs)).
 So, for a continuous sample space\ $S = \mathbb{R}$, the events
 \begin{align*}
    A &= \{x \in S \mid 10 < x < 20\},\\
@@ -1368,7 +1372,7 @@ $$
 $$
 where $x$ is the height in centimetres.
 We have assumed no height less than $50\cms$ (the shortest-ever recorded height of an adult female is greater than this) or greater than $300\cms$ (the tallest-ever recorded height of an adult female is less than this). 
-Since this is the sample space\ $S$, the probability of event\ $S$ is one (by the third axiom of probability; Sect.\ \@ref(ProbabilityAxioms)): we are certain that the height of any given woman is in\ $S$.
+Since this is the sample space\ $S$, the probability of event\ $S$ is one (by the second axiom of probability; Sect.\ \@ref(ProbabilityAxioms)): we are certain that the height of any given woman is in\ $S$.
 That is, the total probability over\ $S$ is one: every adult female is represented somewhere within\ $S$.
 
 Now consider how that total probability of one could be distributed to various ranges of heights.
@@ -1379,7 +1383,7 @@ The probability of finding an adult female with a height less than $150\cms$ (or
 Thus, the density will be close to zero below\ $150\cms$.
 
 Likewise, the probability of finding an adult female with a height greater than $300\cms$ (or $9\ft$ $10\inches$) is practically impossible.
-The density is very close to zero for heights exceeding\ $300\cms$.
+The density is zero for heights exceeding\ $300\cms$.
 
 The probability of finding an adult female with a height greater than $200\cms$ (or $6\ft$ $7\inches$) is unlikely but not impossible; only a little of the probability will be concentrated above\ $200\cms$.
 
@@ -1601,7 +1605,7 @@ For a continuous sample space, intervals of the sample space represent continuou
 ### Probability density functions {#PDFs}
 
 As the intervals become smaller, the graph showing the allocation of probability become smoother (Fig.\ \@ref(fig:HeightsConcentrationsSmooth)).
-This smooth curve, say $f(x)$, is called a *probability density function* (or PDF):\index{PDF} it shows the density (or concentration) of probability over various ranges of the sample space; for any interval $(a, b)$, the probability is $\Pr(a < X < b) = \int_a^b f(x)\, dx$.
+This smooth curve, say $f_X(x)$, is called a *probability density function* (or PDF):\index{PDF} it shows the density (or concentration) of probability over various ranges of the sample space; for any interval $(a, b)$, the probability is $\Pr(a < X < b) = \int_a^b f_X(x)\, dx$.
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
@@ -1610,19 +1614,15 @@ In discrete spaces, probabilities are summed; in continuous spaces, densities ar
 
 
 :::{.definition #PDFs name="Probability density function"}
-A function $f(x)$ defined over a sample space\ $S$ is a probability density function (PDF) if
+A function $f_X(x)$ defined over a sample space\ $S$ is a probability density function (PDF) if
 
-1. $f(x) \ge 0$ for all\ $x\in S$; and
-2. $\int_S f(x)\, dx = 1$.
+1. $f_X(x) \ge 0$ for all\ $x\in S$; and
+2. $\int_S f_X(x)\, dx = 1$.
 
-Then $\displaystyle \Pr(a < X < b) = \int_a^b f(x)\, dx$.
+Then $\displaystyle \Pr(a < X < b) = \int_a^b f_X(x)\, dx$.
 :::
 
 
-The *integral* over the sample space\ $S$ must equal one:
-$$
-   \int_S f(x)\,dx = 1.
-$$
 The vertical axis does not represent probabilities, and often is not given.
 
 
@@ -1660,39 +1660,29 @@ shadeNormal(out$x,
 ```
 
 
-With continuous sample spaces,\index{Sample space!continuous} the probability of observing an event\ $E$ is assigned to a region (subset) of the sample space\ $S$.
-The probability of event\ $E$ is\index{Event}
+With continuous sample spaces,\index{Sample space!continuous} the probability of an event\ $E$ (a region, or subset, of\ $S$) is found by integrating the PDF over that region:\index{Event}
 $$
-   \Pr(E) = \int_E f(x)\,dx.
+   \Pr(E) = \int_E f_X(x)\,dx.
 $$
-
-For continuous random variables, probabilities are computed by integrating a probability density function $f(x)$, which must satisfy:
+Probabilities found this way satisfy the three axioms of probability (Def.\ \@ref(def:ThreeAxioms)):
 
 1. **Non-negativity:**
-   *Integration* over any region of the sample space must never produce a negative value, and so $f(x) \ge 0$ for *all* values of $x$.
+   since $f_X(x)\ge 0$, $\Pr(E) = \int_E f_X(x)\,dx \ge 0$ for any event\ $E$.
 2. **Exhaustive:**
-   Over the whole sample space, the probability function must *integrate* to one:
-$$
-     \int_S f(x)\,dx = 1.
-$$
+   $\Pr(S) = \int_S f_X(x)\,dx = 1$.
 3. **Additivity:**
-   The probability of the union of any non-overlapping regions is the sum of the individual regions:
+   if $A_1$ and\ $A_2$ are mutually exclusive (non-overlapping) regions, then
 $$
-  \int_{A_1} f(x)\, dx + \int_{A_2} f(x)\, dx  = \int_{A_1 \cup A_2} f(x)\, dx.
-$$
-
-Using these axioms implies a probability function for some event\ $A$ is defined on the continuous sample space\ $S$ as
-$$
-   \Pr(X\in A) = \int_{A} f_X(x)\, dx.
+  \Pr(A_1\cup A_2) = \int_{A_1 \cup A_2} f_X(x)\, dx = \int_{A_1} f_X(x)\, dx + \int_{A_2} f_X(x)\, dx = \Pr(A_1) + \Pr(A_2).
 $$
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
-The probability function $f_X(x)$ does **not** give the probability of observing the value $X = x$.
-Because the sample space has an infinite number of elements, the probability of observing any single point is zero.
+The density function $f_X(x)$ does **not** give the probability of observing the value $X = x$.
+Because probability is spread over an interval by a density, the probability of any single point is zero.
 Instead, probabilities are computed for *intervals*.
 
-This implies that $f_X(x) > 1$ may be true for some values of $x$, provided the total area over the sample space is one.
+Since $f_X(x)$ is not a probability, $f_X(x) > 1$ is possible.
 :::
 
 
@@ -1730,8 +1720,8 @@ maxYear <- max(CR$Year)
 numYears <- maxYear - minYear + 1
 ```
 
-::: {.example #ChanceRain name="Subjective probability"}
-What is the likelihood of rain in Charleville (a town in western Queensland) during April?
+::: {.example #ChanceRain name="Subjective vs relative frequency"}
+What is the chance of rain in Charleville (a town in western Queensland) during April?
 Many farmers could give a subjective estimate of the probability based on their experience and the conditions on their farm.
 
 Using the classical approach to determine the probability is not possible.
@@ -1956,8 +1946,8 @@ The two events of interest are:
   P&: \text{The customer makes a purchase from the physical store; and}\\
   R&: \text{The customer requests a refund.}
 \end{align*}
-Using this notation, $\Pr(P) = 0.65$, and so $\Pr(P^c) = 0.35$ is the probability that a customer makes a purchase in a physical store.
-The value of $\Pr(R)$ (and hence $\Pr(R)$) *depends* on whether the purchase was made online or in-store.
+Using this notation, $\Pr(P) = 0.65$, and so $\Pr(P^c) = 0.35$ is the probability that a customer makes a purchase online.
+The value of $\Pr(R)$ (and hence $\Pr(R^c)$) *depends* on whether the purchase was made online or in-store.
 
 The situation can be considered as having two stages.
 Stage\ 1 is where the purchase was made (online, or in a physical store).
@@ -2190,8 +2180,10 @@ $$
 $$
 However, the *conditional probability* of receiving more than $30$\ mm, *given* that rainfall was recorded, is:
 $$
-   \Pr(W \mid  R) = \frac{\Pr(W \cap R)}{\Pr(R)} = \frac{\Pr(W)}{\Pr(R)} = \frac{`r round(Prob30, 4)`}{`r round(Prob0, 4)`} = `r round(CProb30, 3)`.
+   \Pr(W \mid  R) = \frac{\Pr(W \cap R)}{\Pr(R)} = \frac{\Pr(W)}{\Pr(R)}
 $$
+since $W\subseteq R$, $W\cap R = W$.
+Then $\Pr(W \mid  R) = \frac{`r round(Prob30, 4)`}{`r round(Prob0, 4)`} = `r round(CProb30, 3)`$.
 If we know rain has fallen, the probability that the amount was greater than $30$\ mm is `r round(CProb30, 3)`.
 Without this prior knowledge, the probability is $`r round(Prob30, 3)`$.
 :::
@@ -2204,7 +2196,7 @@ Without this prior knowledge, the probability is $`r round(Prob30, 3)`$.
 A consequence of Def.\ \@ref(def:ConditionalProb) is the following theorem.\index{Probability rules!general multiplication rule}
 
 :::{.theorem #GeneralMultRule name="General multiplication rule for probabilities"}
-For any events $A$ and $B$, the probability of the intersection of\ $A$ and\ $B$ is
+For events\ $A$ and\ $B$ with $\Pr(A) > 0$ and $\Pr(B) > 0$, the probability of the intersection of\ $A$ and\ $B$ is
 \begin{align*}
      \Pr(A\cap B)
      &= \Pr(A)\cdot \Pr(B \mid A)\\
@@ -2222,7 +2214,7 @@ $$
 
 :::{.example #MultiplicationCustomers name="General multiplication rule"}
 Consider again the probabilities in Example\ \@ref(exm:TreeSimple).
-We have $\Pr(P) = 0.05$; then:
+We have $\Pr(P) = 0.65$; then:
 \begin{align*}
   \Pr(R \mid P)    &= 0.05\quad\text{and so}\quad \Pr(R^c \mid P) = 0.95;\\
   \Pr(R \mid P^c)  &= 0.30\quad\text{and so}\quad \Pr(R^c \mid P^c) = 0.70.
@@ -2230,7 +2222,7 @@ We have $\Pr(P) = 0.05$; then:
 Using the general multiplication rule, 
 \begin{align*}
   \Pr(R \cap P)       &=   \Pr(R \mid P)     \times \Pr(P)   = 0.05\times 0.65 = 0.0325;\\ 
-  \Pr(R^c \cap P)     &=   \Pr(R^c \mid P)   \times \Pr(P)   = 0.95\times 0.65 = 0.6275;\\ 
+  \Pr(R^c \cap P)     &=   \Pr(R^c \mid P)   \times \Pr(P)   = 0.95\times 0.65 = 0.6175;\\ 
   \Pr(R \cap P^c)     &=   \Pr(R \mid P^c)   \times \Pr(P^c) = 0.30\times 0.35 = 0.105;\\ 
   \Pr(R^c \cap P^c)   &=   \Pr(R^c \mid P^c) \times \Pr(P^c) = 0.70\times 0.35 = 0.245.
 \end{align*}
@@ -2243,7 +2235,7 @@ $$
 $$
 We can then determine the probability that a customer was an online customer, *given* that a refund was requested
 $$
-  \Pr(P\mid R) = \frac{\Pr(P\cap R)}{\Pr(R)} = \frac{0.105}{0.1375} = 0.7636\dots.
+  \Pr(P^c\mid R) = \frac{\Pr(P^c\cap R)}{\Pr(R)} = \frac{0.105}{0.1375}.
 $$
 If a refund is requested, the probability the customer was an online shopper is about\ $0.76$.
 :::
@@ -2365,9 +2357,6 @@ text(x = 0.90,
 
 
 
-The tree diagram in Example\ \@ref(exm:TreeSimple) is an example of using *conditional probability*: the probability of requesting a refund is *conditional on* (or *depends on*) whether the customer made an online or in-store purchase.
-
-
 ### Independent events {#Independence}
 
 The important idea of *independent events* can now be defined.\index{Independent events}
@@ -2470,7 +2459,7 @@ Three events can be *pairwise* independent in the sense of Def.\ \@ref(def:Indep
 
 
 :::{.example #PairwiseIndependence name="Pairwise independence"}
-Suppose a coin is tossed three times, so that the sample space has $2^3 = 8$ events.
+Suppose a coin is tossed three times, so that the sample space has $2^3 = 8$ outcomes.
 The following three events are defined:
 \begin{align*}
   A:&\ \text{First two tosses the same}      = \{HHT, HHH, TTH, TTT\};\\
@@ -2485,7 +2474,7 @@ $$
 $$
 which is the same as $\Pr(A)\times\Pr(B) = 1/4$.
 
-Similarly, $\Pr(A\cap C) = \Pr(A)\times\Pr(C) = 1/45$ and $\Pr(B\cap C) = \Pr(B)\times\Pr(C) = 1/4$.
+Similarly, $\Pr(A\cap C) = \Pr(A)\times\Pr(C) = 1/4$ and $\Pr(B\cap C) = \Pr(B)\times\Pr(C) = 1/4$.
 This shows that each *pair* of events is independent.
 
 However, $\Pr(A\cap B\cap C) = \Pr(TTT, HHH) = 2/8 = 1/4$, but
@@ -2495,7 +2484,7 @@ $$
 Since $\Pr(A)\times \Pr(B)\times \Pr(C) \ne \Pr(A\cap B\cap C)$, the three events are not mutually independent.
 
 Knowing any two constraints forces the third outcome.
-For example,  if we know that $A = \{T, T\}$ and independently that $B = \{T, T\}$, then\ $C$ *must* be $\{T, T\}$.
+For example, if\ $A$ and\ $B$ both occur (the first two tosses match, and the last two match), then all three tosses match, so $C$ must occur: $\Pr(C\mid A\cap B) = 1\ne\Pr(C)$.
 So pairwise independence holds, but full independence fails.
 :::
 
@@ -2510,7 +2499,12 @@ If\ $A$ and\ $B$ are independent events, then
 * $A^c$ and\ $B^c$ are independent.
 
 ::::{.proof}
-Exercise.
+For the first: $A = (A\cap B)\cup(A\cap B^c)$, and these two events are mutually exclusive, so (third axiom) $\Pr(A) = \Pr(A\cap B) + \Pr(A\cap B^c)$.
+Hence
+$$
+  \Pr(A\cap B^c) = \Pr(A) - \Pr(A)\Pr(B) = \Pr(A)\,[1 - \Pr(B)] = \Pr(A)\Pr(B^c).
+$$
+The other two parts are left as an exercise (Exercise\ \@ref(exr:IndependenceComplements)).
 ::::
 :::
 
@@ -2527,7 +2521,7 @@ Mutually exclusive events have no common outcomes: for example, both passing and
 Obtaining one outcome *excludes* the possibility of the other outcome occurring... so *whether one occurs depends on whether the other has occurred*.
 
 In contrast, if two events are *independent*, then whether or not one occurs does not affect the chance of the other happening.
-If event $A$ can occur, then $B$ happening will not influence the chance of $A$ happening if they are independent, so *it does not exclude the possibility of the other occurring*.
+If $\Pr(A)>0$ and $\Pr(B)>0$, mutually exclusive events can never be independent, since $\Pr(A\cap B) = 0\ne\Pr(A)\Pr(B)$.
 
 Confusion between mutual exclusiveness and independence arises sometimes because the sample space is not clearly identified.
 
@@ -2659,7 +2653,7 @@ This is known as the *Law of total probability*.
 
 ::::{.proof}
 The proof follows from writing $A = (A\cap B_1) \cup (A\cap B_2) \cup \ldots \cup (A\cap B_k)$, where the events on the RHS are mutually exclusive.
-The [third axiom](#def:ThreeAxioms) of probability together with the multiplication rule yield the result.
+The [third axiom](#def:ThreeAxioms) of probability together with the general multiplication rule (Theorem\ @ref(thm:GeneralMultRule)) yield the result.
 ::::
 :::
 
@@ -2670,10 +2664,10 @@ Seeing the partitioning visually is helpful.
 Suppose a sample space\ $S$ is divided into six partitions $B_1$, $B_2$, $B_3$, $B_4$, $B_5$ and $B_6$, as shown in Fig.\ \@ref(fig:Partitioning).
 
 Event\ $A$ overlaps with each of the events\ $B_j$ for $j = 1, \dots, 6$.
-The overlaps of event\ $A$ with each partition\ $B_j$ are the *intersections* $\Pr(A\cap B_j)$.
-Event\ $A$ is the sum of all these intersections: 
+The overlaps of event\ $A$ with each partition\ $B_j$ are the *intersections* $A\cap B_j$.
+Event\ $A$ is the union of all these intersections, so its probability is the sum:
 $$
-  \Pr(A) = \sum_{j = 1}^6 \Pr(A\cap B_j) = \sum_{j = 1}^6  \Pr(A\mid B_j)\cdot \Pr(B_k).
+  \Pr(A) = \sum_{j = 1}^6 \Pr(A\cap B_j) = \sum_{j = 1}^6  \Pr(A\mid B_j)\cdot \Pr(B_j).
 $$
 For example, $\Pr(A\mid B_6) = 1$ from Fig.\ \@ref(fig:Partitioning)).
 
@@ -2755,7 +2749,7 @@ This the same answer obtained using the classical approach.
 
 ### Bayes' theorem {#BayesTheorem}
 
-If\index{Bayes theorem|(} an event is known to have occurred (i.e., has non-zero probability), and the sample space is partitioned, a result known as *Bayes' theorem* enables us to determine the probabilities associated with each of the partitioned events.
+If\index{Bayes theorem|(} an event\ $A$ with non-zero probability is known to have occurred, and the sample space is partitioned, a result known as *Bayes' theorem* enables us to determine the probabilities associated with each of the partitioned events.
 
 
 :::{.theorem #Bayes name="Bayes' theorem"}
@@ -2806,7 +2800,7 @@ We can write:
 * $\Pr(D \mid C ) = 0.75$ (and so $\Pr(D^c \mid C) = 0.25$);
 * $\Pr(D^c \mid C^c) = 0.90$ (and so $\Pr(D \mid C^c) = 0.10$).
 
-Furthermore, about\ $2$% of women under\ $40$ will get breast cancer [@houssami2003sydney]; that is, $\Pr(C) = 0.02$ (and hence $\Pr(C^c) = 0.98$).\smallskip
+Furthermore, aboutabout\ $2$% of women under\ $40$ who have a mammogram because of breast symptoms have breast cancer [@houssami2003sydney]; that is, $\Pr(C) = 0.02$ (and hence $\Pr(C^c) = 0.98$).\smallskip
 For this study, the probabilities like as $\Pr(D\mid C)$ are easy to find: women who are *known* to have breast cancer have a mammogram, and we record whether the mammogram result is positive or negative.\smallskip
 
 But consider a woman under\ $40$ who gets a mammogram.
@@ -2823,8 +2817,8 @@ Using [Bayes' Theorem](#thm:Bayes):
    &= \frac{0.015}{0.015 + 0.098} =  0.1327.
 \end{align*}
 Consider what this means.
-If a mammogram returns a *positive test* (for a woman under\ $40$), the probability that the woman really has breast cancer is only about\ $6$%...
-This partly explains why mammograms for women under $40$ are not commonplace: almost all women who return a positive test result actually do not have breast cancer.\smallskip
+If a mammogram returns a *positive test* (for a woman under\ $40$), the probability that the woman really has breast cancer is only about\ $13$%...
+This partly explains why mammograms for women under $40$ are not commonplace: most women (about\ $87$%) who return a positive test result do not have breast cancer.\smallskip
 
 The reason for this surprising result is explained in Example\ \@ref(exm:BreastCancerTree).
 :::
@@ -2844,7 +2838,7 @@ $$
 $$
 that is, the probability that a woman has a positive test [and]{.smallcaps} no breast cancer (that is, a *false* positive) is about $0.098$.\smallskip
 
-This explains the surprisingly result in Example\ \@ref(exm:BreastCancer): because breast cancer is so uncommon in younger women, the *false* positives ($0.098$) overwhelm the *true* positives ($0.015$).
+This explains the surprisingly result in Example\ \@ref(exm:BreastCancer): bbecause breast cancer is uncommon even in this group, the *false* positives ($0.098$) overwhelm the *true* positives ($0.015$).
 
 After a positive mammogram, further tests are conducted to conform a cancer diagnosis. 
 In younger women, almost every positive mammogram returns a negative diagnosis from further tests.
@@ -3252,8 +3246,8 @@ Then, the probability of interest (here, the probability of having cancer, given
 The *Weak Law of Large Numbers*\index{Weak law of large numbers} is an important statistical concept.
 
 
-:::{.definition #WeakLawLargeNumbers name="Weak Law of Large Numbers"}
-The sample proportion of a random outcome converges (in probability) to the true probability as the number of trials increases.\index{Weak law of large numbers}
+:::{.theorem #WeakLawLargeNumbers name="Weak Law of Large Numbers"}
+The proportion of times an event occurs in $n$ independent repetitions converges in probability to its probability, as $n\to\infty$.\index{Weak law of large numbers}
 :::
 
 
@@ -3282,7 +3276,7 @@ head(Tosses)                         # Show the first few results
 
 
 Notice that the probability of a Head (and Tail) is set as\ $0.5$ in the simulation, to simulate tossing a coin.
-After each toss, the probability of obtaining a head using all the available information up to that toss was computed:\index{cumsum()@\texttt{cumsum()}}
+After each toss, the proportion of heads so far was computed:\index{cumsum()@\texttt{cumsum()}}
 
 
 ```{r}
@@ -3319,7 +3313,7 @@ For one such simulation, these running probabilities are shown in Fig.\ \@ref(fi
 While the result of any single toss is unpredictable, we see the *Weak Law of Large Numbers* in action: the sample proportion of heads approaches\ $0.5$ as the number of tosses increases.
 
 Using the empirical approach shows why probabilities are between\ $0$ and\ $1$ (inclusive), since the proportions $m/n$ are always between\ $0$ and\ $1$ (inclusive).
-In this case, the sample proportion of heads converges (in probability) to the true probability of a head $p = 0.5$ as the number of trials increases.
+In this simulation, the sample proportion settles near\ $0.5$.
 
 
 ### Simulation to answers tedious or complex situations {#SimulationComplex}
@@ -3327,7 +3321,7 @@ In this case, the sample proportion of heads converges (in probability) to the t
 Suppose\ $10$ people are invited to a party, and sit at a round table; however, two people (say, Anh and Barb) refuse to sit next to each other.
 What is the probability that a random seating arrangement satisfies this constraint?
 
-This is difficult (but not impossible) to compute exactly: the number of circular permutations need to be counted, while excluding adjacent pairs.
+This can be computed exactly (try it: the answer is $7/9$), but simulation offers an easy check: the number of circular permutations need to be counted, while excluding adjacent pairs.
 Simulation, however, could be used.
 The strategy is:
 
@@ -3398,8 +3392,8 @@ Then, the result can be printed:\index{round()@\texttt{round()}}
 ```{r}
 # Estimated probability
 prob <- seated_Together / num_Reps
-cat("Prob. of an UNacceptable seating arrangement: approx. ", 
-    round(prob, 4), "\n") # Round to four decimal places
+cat("Prob. of an acceptable seating arrangement: approx. ", 
+    round(1 - prob, 4), "\n") # Round to four decimal places
 ```
 
 
@@ -3453,62 +3447,10 @@ Selected answers appear in Sect.\ \@ref(AnswersChapProbability).
 
 
 ::::{.exerciseList}
-:::{.exercise #BasicProbs}
-Suppose $\Pr(A) = 0.53$, $\Pr(B) = 0.24$ and $\Pr(A\cap B) = 0.11$.
-
-1. Display the situation using a Venn diagram, tree diagram and a table.
-   Which is easier in this situation?
-2. Find $\Pr(A\cup B)$.
-3. Find $\Pr(A^c\cap B)$.
-4. Find $\Pr(A^c \cup B^c)$.
-5. Find $\Pr(A \mid B)$.
-6. Are events $A$ and $B$ independent?
-:::
-
-
-:::{.exercise #BasicProbs2}
-Suppose $\Pr(A) = 0.22$, $\Pr(B) = 0.48$ and $\Pr(A\cap B) = 0.15$.
-
-1. Display the situation using a Venn diagram, tree diagram and a table.
-   Which is easier in this situation?
-2. Find $\Pr(A\cup B)$.
-3. Find $\Pr(A^c\cap B)$.
-4. Find $\Pr(A^c \cup B^c)$.
-5. Find $\Pr(A \mid B)$.
-6. Are events $A$ and $B$ independent?
-:::
-
-
-:::{.exercise #DrawNumbers}
-Suppose a box contains $100$ tickets numbered from\ $1$ to\ $100$ inclusive.
-Four tickets are drawn from the box one at a time (without replacement).
-Find the probability that:
-
-1. all four numbers drawn are *odd*.
-1. exactly two odd numbers are drawn.
-1. *at least* two odd numbers are drawn before drawing the first even number.
-1. the *sum* of the numbers drawn is odd.
-:::
-
-
-
-:::{.exercise #DrawNumbers2}
-Suppose a box contains $500$ tickets numbered from\ $1$ to\ $500$ inclusive.
-Six tickets are drawn from the box one at a time (without replacement).
-Find the probability that:
-
-1. all six numbers drawn are *odd*.
-1. exactly two numbers less than\ $100$ are drawn.
-1. *at least* two odd numbers are drawn before drawing the first even number.
-1. all the numbers drawn are less than\ $200$.
-:::
-
-
-
 :::{.exercise #GreenLights}
-A courier company is interested in the length of time a certain set of traffic lights is green. 
+A courier company is interested in the length of time betwqeen green lights at a certain set of traffic lights. 
 The lights are set so that the time between green lights in any one direction is between $15$ and $150$ seconds. 
-An employee  observes the lights and record the length of time between consecutive green lights.
+An employee  observes the lights and records the length of time between consecutive green lights.
 
 1. What is the random variable?
 2. What is the sample space?
@@ -3531,8 +3473,57 @@ Street lights in a town are programmed to turn on when the light dips below a ce
 :::
 
 
+:::{.exercise #TwoPointsInSquare}
+Consider a square of size $1\times 1$ metre.
+A random process consists of selecting two points at random in the square.
+
+1. What is the sample space for the distance between the two points?
+1. Suppose a grid (lines parallel to the sides) is drawn on the square such that grid lines are equally spaced $25$\ cm apart.
+   Two points are chosen again, but must be on the intersection of the grid lines.
+   Write some **R** code to generate the sample space for the distance between the two points.
+:::
+
+
+:::{.exercise #NewCars}
+A new cars can be purchased with options:
+
+* Seven different paint colours are available;
+* Three different trim levels are available;
+* Cars can be purchased with or without a sunroof.
+
+How many possible combinations are possible?
+:::
+
+
+:::{.exercise #NumberPlates}
+Suppose number plates have three numbers, followed by two letters then another number.
+How many number plates are possible with this scheme?
+:::
+
+
+:::{.exercise #PassWords}
+A company password policy is that users must select an eight-letter password comprising lower-case letters.
+The company is considering each of the following changes separately:
+
+1. Suppose the policy changes to allow eight-, nine-, or ten-letter passwords of just lower-case letters.
+   How many passwords are possible now?
+1. Suppose the policy changes to allow eight-letter passwords comprising lower-case and upper-case letters.
+   How many passwords are possible now?
+1. Suppose the policy changes to allow eight-character passwords comprising lower-case, upper-case letters and the ten digits $0$ to $9$.
+   How many passwords are possible now?
+1. Suppose the policy changes to allow eight-letter character comprising lower-case, upper-case letters and the ten digits $0$ to $9$, and each password must have at least one of each category.
+   How many passwords are possible now?
+:::
+
+
+:::{.exercise #Locks}
+A combination lock works by setting (for example) four digits to numbers in a specified order.
+Suggest a more accurate name for a '*combination* lock'.
+:::
+
+
 :::{.exercise #Cricket}
-Suppose a touring cricket squad consist of fifteen players, from which a team of eleven must be chosen for each game. 
+Suppose a touring cricket squad consists of fifteen players, from which a team of eleven must be chosen for each game. 
 Suppose a squad consists of seven batters, five bowlers, two all-rounders and one wicket-keeper.
 
 1. Find the number of teams possible if the *playing team* consists of five batters, four bowlers, one all-rounder and one wicket-keeper.
@@ -3547,21 +3538,7 @@ From this committee, four executive positions must be filled: President, Vice-Pr
 
 1. Find the number of possible executive teams.
 2. If the President must be female, how many executive teams are possible?
-3. If the roles of Vice-President and the Secretary can be held by the same person, how many executive teams are possible?
-:::
-
-
-
-:::{.exercise #HatData}
-Researchers [@data:Dexter2019:SunProtection] observed the behaviour of pedestrians in Brisbane, Queensland, around midday in summer.
-The researchers found the probability of wearing a hat was $0.025$ for males, and $0.060$ for females.
-Using this information:
-
-1. Construct a tree diagram for the sample space.
-1. Construct a table of the sample space.
-1. Construct the Venn diagram of the sample space.
-1. Is wearing a hat independent of gender?
-   Explain.
+3. If the roles of Vice-President and the Secretary may (but need not) be held by the same person, how many executive teams are possible?
 :::
 
 
@@ -3578,26 +3555,36 @@ A family with six non-driving children, and two driving parents has an eight-sea
 
 :::{.exercise #Monopoly}
 A group of four people sit down to play Monopoly.
-The eight tokens are distributed randomly.
+The eight tokens are distributed randomly; each player receives one of the eight tokens.
 In how many ways can this be done?
 :::
 
 
-:::{.exercise #PassWords}
-A company password policy is that users must select an eight-letter password comprising lower-case letters.
-The company is considering each of the following changes separately:
+:::{.exercise #Octaves}
+An octave contains $12$ distinct notes: seven white keys and five black keys on a piano.
 
-1. Suppose the policy changes to allow eight-, nine-, or ten-letter passwords of just lower-case letters.
-   How many passwords are possible now?
-1. Suppose the policy changes to allow eight-letter passwords comprising lower-case and upper-case letters letters.
-   How many passwords are possible now?
-1. Suppose the policy changes to allow eight-letter passwords comprising lower-case, upper-case letters letters and the ten digits $0$ to $9$.
-   How many passwords are possible now?
-1. Suppose the policy changes to allow eight-letter passwords comprising lower-case, upper-case letters letters and the ten digits $0$ to $9$, and each password must have one of each category.
-   How many passwords are possible now?
+1. How many different eight-note sequences within a single octave can be played using the white keys only?
+1. How many different eight-note sequences within a single octave can be played if the white and black keys alternate (starting with either colour)?
+1. How many different eight-note sequences within a single octave can be played if the white and black keys alternate and no key is played more than once?
 :::
 
 
+:::{.exercise #NoTechP}
+Without using any technology, compute the value of $\displaystyle \binom{25}{8}\bigg/\binom{25}{6}$.
+:::
+
+
+:::{.exercise #SolvePermk}
+Solve $12\times P^7_k = 7\times P^6_{k + 1}$ using:
+
+1. algebra; and then
+2. using **R** to search over all possible values of $k$.
+:::
+
+
+:::{.exercise #SolvePermk2}
+Solve $P^7_{r + 1} = 10\binom{7}{r}$ for $r$.
+:::
 
 
 :::{.exercise #Stirling}
@@ -3635,69 +3622,109 @@ $$
 :::
 
 
-:::{.exercise #DiceGame}
-In a two-person game, a fair die is thrown in turn by each player. 
-The first player to roll a `r knitr::include_graphics("Dice/die5.png", dpi=2000)` wins.
+:::{.exercise #DrawNumbers}
+Suppose a box contains $100$ tickets numbered from\ $1$ to\ $100$ inclusive.
+Four tickets are drawn from the box one at a time (without replacement).
+Find the probability that:
 
-1. Find the probability that the first player to throw the die wins.
-1. Suppose the player who throws first is selected by the toss of a fair coin.
-   Show that each player still has an equal chance of winning.
+1. all four numbers drawn are *odd*.
+1. exactly two odd numbers are drawn.
+1. *at least* two odd numbers are drawn before drawing the first even number.
+1. the *sum* of the numbers drawn is odd.
 :::
 
 
-:::{.exercise #RandomisedResponse}
-To get honest answers to sensitive questions, sometimes the *randomised response technique* is used.
-For example, suppose the aim is to discover the proportion of students who have used illegal drugs in the past week. 
+:::{.exercise #DrawNumbers2}
+Suppose a box contains $500$ tickets numbered from\ $1$ to\ $500$ inclusive.
+Six tickets are drawn from the box one at a time (without replacement).
+Find the probability that:
 
-$N$ cards are prepared, where $m$ have the statement 'I *have* used an illegal drug in the past week'.
-The remaining $N - m$ cards have the statement 'I *have not* used an illegal drug in the past week'.
+1. all six numbers drawn are *odd*.
+1. exactly two numbers less than\ $100$ are drawn.
+1. *at least* two odd numbers are drawn before drawing the first even number.
+1. all the numbers drawn are less than\ $200$.
+:::
 
-Each student in the sample then selects one card at random from the prepared pile of $N$\ cards, and answers 'True' or 'False' when asked the question 'Is the statement on the selected card true or false?' without divulging which statement is on the card. 
-Since the interviewer does not know which card has been presented, the interviewer does not know if the person has used drugs or not from this answer.
 
-Let\ $T$ be the probability that a student answers 'True', and\ $p$ be the probability that a student chosen at random has used an illegal drug.
-Assume that each student answers the question on the chosen card truthfully.
+:::{.exercise #CardsAces}
+Two cards are randomly drawn (without replacement) from a $52$-card pack.
 
-1. From an understanding of the problem, show that
+1. What is the probability the second card is an **Ace**?
+1. What is the probability that the first card is lower in rank (**Ace** low) than the second?
+1. What is the probability that the card ranks are in consecutive order where **Ace** is low *or* high and order is irrelevant (e.g., (Jack, Queen), (Queen, Jack), (Ace, Two) or (King, Ace))?
+:::
+
+
+:::{.exercise #PairsPoker}
+In some forms of poker, five cards are dealt to each player, and certain combinations then beat other combinations.
+
+1. What is the probability that the initial five cards include *exactly* one pair.
+   (This implies *not* getting a three of a kind or four of a kind.)
+   Explain your reasoning.
+2. What is the probability that the initial five cards includes *only* picture cards (King, Queen, Jack)?
+:::
+
+
+:::{.exercise #BirthdayProblem}
+Take a guess: how many randomly-selected individuals would you need so that the probability that *at least two* have the same birthday would exceed\ $50$%?
+
+1. Show that the probability that, for a group of $n$\ randomly selected individuals, *at least two* have the same birthday (assuming\ $365$ days in a year) can be written as
 $$
-     T = (1 - p) + \frac{m}{N}(2p - 1).
+  1 - \left(\frac{365}{365}\right) \times \left(\frac{364}{365}\right) \times \left(\frac{363}{365}\right) \times \dots\times \left(\frac{365 - n + 1}{365}\right).
 $$
-1. Find an expression for\ $p$ in terms of\ $T$, $m$ and\ $N$ by rearranging the previous expression.
-1. Explain what happens for $m = 0$, $m = N$ and $m = N/2$, and why these make sense *in the context of the question*.
-1. Suppose that, in a sample of 400 students, 175 answer 'True'.
-   Estimate\ $p$ from the expression found above, given that $N = 100$ and $m = 25$.
+2. Graph the relationship for various values of\ $N$, using the above form to compute the probability.
+3. What assumptions are necessary? 
+   Are these reasonable?
+4. Use computer simulation to confirm these results.
+
 :::
 
 
+:::{.exercise #BasicProbs}
+Suppose $\Pr(A) = 0.53$, $\Pr(B) = 0.24$ and $\Pr(A\cap B) = 0.11$.
 
-:::{.exercise #MCExam}
-A multiple choice question contains\ $m$ possible choices. 
-There is a probability of\ $p$ that a candidate chosen at random will know the correct answer.
-If a candidate does *not* know the answer, the candidate guesses and is then equally likely to select any of the\ $m$ choices.
-
-For a randomly selected candidate, what is the probability of the question being answered correctly?
+1. Display the situation using a Venn diagram, tree diagram and a table.
+   Which is easier in this situation?
+2. Find $\Pr(A\cup B)$.
+3. Find $\Pr(A^c\cap B)$.
+4. Find $\Pr(A^c \cup B^c)$.
+5. Find $\Pr(A \mid B)$.
+6. Are events $A$ and $B$ independent?
 :::
 
 
-::: {.exercise #EPL}
-In the 2019/2020 English Premier League (EPL), at full-time the home team had won $91$ out of $208$ games, the away team won $67$, and $50$ games were drawn.
-(Data from: https://sports-statistics.com/sports-data/soccer-datasets/)
+:::{.exercise #BasicProbs2}
+Suppose $\Pr(A) = 0.22$, $\Pr(B) = 0.48$ and $\Pr(A\cap B) = 0.15$.
 
-Define $W$ as a win, and $D$ as a draw.
-
-1. Explain the difference between $\Pr(W)$ and $\Pr(W \mid D^c)$.
-2. Compute both probabilities, and comment.
+1. Display the situation using a Venn diagram, tree diagram and a table.
+   Which is easier in this situation?
+2. Find $\Pr(A\cup B)$.
+3. Find $\Pr(A^c\cap B)$.
+4. Find $\Pr(A^c \cup B^c)$.
+5. Find $\Pr(A \mid B)$.
+6. Are events $A$ and $B$ independent?
 :::
 
 
-:::{.exercise #TwoPointsInSquare}
-Consider a square of size $1\times 1$ metre.
-A random process consists of selecting two points at random in the square.
+:::{.exercise #TwoEventsOverline}
+Suppose the events $A$ and $B$ have probabilities $\Pr(A) = 0.4$ and $\Pr(B) = 0.3$, and $\Pr(A\cup B) = 0.5$.
+Determine $\Pr( A^c \cap B^c)$.
+Are $A$ and $B$ independent events?
+:::
 
-1. What is the sample space for the distance between the two points?
-1. Suppose a grid (lines parallel to the sides) is drawn on the square such that grid lines are equally spaced $25$\ cm apart.
-   Two points are chosen again, but must be on the intersection of the grid lines.
-   Write some **R** code to generate the sample space for the distance between the two points.
+
+:::{.exercise #IndependenceComplements}
+Suppose $A$ and $B$ are independent events.
+Prove that:
+
+1. $A^c$ and\ $B$ are independent.
+1. $A^c$ and\ $B^c$ are independent.
+   (*Hint:* apply the theorem to the independent events in part\ 1.)
+:::
+
+
+:::{.exercise #SomeProb}
+Find $\Pr(A\cap B)$ if $\Pr(A) = 0.2$, $\Pr(B) = 0.4$, and $\Pr(A\mid B) + \Pr(B \mid A) = 0.375$.
 :::
 
 
@@ -3709,8 +3736,33 @@ In addition, $8$% of residents belong to a local online group.
    Give a range of possible values.
 2. Suppose $6$% belong to both.
    Compute:
-   a. The probability than a random chosen newsletter subscriber is also a member of the online group.
-   b. The probability than a random chosen online member is also a subscriber to the newsletter.
+   a. The probability that a random chosen newsletter subscriber is also a member of the online group.
+   b. The probability that a random chosen online member is also a subscriber to the newsletter.
+:::
+
+
+::: {.exercise #EPL}
+In the 2019/2020 English Premier League (EPL), at full-time the home team had won $172$ out of $308$ games, the away team won $121$, and $87$ games were drawn.
+(Data from: https://premierleague.com/news/2165807)
+
+Define $W$ as a home-team win, and $D$ as a draw.
+
+1. Explain the difference between $\Pr(W)$ and $\Pr(W \mid D^c)$.
+2. Compute both probabilities, and comment.
+:::
+
+
+:::{.exercise #HatData}
+Researchers [@data:Dexter2019:SunProtection] observed the behaviour of pedestrians in Brisbane, Queensland, around midday in summer.
+The researchers found the probability of wearing a hat was $0.025$ for males, and $0.060$ for females.
+NEED PROPORTION FEMALE PEDESTRIANS.
+Using this information:
+
+1. Construct a tree diagram for the sample space.
+1. Construct a table of the sample space.
+1. Construct the Venn diagram of the sample space.
+1. Is wearing a hat independent of sex?
+   Explain.
 :::
 
 
@@ -3787,103 +3839,46 @@ if( knitr::is_html_output() ) {
 ```
 
 
-:::{.exercise #CardsAces}
-Two cards are randomly drawn (without replacement) from a $52$-card pack.
+:::{.exercise #MCExam}
+A multiple choice question contains\ $m$ possible choices. 
+There is a probability of\ $p$ that a candidate chosen at random will know the correct answer.
+If a candidate does *not* know the answer, the candidate guesses and is then equally likely to select any of the\ $m$ choices.
 
-1. What is the probability the second card is an **Ace**?
-1. What is the probability that the first card is lower in rank (**Ace** low) than the second?
-1. What is the probability that the card ranks are in consecutive order where **Ace** is low *or* high and order is irrelevant (e.g., (Jack, Queen), (Queen, Jack), (Ace, Two) or (King, Ace))?
+For a randomly selected candidate, what is the probability of the question being answered correctly?
 :::
 
 
-:::{.exercise #Octaves}
-An octave contains $12$ distinct notes: seven white keys and 5 black keys on a piano.
+:::{.exercise #DiceGame}
+In a two-person game, a fair die is thrown in turn by each player. 
+The first player to roll a `r knitr::include_graphics("Dice/die5.png", dpi=2000)` wins.
 
-1. How many different eight-note sequences within a single octave can be played using the white keys only?
-1. How many different eight-note sequences within a single octave can be played if the white and black keys alternate (starting with either colour)?
-1. How many different eight-note sequences within a single octave can be played if the white and black keys alternate and no key is played more than once?
+1. Find the probability that the first player to throw the die wins.
+1. Suppose the player who throws first is selected by the toss of a fair coin.
+   Show that each player still has an equal chance of winning.
 :::
 
 
-:::{.exercise #SomeProb}
-Find $\Pr(A\cap B)$ if $\Pr(A) = 0.2$, $\Pr(B) = 0.4$, and $\Pr(A\mid B) + \Pr(B \mid A) = 0.375$.
-:::
+:::{.exercise #RandomisedResponse}
+To get honest answers to sensitive questions, sometimes the *randomised response technique* is used.
+For example, suppose the aim is to discover the proportion of students who have used illegal drugs in the past week. 
 
+$N$ cards are prepared, where $m$ have the statement 'I *have* used an illegal drug in the past week'.
+The remaining $N - m$ cards have the statement 'I *have not* used an illegal drug in the past week'.
 
-:::{.exercise #TwoEventsOverline}
-Suppose the events $A$ and $B$ have probabilities $\Pr(A) = 0.4$ and $\Pr(B) = 0.3$, and $\Pr(A\cup B) = 0.5$.
-Determine $\Pr( A^c \cap B^c)$.
-Are $A$ and $B$ independent events?
-:::
+Each student in the sample then selects one card at random from the prepared pile of $N$\ cards, and answers 'True' or 'False' when asked the question 'Is the statement on the selected card true or false?' without divulging which statement is on the card. 
+Since the interviewer does not know which card has been presented, the interviewer does not know if the person has used drugs or not from this answer.
 
+Let\ $T$ be the probability that a student answers 'True', and\ $p$ be the probability that a student chosen at random has used an illegal drug.
+Assume that each student answers the question on the chosen card truthfully.
 
-:::{.exercise #SolvePermk}
-Solve $12\times P^7_k = 7\times P^6_{k + 1}$ using:
-
-1. algebra; and then
-2. using **R** to search over all possible values of $k$.
-:::
-
-
-:::{.exercise #SolvePermk2}
-Solve $P^7_{r + 1} = 10 {C^7_r}$ for $r$.
-:::
-
-
-:::{.exercise #BirthdayProblem}
-Take a guess: how many randomly-selected individuals would you need so that the probability that *at least two* have the same birthday would exceed\ $50$%?
-
-1. Show that the probability that, for a group of $N$\ randomly selected individuals, *at least two* have the same birthday (assuming\ $365$ days in a year) can be written as
+1. From an understanding of the problem, show that
 $$
-  1 - \left(\frac{365}{365}\right) \times \left(\frac{364}{365}\right) \times \left(\frac{363}{365}\right) \times \dots\times \left(\frac{365 - n + 1}{365}\right).
+     T = (1 - p) + \frac{m}{N}(2p - 1).
 $$
-2. Graph the relationship for various values of\ $N$, using the above form to compute the probability.
-3. What assumptions are necessary? 
-   Are these reasonable?
-4. Use computer simulation to confirm these results.
-
-:::
-
-
-:::{.exercise #SixNumbersConsecutive}
-Six numbers are randomly selected *without replacement* from the numbers $1, 2, 3,\dots, 45$.
-Model this process using **R** to estimate the probability that there are *no consecutive numbers* amongst the numbers selected.
-(That is, no sequence like `4, 5` or `33, 34` or `21, 22, 23` appears, once the numbers are sorted smallest to largest.)
-:::
-
-
-:::{.exercise #NewCars}
-A new cars can be purchased with options:
-
-* Seven different paints colours are available;
-* Three different trim levels are available;
-* Cars can be purchased with or without a sunroof.
-
-How many possible combinations are possible?
-:::
-
-
-:::{.exercise #NumberPlates}
-Suppose number plates have three numbers, followed by two letters then another number.
-How many number plates are possible with this scheme?
-:::
-
-
-:::{.exercise #PairsPoker}
-In some forms of poker, five cards are dealt to each player, and certain combinations then beat other combinations.
-
-1. What is the probability that the initial five cards include *exactly* one pair.
-   (This implies *not* getting a three of a kind or four of a kind.)
-   Explain your reasoning.
-2. What is the probability that the initial five cards includes *only* picture cards (Ace, King, Queen, Jack)?
-:::
-
-:::{.exercise}
-Prove that $P^n_n = P^n_{n-1}$.
-:::
-
-:::{.exercise #NoTechP}
-Without using any technology, compute the value of $\displaystyle \frac{C^{25}_8}{C^{25}_6}$.
+1. Find an expression for\ $p$ in terms of\ $T$, $m$ and\ $N$ by rearranging the previous expression.
+1. Explain what happens for $m = 0$, $m = N$ and $m = N/2$, and why these make sense *in the context of the question*.
+1. Suppose that, in a sample of 400 students, 175 answer 'True'.
+   Estimate\ $p$ from the expression found above, given that $N = 100$ and $m = 25$.
 :::
 
 
@@ -3899,6 +3894,43 @@ $$
 $$
 :::
 
+
+:::{.exercise #ProbFaceRecognition}
+An international airport deploys an automated facial recognition (AFR) system to screen passengers walking past a checkpoint against a database of known security threats. 
+Based on real scenarios (such as NIST FRVT studies) and security watch-list data, assume the following parameters:
+
+* *Prevalence:* The probability that a randomly scanned passenger is on the watch-list is $\Pr(W) = 1 \times 10^{-5}$ ($1$\ in\ $100\,000$).
+* *Sensitivity:* If a passenger is on the watch-list, the system correctly generates an alert with probability $\Pr(A \mid W) = 0.85$.
+* *False positive rate:* If a passenger is *not* on the watch-list, the system mistakenly generates an alert with probability $\Pr(A \mid W^c) = 0.001$ ($0.1$%, or $1$\ in\ $1\,000$; i.e., $99.9$% specificity).
+
+Use this information to answer these questions.
+
+1. Use the *Law of total probability* to compute the value of $\Pr(A)$, and explain what this value *means*.
+2. Calculate the *Positive Predictive Value (PPV)*, $\Pr(W \mid A)$: given that the camera triggers an alert for a passenger, what is the posterior probability that this passenger is actually on the watch-list?
+3. Briefly explain why $\Pr(W \mid A)$ is so low, despite the system having an $85$% sensitivity and a $99.9$% specificity.
+4. Write some **R** code to use Bayes' theorem to compute $\Pr(W \mid A)$ for a range of prior probabilities $\Pr(W) \in [10^{-6}, 10^{-2}]$.
+   Plot the resulting posterior curve.
+
+:::
+
+
+:::{.exercise #ProbAITextDetectors}
+A university introducing automated academic integrity software uses an AI text classifier (such as GPTZero or Turnitin) to screen student essays for AI generation. 
+Based on realistic independent benchmarks of AI detectors on non-native or heavily edited writing, assume the following parameters:
+
+* *Prevalence:* In a specific course, 5% of submitted essays are estimated to be AI-generated without permission ($\Pr(A) = 0.05$).
+* *Sensitivity:* If an essay is fully AI-generated, it is correctly flagged by the tool with probability $\Pr(F \mid A) = 0.85$.
+* *False Positive Rate:* If an essay is human-written, the tool mistakenly flags it as AI-generated with probability $\Pr(F \mid H) = 0.04$ (i.e., $96$% specificity).
+
+Use this information to answer these questions.
+
+1. Use the *Law of total probability* to compute the value of $\Pr(F)$, and explain what this value *means*.
+2. Calculate the *Positive Predictive Value (PPV)*, $\Pr(A \mid F)$: given that an essay triggers a flag, what is the probability that the student actually used AI?
+3. Calculate the *Negative Predictive Value (NPV)*, $\Pr(H \mid F^c)$: given that an essay is *not* flagged, what is the probability that it was genuinely written by a human?
+4. Briefly explain why $\Pr(A \mid F)$ is surprisingly low, despite the detector having high sensitivity ($85$%) and high specificity ($96$%).
+5. Write some **R** code that computes $\Pr(A \mid F)$ for a range of prior probabilities $\Pr(A) \in [0.01, 0.50]$.
+   Plot the resulting posterior curve.
+:::
 
 
 :::{.exercise #AngleInSquare}
@@ -3945,9 +3977,6 @@ text(x = innerPoint[1],
      pos = 4,
      labels = expression(italic(P)))
 ```
-
-
-
 
 
 :::{.exercise #SquareInCircle}
@@ -4009,15 +4038,24 @@ text( x = (radius/2) * cos(pi/4),
 ```
 
 
+:::{.exercise #SimulationCards}
+Consider drawing five cards at random from a fair pack; what is the probability that at least cards are hearts?
 
-:::{.exercise #Locks}
-A combination lock work by setting (for example) four digits to numbers in a specified order.
-Suggest a more accurate name for a '*combination* lock'.
+This question is not too difficult to answer using the counting methods of Sect.\ \@ref(CombsAndPerms); you should show that the answer is approximately\ $0.0928$ using these methods.
+
+Create an **R** simulation to check the answer.
+:::
+
+
+:::{.exercise #SixNumbersConsecutive}
+Six numbers are randomly selected *without replacement* from the numbers $1, 2, 3,\dots, 45$.
+Model this process using **R** to estimate the probability that there are *no consecutive numbers* amongst the numbers selected.
+(That is, no sequence like `4, 5` or `33, 34` or `21, 22, 23` appears, once the numbers are sorted smallest to largest.)
 :::
 
 
 :::{.exercise #NonTransitiveDice}
-Consider the following dice (called Miwin's dice)\index{Miwin's dice};:
+Consider the following non-transitive dice:
 
 * Die\ A: The six sides are labelled: $\qquad  2 \qquad 2 \qquad 4 \qquad 4 \qquad 9 \qquad 9$. 
 * Die\ B: The six sides are labelled: $\qquad  1 \qquad 1 \qquad 6 \qquad 6 \qquad 8 \qquad 8$.
@@ -4029,11 +4067,6 @@ Use a computer simulation to confirm these results by 'rolling' them many times,
 :::
 
 
-:::{.exercise #SimulationSensivityNumber}
-Adjust the **R** code used in Sect.\ \@ref(SimulationSensitivityAnalysis) so examine how the probability of running late changes as the number of booked patients increases from $15$\ up to $25$ people.
-:::
-
-
 :::{.exercise #SimulationMontyHall}
 A game show contestant is told there is a car behind one of three doors, and a goat behind each of the other doors. 
 The contestant is asked to select a door. 
@@ -4042,70 +4075,24 @@ The host of the show (who knows where the car is) now opens one of the doors *no
 The host now gives the contestant the choice of either (a)\ retaining the door chosen first, or (b)\ switching and choosing the other (unopened) door. 
 
 1. Which of the following *do you think* is the contestant's best strategy?
-  1. Always retain the first choice.
-  2. Always change and select the other door.
-  3. Choose either unopened door at random.
+   1. Always retain the first choice.
+   2. Always change and select the other door.
+   3. Choose either unopened door at random.
 2. Use a computer simulation to estimate the probabilities to determine the best strategy.
    *Hint:* remember the crucial information: the host of the show knows where the car is, and opens one of the doors *not* selected by the contestant, *and reveals a goat*. 
 :::
 
 
 :::{.exercise #SimulationRunningLate}
-Suppose a specialist doctors surgery schedules a maximum of\ $20$ patients per day, but history shows that each patient has a chance of not showing up (a 'no-show').
+Suppose a specialist doctor's surgery schedules a maximum of\ $20$ patients per day, but history shows that each patient has a chance of not showing up (a 'no-show').
 For simplicity, assume that each patient has the same 'no-show' probability, and that patients operate independently.
 If more than\ $15$ patients show up on any one day, the clinic runs late by the end of the day.
 
-1. What is the probability the clinic runs late?
+1. What is the probability the clinic runs late, if 15% of patients are a no-show?
    Write an **R** function that allows for a simulation to answer the question.
-2. Perform a sensitivity analysis, where the probability that each patients is a no-show varies (e.g., $10$%; $15$%; $20$%), to see the impact this has on the probability that the clinic runs late.
+2. Perform a sensitivity analysis, where the probability that each patient is a no-show varies (e.g., $10$%; $15$%; $20$%), to see the impact this has on the probability that the clinic runs late.
 3. Perform a sensitivity analysis to see the impact on the probability of running late, if between\ $18$ and\ $25$ patients are booked per day.
 :::
 
-
-:::{.exercise #SimulationCards}
-Consider drawing five cards at random from a fair pack; what is the probability that at least cards\ $3$ are hearts?
-
-This question is not too difficult to answer using the counting methods of Sect.\ \@ref(CombsAndPerms); you should show that the answer is approximately\ $0.0927$ using these methods.
-
-Create an **R** simulation to check the answer.
-:::
-
-
-:::{.exercise #ProbFaceRecognition}
-An international airport deploys an automated facial recognition (AFR) system to screen passengers walking past a checkpoint against a database of known security threats. 
-Based on real scenarios (such as NIST FRVT studies) and security watch-list data, assume the following parameters:
-
-* *Prevalence:* The probability that a randomly scanned passenger is on the watch-list is $\Pr(W) = 1 \times 10^{-5}$ ($1$\ in\ $100\,000$).
-* *Sensitivity:* If a passenger is on the watch-list, the system correctly generates an alert with probability $\Pr(A \mid W) = 0.85$.
-* *False positive rate:* If a passenger is *not* on the watch-list, the system mistakenly generates an alert with probability $\Pr(A \mid W^c) = 0.001$ ($0.1$%, or $1$\ in\ $1\,000$; i.e., $99.9$% specificity).
-
-Use this information to answer these questions.
-
-1. Use the *Law of total probability* to compute the value of $\Pr(A)$, and explain what this value *means*.
-2. Calculate the *Positive Predictive Value (PPV)*, $\Pr(W \mid A)$: given that the camera triggers an alert for a passenger, what is the posterior probability that this passenger is actually on the watchlist?
-3. Briefly explain the why $\Pr(W \mid A)$ is so low, despite the system having an $85$% sensitivity and a $99.9$% specificity.
-4. Write some **R** code to use Bayes' theorem to compute $\Pr(W \mid A)$ for a range of prior probabilities $\Pr(W) \in [10^{-6}, 10^{-2}]$.
-   Plot the resulting posterior curve.
-
-:::
-
-
-:::{.exercise #ProbAITextDetectors}
-A university introducing automated academic integrity software uses an AI text classifier (such as GPTZero or Turnitin) to screen student essays for AI generation. 
-Based on realistic independent benchmarks of AI detectors on non-native or heavily edited writing, assume the following parameters::
-
-* *Prevalence:* In a specific course, 5% of submitted essays are estimated to be AI-generated without permission ($\Pr(A) = 0.05$).
-* *Sensitivity:* If an essay is fully AI-generated, it is correctly flagged by the tool with probability $\Pr(F \mid A) = 0.85$.
-* *False Positive Rate:* If an essay is human-written, the tool mistakenly flags it as AI-generated with probability $\Pr(F \mid H) = 0.04$ (i.e., $96$% specificity).
-
-Use this information to answer these questions.
-
-1. Use the *Law of total probability* to compute the value of $\Pr(F)$, and explain what this value *means*.
-2. Calculate the *Positive Predictive Value (PPV)*, $\Pr(A \mid F)$: given that an essay triggers a flag, what is the probability that the student actually used AI?
-3. Calculate the *Negative Predictive Value (NPV)*, $\Pr(H \mid F^c)$: given that an essay is *not* flagged, what is the probability that it was genuinely written by a human?
-4. Briefly explain why $\Pr(A \mid F)$ is surprisingly low, despite the detector having high sensitivity ($85$%) and high specificity ($96$%).
-5. Write some **R** code that computes $\Pr(A \mid F)$ for a range of prior probabilities $\Pr(A) \in [0.01, 0.50]$.
-   Plot the resulting posterior curve.
-:::
 
 ::::
