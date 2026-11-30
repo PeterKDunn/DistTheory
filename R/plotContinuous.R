@@ -1,6 +1,6 @@
-plotContinuous <- function(pdf_fn,            # density function
-                           df_fn,             # distribution function
-                           q_fn,              # quantile function
+plotContinuous <- function(pdf_fn = NULL,     # density function
+                           df_fn  = NULL,     # distribution function
+                           q_fn   = NULL,     # quantile function
                            type = "DF",       # The type of plot (e.g., "PDF")
                            showx = c(-4, 4),  # the range of x-value for which to draw the graph
                            n = 2000,          # Number of points between range(showx)
@@ -66,6 +66,7 @@ plotContinuous <- function(pdf_fn,            # density function
   
   plot_dots <- modifyList(plot_defaults,
                           dots)
+  line_dots <- plot_dots[ !(names(plot_dots) %in% plot_only_params) ]
   
   if (type == "PDF") yy <- pdf_fn(xx)
   if (type == "DF")  yy <- df_fn(xx)
@@ -133,7 +134,7 @@ plotContinuous <- function(pdf_fn,            # density function
             c(list(x = xx,
                    y = yy,
                    type = "l"),
-              plot_dots))
+              line_dots))
     if (!is.na(fill)) {
       polygon(
         x = c(xx, rev(xx)),
@@ -153,7 +154,7 @@ plotContinuous <- function(pdf_fn,            # density function
             c(list(x = xx,
                    y = yy,
                    type = "l"),
-              plot_dots))
+              line_dots))
     
     if (!is.na(fill)) {
       polygon(
@@ -174,7 +175,7 @@ plotContinuous <- function(pdf_fn,            # density function
             c(list(x = xx,
                    y = yy,
                    type = "l"),
-              plot_dots))
+              line_dots))
     if (!is.na(fill)) {
       polygon(
         x = c(xx, rev(xx)),
@@ -194,7 +195,7 @@ plotContinuous <- function(pdf_fn,            # density function
             c(list(x = pp,
                    y = qq,
                    type = "l"),
-              plot_dots))
+              line_dots))
     
     if (!is.na(fill)) {
       polygon(
