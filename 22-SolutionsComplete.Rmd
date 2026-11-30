@@ -2878,7 +2878,44 @@ curve(Qx,
 
 ```
   
+:::{.answer data-latex=""}
+**Answer for Exercise\ \@ref(exr:PDFfromGraph).**
+:::
 
+
+:::{.answer data-latex=""}
+**Answer for Exercise\ \@ref(exr:PDFfromGraph2).**
+
+**CDF\ 2** is the distribution function of\ $Y$.
+
+The DF is $F_Y(y) = \Pr(Y \le y) = \int_{-\infty}^y f_Y(t)\, dt$, so:
+
+* for $1 < y < 3$, the density is constant at $1/4$, so $F_Y(y)$ rises *linearly* with slope $1/4$, from $0$ to $F_Y(3) = 2\times(1/4) = 1/2$;
+* for $3 \le y < 4$, the density is *zero*, so no probability is added: $F_Y(y)$ stays *flat* at $1/2$;
+* for $4 \le y < 5$, the density is constant at $1/2$, so $F_Y(y)$ rises linearly with slope $1/2$, from $1/2$ to $F_Y(5) = 1$.
+
+That is,
+$$
+   F_Y(y) =
+   \begin{cases}
+      0                     & \text{for $y \le 1$};\\
+      (y - 1)/4             & \text{for $1 < y < 3$};\\
+      1/2                   & \text{for $3 \le y < 4$};\\
+      1/2 + (y - 4)/2       & \text{for $4 \le y < 5$};\\
+      1                     & \text{for $y \ge 5$}.
+   \end{cases}
+$$
+
+The other plots are incorrect:
+
+* **CDF\ 1** *is* a valid distribution function (non-decreasing, continuous, from $0$ to\ $1$), and it is flat in the right place, but its slopes are wrong.
+  It implies $\Pr(1 < Y < 3) = 1/4$ and $\Pr(4 < Y < 5) = 3/4$, whereas the PDF gives $1/2$ for each interval.
+* **CDF\ 3** *is* a valid distribution function, but it ignores the gap where $f_Y(y) = 0$.
+  It reaches $1$ at $y = 4$, so $\Pr(Y > 4) = 0$, yet the PDF puts probability $1/2$ on $4 < y < 5$.
+* **CDF\ 4** is *not* a distribution function at all: it drops back to zero for $3 \le y < 4$, so it *decreases*.
+  A DF accumulates probability and so can never decrease; a density of zero means the DF stays constant, not that it returns to zero.
+  (CDF\ 4 has also jumped, so it does not belong to a continuous random variable either.)
+:::
 
 
 <!-- ************************************************************************************** -->  
@@ -5185,6 +5222,61 @@ print(round(res, 4))
    mean\ $\mu$.
 :::
 
+
+
+:::{.answer data-latex=""}
+**Exercise\ \@ref(exr:SpecGeomAltDispersion).**
+Throughout, $q = 1 - p$.
+
+1. Counting trials up to and including the first success is the same as counting the failures before it, plus one for the success itself; so $X = Y + 1$.
+   Then $p_X(x) = \Pr(Y = x - 1) = q^{x - 1}p$ for $x = 1, 2, \dots$, as in Eq.\ \@ref(eq:GeometricPMFAlternative).
+   From Theorem\ \@ref(thm:GeometricProperties), $\operatorname{E}[Y] = q/p$ and $\operatorname{var}[Y] = q/p^2$, so
+   $$
+      \operatorname{E}[X] = \operatorname{E}[Y] + 1 = \frac{q}{p} + 1 = \frac{q + p}{p} = \frac{1}{p},
+      \qquad
+      \operatorname{var}[X] = \operatorname{var}[Y + 1] = \operatorname{var}[Y] = \frac{1 - p}{p^2}.
+   $$
+2. Since $\mu = 1/p$, we have $p = 1/\mu$ and $q = 1 - 1/\mu = (\mu - 1)/\mu$.
+   Then
+   $$
+      \operatorname{var}[X] = \frac{q}{p^2} = \frac{\mu - 1}{\mu}\times \mu^2 = \mu(\mu - 1).
+   $$
+   The geometric distribution has only one parameter, so fixing the mean fixes\ $p$, and hence fixes the variance.
+   Unlike the negative binomial, there is no separate parameter to adjust the dispersion.
+3. Since $\mu_Y = q/p$, then $1/p = 1 + q/p = 1 + \mu_Y$, so
+   $$
+      \operatorname{var}[Y] = \frac{q}{p^2} = \frac{q}{p}\times\frac{1}{p} = \mu_Y(1 + \mu_Y) = \mu_Y + \mu_Y^2.
+   $$
+   Since $\mu_Y > 0$ (as $0 < p < 1$), $\operatorname{var}[Y] - \operatorname{E}[Y] = \mu_Y^2 > 0$, so\ $Y$ is always overdispersed.
+   Comparing with $\operatorname{var}[X] = \mu + \alpha\mu^2$ for the negative binomial shows that\ $Y$ has a negative binomial distribution with mean\ $\mu_Y$ and dispersion parameter $\alpha = 1$ (that is, the number of failures before the first, rather than the $r$th, success).
+4. Using Part\ 2,
+   $$
+      \operatorname{var}[X] - \operatorname{E}[X] = \mu(\mu - 1) - \mu = \mu(\mu - 2).
+   $$
+   Since $\mu = 1/p > 1$, the sign depends only on $\mu - 2$, so\ $X$ is
+
+   * overdispersed when $\mu > 2$; that is, when $p < 1/2$;
+   * equidispersed when $\mu = 2$; that is, when $p = 1/2$;
+   * underdispersed when $\mu < 2$; that is, when $p > 1/2$.
+
+   Adding\ $1$ to\ $Y$ increases the mean by\ $1$ but leaves the variance unchanged, so the variance-to-mean comparison changes even though the shape of the distribution does not.
+   The comparison $\operatorname{var}[X]$ versus $\operatorname{E}[X]$ is a comparison with a Poisson distribution, which takes values $0, 1, 2, \dots$; it is a natural benchmark for counts starting at zero (such as\ $Y$), but not for counts that must be at least\ $1$ (such as\ $X$).
+   For example, when $p = 0.9$, almost all the probability is at $x = 1$ (so the variance $0.1/0.81 \approx 0.123$ is small), while the mean $1/0.9 \approx 1.11$ is at least\ $1$.
+5. From Theorem\ \@ref(thm:GeometricProperties), $M_Y(t) = p/\{1 - q\exp(t)\}$ for $t < -\log q$.
+   With $X = Y + 1$,
+   $$
+      M_X(t) = \operatorname{E}\big[\exp\{t(Y + 1)\}\big] = \exp(t)\, M_Y(t) = \frac{p\exp(t)}{1 - q\exp(t)},
+   $$
+   defined for $q\exp(t) < 1$; that is, for $t < -\log q = -\log(1 - p)$.
+   (Alternatively, sum directly: $M_X(t) = \sum_{x = 1}^\infty \exp(tx)\, q^{x - 1}p = p\exp(t)\sum_{x = 1}^\infty \{q\exp(t)\}^{x - 1}$, a geometric series that converges only when $q\exp(t) < 1$.)
+
+   Differentiating with the quotient rule:
+   $$
+      M_X'(t) = \frac{p\exp(t)\{1 - q\exp(t)\} + p\exp(t)\, q\exp(t)}{\{1 - q\exp(t)\}^2}
+              = \frac{p\exp(t)}{\{1 - q\exp(t)\}^2},
+   $$
+   so $\operatorname{E}[X] = M_X'(0) = p/(1 - q)^2 = p/p^2 = 1/p$, as in Part\ 1.
+:::
 
 :::
 

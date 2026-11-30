@@ -2891,6 +2891,251 @@ box()
 ```
 
 
+
+
+:::{.exercise #PDFfromGraph}
+Consider the random variable\ $X$ with the probability function shown in Fig.\ \@ref(fig:PDFoptionsA2).
+Which plot in Fig.\ \@ref(fig:CDFoptionsA2) is the corresponding distribution function? 
+Why?
+:::
+
+```{r PDFoptionsA2, echo=FALSE, fig.width=5, fig.height = 4, out.width="50%", fig.align="center", fig.cap="A PDF; what does the DF look like?"}
+fx <- function(x){
+  fx <- numeric(length(x))
+  xLo <- (x > 10) & (x < 11.5)
+  xHi <- (x >= 11.5) & (x < 12)
+  fx[xLo] <- 1/6
+  fx[xHi] <- 3/2
+  
+  fx
+}
+
+Fx <- function(x){
+  Fx <- numeric(length(x))
+  xLo <- (x > 10) & (x < 11.5)
+  xHi <- (x >= 11.5) & (x < 12)
+  Fx[xLo] <- (x[xLo] - 10)/6
+  Fx[xHi] <- (6*x[xHi] - 68)/4
+  Fx[x >= 12] <- 1
+  
+  Fx
+}
+
+
+x <- seq(9.75, 12.25,
+         length = 100)
+plotContinuous(pdf_fn = fx, 
+               type = "PDF", 
+               fill = "lightgrey", 
+               lo = 10, hi = 13,
+                showx = range(x))
+
+```
+
+
+```{r CDFoptionsA2, echo=FALSE, fig.align="center", out.width="90%", fig.width=6, fig.height=5, fig.cap="Four possible distribution functions."}
+x <- seq(9.75, 12.25,
+         length = 100)
+
+FA <- function(x) {  # INCORRECT
+  FA <- numeric(length(x))
+  xLo <- (x > 10) & (x < 11.5)
+  xHi <- (x >= 11.5) & (x < 12)
+  FA[xLo] <- (x[xLo] - 10)/3
+  FA[xHi] <- x[xHi] - 11
+  FA[x >= 12] <- 1
+  
+  FA
+
+}
+
+FB <- function(x) {  # INCORRECT
+  FB <- numeric(length(x))
+  xMid <- (x > 10) & (x < 12)
+
+  FB[xMid] <- (x[xMid] - 10)/2
+  FB[x >= 12] <- 1
+  FB
+}
+
+
+FC <- function(x) { # CORRECT
+  FC <- numeric(length(x))
+  xLo <- (x > 10) & (x < 11.5)
+  xHi <- (x >= 11.5) & (x < 12)
+  FC[xLo] <- (x[xLo] - 10)/6
+  FC[xHi] <- (6*x[xHi] - 68)/4
+  FC[x >= 12] <- 1
+  
+  FC
+}
+
+
+FD <- function(x) { # INCORRECT
+  FD <- numeric(length(x))
+  xLo <- (x > 10) & (x < 11.5)
+  xHi <- (x >= 11.5) & (x < 12)
+  FD[xLo] <- 1/6
+  FD[xHi] <- 1
+  FD[x >= 12] <- 1
+  
+  FD
+}
+
+
+par(mfrow = c(2, 2))
+plotContinuous(df_fn = FA,
+               type = "DF",
+               main = "CDF 1",
+               show = range(x))
+segments(x0 = 11.5, x1 = 11.5,
+         y0 = 0,    y1 = 2,
+         lty = 2)
+
+plotContinuous(df_fn = FB,
+               type = "DF",
+               main = "CDF 2",
+               show = range(x))
+segments(x0 = 11.5, x1 = 11.5,
+         y0 = 0,    y1 = 2,
+         lty = 2)
+
+plotContinuous(df_fn = FC,
+               type = "DF",
+               main = "CDF 3",
+               show = range(x))
+segments(x0 = 11.5, x1 = 11.5,
+         y0 = 0,    y1 = 2,
+         lty = 2)
+
+plotContinuous(df_fn = FD,
+               type = "DF",
+               main = "CDF 3",
+               show = range(x))
+segments(x0 = 11.5, x1 = 11.5,
+         y0 = 0,    y1 = 2,
+         lty = 2)
+```
+
+
+
+
+:::{.exercise #PDFfromGraph2}
+Consider the random variable\ $Y$ with the probability density function shown in Fig.\ \@ref(fig:PDFoptionsB2).
+Which plot in Fig.\ \@ref(fig:CDFoptionsB2) is the corresponding distribution function? 
+Why are the other three plots *not* the distribution function of\ $Y$?
+:::
+
+```{r PDFoptionsB2, echo=FALSE, fig.width=5, fig.height = 4, out.width="50%", fig.align="center", fig.cap="A PDF; what does the DF look like?"}
+fy <- function(y){
+  fy <- numeric(length(y))
+  yLo <- (y > 1) & (y < 3)
+  yHi <- (y > 4) & (y < 5)
+  fy[yLo] <- 1/4
+  fy[yHi] <- 1/2
+  
+  fy
+}
+
+y <- seq(0.5, 5.5,
+         length = 200)
+plotContinuous(pdf_fn = fy, 
+               type = "PDF", 
+               fill = "lightgrey", 
+               lo = 1, hi = 5,
+               showx = range(y))
+```
+
+
+```{r CDFoptionsB2, echo=FALSE, fig.align="center", out.width="90%", fig.width=6, fig.height=5, fig.cap="Four possible distribution functions."}
+y <- seq(0.5, 5.5,
+         length = 200)
+
+F1 <- function(y) {  # INCORRECT: valid DF, but slopes (densities) are wrong
+  F1 <- numeric(length(y))
+  yLo  <- (y > 1) & (y < 3)
+  yMid <- (y >= 3) & (y < 4)
+  yHi  <- (y >= 4) & (y < 5)
+  F1[yLo]  <- (y[yLo] - 1)/8
+  F1[yMid] <- 1/4
+  F1[yHi]  <- 1/4 + 3 * (y[yHi] - 4)/4
+  F1[y >= 5] <- 1
+  
+  F1
+}
+
+F2 <- function(y) {  # CORRECT
+  F2 <- numeric(length(y))
+  yLo  <- (y > 1) & (y < 3)
+  yMid <- (y >= 3) & (y < 4)
+  yHi  <- (y >= 4) & (y < 5)
+  F2[yLo]  <- (y[yLo] - 1)/4
+  F2[yMid] <- 1/2
+  F2[yHi]  <- 1/2 + (y[yHi] - 4)/2
+  F2[y >= 5] <- 1
+  
+  F2
+}
+
+F3 <- function(y) {  # INCORRECT: valid DF, but ignores the gap (no flat section)
+  F3 <- numeric(length(y))
+  yLo <- (y > 1) & (y < 3)
+  yHi <- (y >= 3) & (y < 4)
+  F3[yLo] <- (y[yLo] - 1)/4
+  F3[yHi] <- 1/2 + (y[yHi] - 3)/2
+  F3[y >= 4] <- 1
+  
+  F3
+}
+
+F4 <- function(y) {  # INCORRECT: not a DF (decreases where the PDF is zero)
+  F4 <- numeric(length(y))
+  yLo <- (y > 1) & (y < 3)
+  yHi <- (y >= 4) & (y < 5)
+  F4[yLo] <- (y[yLo] - 1)/4
+  F4[yHi] <- 1/2 + (y[yHi] - 4)/2
+  F4[y >= 5] <- 1
+  
+  F4
+}
+
+
+par(mfrow = c(2, 2))
+plotContinuous(df_fn = F1,
+               type = "DF",
+               main = "CDF 1",
+               showx = range(y))
+segments(x0 = c(3, 4), x1 = c(3, 4),
+         y0 = 0,       y1 = 2,
+         lty = 2)
+
+plotContinuous(df_fn = F2,
+               type = "DF",
+               main = "CDF 2",
+               showx = range(y))
+segments(x0 = c(3, 4), x1 = c(3, 4),
+         y0 = 0,       y1 = 2,
+         lty = 2)
+
+plotContinuous(df_fn = F3,
+               type = "DF",
+               main = "CDF 3",
+               showx = range(y))
+segments(x0 = c(3, 4), x1 = c(3, 4),
+         y0 = 0,       y1 = 2,
+         lty = 2)
+
+plotContinuous(df_fn = F4,
+               type = "DF",
+               main = "CDF 4",
+               showx = range(y))
+segments(x0 = c(3, 4), x1 = c(3, 4),
+         y0 = 0,       y1 = 2,
+         lty = 2)
+```
+
+
+
 :::{.exercise #DFdiscrete}
 The random variable\ $X$ has the probability function
 $$
@@ -3512,135 +3757,6 @@ Consider the PDF $f_X(x) = 2x$ for $0 < x < 1$.
    Is there more 'area' (probability) on the left side or the right side of the midpoint $x = 0.5$?
 3. Use your `uniroot()` function or the mathematical inverse $Q(p) = \sqrt{p}$ to find the exact value.
 :::
-
-
----
-
-
-
-:::{.exercise #PDFfromGraph}
-Consider the random variable\ $X$ with the probability function shown in Fig.\ \@ref(fig:PDFoptionsA2).
-Which plot in Fig.\ \@ref(fig:CDFoptionsA2) is the corresponding distribution function? 
-Why?
-:::
-
-```{r PDFoptionsA2, echo=FALSE, fig.width=5, fig.height = 4, out.width="50%", fig.align="center", fig.cap="A PDF; what does the DF look like?"}
-fx <- function(x){
-  fx <- numeric(length(x))
-  xLo <- (x > 10) & (x < 11.5)
-  xHi <- (x >= 11.5) & (x < 12)
-  fx[xLo] <- 1/6
-  fx[xHi] <- 3/2
-  
-  fx
-}
-
-Fx <- function(x){
-  Fx <- numeric(length(x))
-  xLo <- (x > 10) & (x < 11.5)
-  xHi <- (x >= 11.5) & (x < 12)
-  Fx[xLo] <- (x[xLo] - 10)/6
-  Fx[xHi] <- (6*x[xHi] - 68)/4
-  Fx[x >= 12] <- 1
-  
-  Fx
-}
-
-
-x <- seq(9.75, 12.25,
-         length = 100)
-plotContinuous(pdf_fn = fx, 
-               type = "PDF", 
-               fill = "lightgrey", 
-               lo = 10, hi = 13,
-                showx = range(x))
-
-```
-
-
-```{r CDFoptionsA2, echo=FALSE, fig.align="center", out.width="100%", fig.width=6, fig.height=5, fig.cap="Four possible distribution functions."}
-x <- seq(9.75, 12.25,
-         length = 100)
-
-FA <- function(x) {  # INCORRECT
-  FA <- numeric(length(x))
-  xLo <- (x > 10) & (x < 11.5)
-  xHi <- (x >= 11.5) & (x < 12)
-  FA[xLo] <- (x[xLo] - 10)/3
-  FA[xHi] <- x[xHi] - 11
-  FA[x >= 12] <- 1
-  
-  FA
-
-}
-
-FB <- function(x) {  # INCORRECT
-  FB <- numeric(length(x))
-  xMid <- (x > 10) & (x < 12)
-
-  FB[xMid] <- (x[xMid] - 10)/2
-  FB[x >= 12] <- 1
-  FB
-}
-
-
-FC <- function(x) { # CORRECT
-  FC <- numeric(length(x))
-  xLo <- (x > 10) & (x < 11.5)
-  xHi <- (x >= 11.5) & (x < 12)
-  FC[xLo] <- (x[xLo] - 10)/6
-  FC[xHi] <- (6*x[xHi] - 68)/4
-  FC[x >= 12] <- 1
-  
-  FC
-}
-
-
-FD <- function(x) { # INCORRECT
-  FD <- numeric(length(x))
-  xLo <- (x > 10) & (x < 11.5)
-  xHi <- (x >= 11.5) & (x < 12)
-  FD[xLo] <- 1/6
-  FD[xHi] <- 1
-  FD[x >= 12] <- 1
-  
-  FD
-}
-
-
-par(mfrow = c(2, 2))
-plotContinuous(df_fn = FA,
-               type = "DF",
-               main = "CDF 1",
-               show = range(x))
-segments(x0 = 11.5, x1 = 11.5,
-         y0 = 0,    y1 = 2,
-         lty = 2)
-
-plotContinuous(df_fn = FB,
-               type = "DF",
-               main = "CDF 2",
-               show = range(x))
-segments(x0 = 11.5, x1 = 11.5,
-         y0 = 0,    y1 = 2,
-         lty = 2)
-
-plotContinuous(df_fn = FC,
-               type = "DF",
-               main = "CDF 3",
-               show = range(x))
-segments(x0 = 11.5, x1 = 11.5,
-         y0 = 0,    y1 = 2,
-         lty = 2)
-
-plotContinuous(df_fn = FD,
-               type = "DF",
-               main = "CDF 3",
-               show = range(x))
-segments(x0 = 11.5, x1 = 11.5,
-         y0 = 0,    y1 = 2,
-         lty = 2)
-```
 
 ::::
 
