@@ -13,7 +13,8 @@ Upon completion of this chapter, you should be able to:
 * determine the probability function of random variables defined for a random process.
 * determine the distribution function of a random variable from its probability function.
 * apply probability functions and distribution functions to compute probabilities for defined events.
-* determine and use quantile function.
+* determine and use survival functions.
+* determine and use quantile functions.
 * use random numbers over $(0, 1)$ to generate random numbers from an arbitrary distribution.
 * plot the probability function and distribution function of a random variable.
 :::
@@ -213,10 +214,10 @@ In this book, all random variables considered satisfy this condition.
 :::
 
 
-Many random variables take only integer values, such as the number of heads in three coin tosses; these are called *discrete* random variables. 
+Many random variables take only distinct, separated values (often integers), such as the number of heads in three coin tosses; these are called *discrete* random variables.
 Many random variables take values in an interval, such as the height of a randomly chosen person; these are *continuous* random variables.
 *Mixed* random variables have both discrete probability mass and a continuous density component.
-In all cases, $X(s)$ is a real number, but the set of possible values of $X$ may be a finite set, a countable set (like the integers), or an interval in $\mathbb{R}$.
+In all cases, $X(s)$ is a real number, but the set of possible values of $X$ may be a finite set, a countably infinite set (like the integers), or an interval (or union of intervals) in $\mathbb{R}$.
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
@@ -229,7 +230,7 @@ In contrast, a random variable represents a quantity whose value depends on the 
 :::{.definition #DomainRange name="Domain, range and support"}
 The *domain*\index{Domain} of\ $X$ is the sample space\ $S$, and the *range*\index{Range} (or *value set*)\index{Value set} is the set of real values taken by\ $X$, denoted $\mathcal{R}_X = \{X(s) \mid s \in S\}$, where $\mathcal{R}_X \subseteq \mathbb{R}$.
 
-The *support*\index{Support} of\ $X$ is the set of values that can occur with non-zero probability.
+The *support*\index{Support} of\ $X$ is the set of values where\ $X$ has positive probability (for a discrete random variable, $\{x \mid \Pr(X = x) > 0\}$) or positive density (for a continuous random variable, $\{x \mid f_X(x) > 0\}$; see Sect.\ \@ref(ProbabilityFunctionsContinuous)).
 :::
 
 
@@ -278,21 +279,6 @@ Once a random variable has been defined, events\index{Events} can be defined in 
 Random variables provide a convenient way to express events numerically; rather than listing specific *outcomes*, events can be described using inequalities or equations involving the random variable.
 
 
-
-:::{.example #TossDieTwiceProductRange name="Rolling a die twice: range"}
-In Example\ \@ref(exm:TossDieTwiceProduct), the *range* of the random variable\ $X$ is
-$$
-   \mathcal{R}_X = \{1,  2,  3,  4,  5,  6,  8,  9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 36\}.
-$$
-The *domain* is the sample space, the set of all ordered pairs
-\begin{align*}
-  S
-  &= \{ (1, 1), (1, 2), (1, 3), \dots (3, 2), (3, 3), (3, 4),\dots (6, 5), (6, 6)\}\\
-  &= \{(r_1, r_2): r_1, r_2\in\{1, \dots, 6\}\}.
-\end{align*}
-:::
-
-
 :::{.example #TossDieTwiceProductEvents name="Rolling a die twice: events"}
 The random variable\ $X$ in Example\ \@ref(exm:TossDieTwiceProduct) can be used to define different events.
 For example, Event\ $A_1$ could be defined as
@@ -302,12 +288,12 @@ $$
 usually written more succinctly as $X > 10$.
 The *values* of the random variable corresponding to this event are
 $$
-  X = 11, 12.
+  X = 12, 15, 16, 18, 20, 24, 25, 30, 36.
 $$
 Other events can be defined also; for example:
 \begin{align*}
   A_2 &= \{ s \in S \mid 4 \le X(s) < 10 \}
-  \quad\text{corresponding to}\quad X = 4, 5, 6, 7, 8, 9;\\
+  \quad\text{corresponding to}\quad X = 4, 5, 6, 8, 9;\\
   A_3 &= \{s \in S\mid X(s) < 0\} = \varnothing
   \quad\text{so there are no corresponding values of $X$};\\
   A_4 &= \{s\in S\mid X(s) \text{ is prime}\}
@@ -343,7 +329,7 @@ Notice that many elements of the sample space can be assigned to the same value 
 
 The *domain* of\ $Y$ is the sample space\ $S$; the *range* is
 $$
-   \mathcal{R}_Y = \{ Y(s) \mid s\in S\} = \{2, 3, \dots, 12\}.
+   \mathcal{R}_Y = \{ Y(s) \mid s\in S\} = \{2, 3, \dots 12\}.
 $$
 :::
 
@@ -353,10 +339,10 @@ $$
 Consider the random process 'tossing a coin until a Head is observed'.
 The sample space is
 $$
-   \Omega = \{H, TH, TTH, TTTH, \dots \}.
+   S= \{H, TH, TTH, TTTH, \dots \}.
 $$
 The random variable\ $N$ could be defined as 'the number of tosses until the first head is observed'.
-$\Omega$ is countably infinite.
+$S$ is countably infinite.
 Each element of the sample space is assigned to a positive integer:
 \begin{align*}
    H\quad    &\text{is assigned to $N = 1$};\\
@@ -369,10 +355,10 @@ Writing $N = 2$ means 'the number of tosses to observe the first head is two'.
 
 
 :::{.example #DrawTwoCards name="Drawing two cards"}
-Consider drawing two cards from a standard, well-shuffled pack of cards, and observing the colour of the card (B: Black; R: Red).
-The sample space\ $\Omega$ is:
+Consider drawing two cards from a standard, well-shuffled pack of cards, and observing the colour of each card (B: Black; R: Red).
+The sample space\ $S$ is:
 $$
-   \Omega = \{ BB, BR, RR, RB\},
+   S = \{ BB, BR, RR, RB\},
 $$
 where the order represents the order in which the cards are drawn. 
 Many random variables could be defined on this sample space; for example:
@@ -382,7 +368,7 @@ Many random variables could be defined on this sample space; for example:
    D&: \text{The number of black cards drawn,}\\
     &\qquad \text{minus the number of red cards drawn}.
 \end{align*}
-These all assign a real number to each element of\ $\Omega$; consider random variable\ $D$, for instance:
+These all assign a real number to each element of\ $S$; consider random variable\ $D$, for instance:
 
 
 *Sample space elements*   | *Value of $D$*
@@ -392,7 +378,7 @@ $BB$                      | $D = 2$
 $RR$                      | $D = -2$
 
 
-The domain is $\Omega$, and the range is $\mathcal{R}_D = \{ D(s) \mid s\in \Omega\} = \{-2, 0, 2\}$.
+The domain is $S$, and the range is $\mathcal{R}_D = \{ D(s) \mid s\in S\} = \{-2, 0, 2\}$.
 :::
 
 
@@ -400,17 +386,17 @@ The domain is $\Omega$, and the range is $\mathcal{R}_D = \{ D(s) \mid s\in \Ome
 ## Discrete, continuous and mixed random variables {#DiscreteContMixed}
 
 As observed earlier, random variables can be discrete, continuous, or mixed.
-Each are discussed in the sections that follow.
+Each is discussed in the sections that follow.
 
 
 ### Discrete random variables {#RVsDiscrete}
 \index{Random variables!discrete|(}
 
-The examples used so far in this chapter has been examples of discrete random variables.
+The examples used so far in this chapter have been examples of discrete random variables.
 
 
 :::{.definition #DiscreteRV name="Discrete random variable"}
-A **discrete random variable** takes values in a finite or countable infinite set.
+A **discrete random variable** takes values in a finite or countably infinite set.
 Its distribution is described using a probability mass function.
 :::
 
@@ -428,7 +414,7 @@ These are all *discrete* random variables.
 :::
 
 
-The definition refers to the values of random variable, not to the [sample space](#def:SampleSpace).
+The definition refers to the values of the random variable, not to the [sample space](#def:SampleSpace).
 Examples of discrete random variables include:
 
 * The number of children aged under\ $18$ living in a household.
@@ -437,7 +423,7 @@ Examples of discrete random variables include:
 * The number of cyclones per season.
 * The number of wins by a football team.
 * The number of kangaroos observed in a five-hectare transect.
-\index{Random variables|)}
+\index{Random variables!discrete|)}
 
 
 ### Continuous random variables {#RVsContinuous}
@@ -448,14 +434,14 @@ For example, in Example\ \@ref(exm:CricketBallDefine) the sample space that desc
 Hence, we can define the random variable as $T(s) = s$, where\ $s$ is the distance specified in the sample space.
 
 
-:::{.definition #ContinuousRF name="Continuous random variable"}
+:::{.definition #ContinuousRV name="Continuous random variable"}
 A **continuous random variable** can take values in a continuum (an uncountable set of values), and $\Pr(X = x) = 0$ for all\ $x$. 
 Its distribution is described using a probability density function.
 :::
 
 
 A continuous random variable is one that can take values on a continuous scale (such as all real numbers in an interval), rather than only distinct separate values.
-The value of a continuous random variable can never, in principle, be measured exactly, so in practice needs to be rounded.
+The value of a continuous random variable can never, in principle, be measured exactly, so in practice is rounded.
 
 
 :::{.example #ContinuousRVHeight name="Heights"}
@@ -477,7 +463,6 @@ Examples of continuous random variables include:
 * The yield of barley from a large paddock.
 * The amount of rainfall recorded each year.
 * The time taken to perform a psychological test.
-* The percentage cloud cover.
 
 
 
@@ -503,7 +488,7 @@ $$
 $$
 
 :::
-\index{Random variables!continuous|(}
+\index{Random variables!continuous|)}
 
 
 
@@ -539,9 +524,9 @@ Examples of mixed random variables include:
 * The amount of rainfall that falls in a month (zero, or a continuous amount).
 * The weight of fruit produced per tree (zero if no fruit is produced, or a continuous amount).
 * The mass of fish-catch per trawl (zero if no fish are caught, or a continuous amount).
-* Insurance claim size (zero if no claim, or a continuous positive amount otherwise)
-* Purchase amount in a store (zero if no purchase, positive continuous amount otherwise)
-\index{Random variables!mixed|(}
+* Insurance claim size (zero if no claim, or a continuous positive amount otherwise).
+* Purchase amount in a store (zero if no purchase, positive continuous amount otherwise).
+\index{Random variables!mixed|)}
 \index{Random variables|)}
 
 
@@ -563,29 +548,29 @@ This probability model is called the *probability function*.\index{Probability f
 Consider tossing a coin twice and observing the outcome of the two tosses. 
 Since a random variable is a *real-valued function*, simply observing the outcome as $HT$, for example, does not define a random variable.
 
-We could define the random variable of interest, say\ $H$, as the *number* of heads on the two tosses of the coin.
+We could define the random variable of interest, say\ $F$, as the *number* of heads on the two tosses of the coin.
 The *sample space* for the experiment is
 $$
    S = \{ TT, TH, HT, HH\}.
 $$
-The connection between the sample space and\ $H$ is shown in the table below.
-In this case, the range of $H$ is $\mathcal{R}_H = \{0, 1, 2\}$.
-The probability of observing each value of\ $H$ can be computed using classical probability:
+The connection between the sample space and\ $F$ is shown in the table below.
+In this case, the range of $F$ is $\mathcal{R}_F = \{0, 1, 2\}$.
+The probability of observing each value of\ $F$ can be computed using classical probability:
 
 
-*Element of $S$* | *Function $H(s)$*                     | *Value of $H$*   | *$\Pr(s_i)$*
+*Element of $S$* | *Function $F(s)$*                     | *Value of $F$*   | *$\Pr(s_i)$*
 :---------------:|:-------------------------------------:|:----------------:|:-----------------:
-$s_1 = TT$       | $H(s_1)$: Number of heads in $s_1$    | 0                | $1/4$
-$s_2 = TH$       | $H(s_2)$: Number of heads in $s_2$    | 1                | $1/4$
-$s_3 = HT$       | $H(s_3)$: Number of heads in $s_3$    | 1                | $1/4$
-$s_4 = HH$       | $H(s_4)$: Number of heads in $s_4$    | 2                | $1/4$
+$s_1 = TT$       | $F(s_1)$: Number of heads in $s_1$    | 0                | $1/4$
+$s_2 = TH$       | $F(s_2)$: Number of heads in $s_2$    | 1                | $1/4$
+$s_3 = HT$       | $F(s_3)$: Number of heads in $s_3$    | 1                | $1/4$
+$s_4 = HH$       | $F(s_4)$: Number of heads in $s_4$    | 2                | $1/4$
 
 The *probability function* could be defined as
 \begin{align*}
-      \Pr(H = 0):&\quad 1/4\\
-      \Pr(H = 1):&\quad 1/2\\
-      \Pr(H = 2):&\quad 1/4\\
-      \Pr(H = h):&\quad 0\quad \text{for all other values of $h$}.
+      \Pr(F = 0):&\quad 1/4\\
+      \Pr(F = 1):&\quad 1/2\\
+      \Pr(F = 2):&\quad 1/4\\
+      \Pr(F = f):&\quad 0\quad \text{for all other values of $f$}.
 \end{align*}
 :::
 
@@ -602,7 +587,7 @@ For a discrete random variable, the probability function is often called the *pr
 
 :::{.definition #ProbabilityDistribution name="Discrete probability mass function"}
 Let\ $X$ be a discrete random variable with range $\mathcal{R}_X$.\index{Probability mass function}
-The *probability mass function* (or PMF), denoted $p_X(x)$, assigns a probability to each outcome\ $x_i$ such that $p_X(x_i) = \Pr(X = x_i)$.
+The *probability mass function* (or PMF), denoted $p_X(x)$, assigns a probability to each outcome\ $x_i \in \mathcal{R}_X$ such that $p_X(x_i) = \Pr(X = x_i)$.
 The domain\index{Domain!of a probability function} of the probability function $p_X(x)$ is the set of values that\ $X$ can take.
 
 This function must satisfy:
@@ -624,7 +609,7 @@ Parameters are typically unknown and fixed.\index{Parameter}
 :::
 
 
-When a PMF depends on one or more parameters\ $theta$,\index{Parameter} this is made explicit by writing $p_X(x; \theta)$ for one parameter or $p_X(x; \theta_1, \theta_2, \dots)$ for multiple parameters, where the semicolon separates the variable\ $x$ from the parameters.
+When a PMF depends on one or more parameters\ $\theta$,\index{Parameter} this is made explicit by writing $p_X(x; \theta)$ for one parameter or $p_X(x; \theta_1, \theta_2, \dots)$ for multiple parameters, where the semicolon separates the variable\ $x$ from the parameters.
 For example, a PMF for a random variable\ $X$ depending on parameters\ $\alpha$ and\ $\beta$ would be written $p_X(x; \alpha, \beta)$.
 
 The following properties of the probability function are implied by the definition and the rules of probability.
@@ -639,7 +624,7 @@ $$
 
 
 
-The probability distribution of a discrete random variable $X$ can be represented by listing each outcome with its probability; giving a formula; using a table; or using a graph which displays the probabilities\ $p(x)$ corresponding to each $x\in \mathcal{R}_X$.
+The probability distribution of a discrete random variable $X$ can be represented by listing each outcome with its probability; giving a formula; using a table; or using a graph which displays the probabilities\ $p_X(x)$ corresponding to each $x\in \mathcal{R}_X$.
 
 Sometimes the probability function is denoted\ $p(x)$ rather than\ $p_X(x)$.
 Using the subscript avoids confusion in situations where many random variables are considered at once.
@@ -747,7 +732,7 @@ $$
 
  
 ::: {.example #TossingHeads name="Tossing heads"}
-Suppose a fair coin is tossed twice and the uppermost face is noted, as in Example\ \@ref(exm:TossingCoinOutcomes).
+Suppose a fair coin is tossed twice and the number of heads is noted, as in Example\ \@ref(exm:TossingCoinOutcomes).
 The probability function is
 $$
    p_H(h) = \Pr(H = h) 
@@ -845,7 +830,7 @@ $$
 
 As with PMFs, when a PDF depends on one or more parameters\ $\theta$,\index{Parameter} this is made explicit by writing $f_X(x; \theta)$ for one parameter or $f_X(x; \theta_1, \theta_2, \dots)$ for multiple parameters, where the semicolon separates the variable\ $x$ from the parameters.
 
-We are usually only concerned with $(a, b)\in \mathcal{R}_X$, but it makes sense to think of the PDF as defined for all\ $x$, insisting that $f_X(x) = 0$ for $x\notin \mathcal{R}_X$.
+We are usually only concerned with values of\ $x$ in\ $\mathcal{R}_X$, but it makes sense to think of the PDF as defined for all\ $x$, insisting that $f_X(x) = 0$ for $x\notin \mathcal{R}_X$.
 This definition implies that *areas under the graph of the PDF represent probabilities* and leads to the following properties:
 
 1. $f_X(x) \ge 0$ for all $-\infty < x < \infty$:
@@ -855,7 +840,7 @@ This definition implies that *areas under the graph of the PDF represent probabi
 $$
       \Pr(A) = \int_{A} f_X(x)\, dx.
 $$
-4. Since exact values are not possible:
+4. Since $\Pr(X = a) = 0$ for every value\ $a$:
    \begin{align*}
             & \Pr(a < X \le b) = \Pr(a < X < b)\\
       {}={} & \Pr(a \le X < b) = \Pr(a \le X \le b) = \int_a^b f_X(x)\,dx
@@ -871,7 +856,7 @@ $$
 <!--      \Pr(x < X < x +\Delta x)\simeq f(x)\Delta x. -->
 <!--    \end{equation} -->
 
-Properties\ 1 and\ 2 are sufficient to prove that a function is a probability density function
+Properties\ 1 and\ 2 are sufficient to prove that a function is a probability density function.
 That is, to show that some function $g(x)$ is a PDF, showing that $g(x) \ge 0$ for all $-\infty < x < \infty$ and that $\int_{-\infty}^\infty g(x)\,dx = 1$ is sufficient.
 
 Property\ 4 results from noting that if\ $X$ is a continuous random variable, $\Pr(X = a) = 0$ for any and every value\ $a$ for the same reason that a point has mass zero.
@@ -889,17 +874,17 @@ $$
    f_W(w) = 
       2w\qquad\text{for $0 < w < 1$}
 $$
-where $\mathcal{R}_X = (0, 1)$.
-The probability is zero for values of \ $x$ outside $\mathcal{R}_X$.
+where $\mathcal{R}_W = (0, 1)$.
+The probability is zero for values of \ $w$ outside $\mathcal{R}_W$.
 
 The probability $\Pr(0 < W < 0.5)$ can be computed in one of two ways.
 One is to use calculus:
 $$
-   \Pr(0 < W < 0.5) = \left[w^2\right]_0^{0.5} = 0.25.
+   \Pr(0 < W < 0.5) = \int_0^{0.5} 2w\,dw = \left[w^2\right]_0^{0.5} = 0.25.
 $$
 Alternately, the probability can be computed *geometrically* from the graph of the PDF (Fig.\ \@ref(fig:ContinuousPDF)).
 The region corresponding to $\Pr(0 < W < 0.5)$ is triangular; integration simply finds the area of this triangle.
-Thus, the area can be found using the area of a triangle directly: the length of the base of the triangle, times the height of the rectangle, divided by two:
+Thus, the area can be found using the area of a triangle directly: the length of the base of the triangle, times the height of the triangle, divided by two:
 $$
    0.5 \times 1 /2 = 0.25,
 $$
@@ -907,12 +892,12 @@ and the answer is the same as before.
 
 Note that $f_W(w)$ is greater than one for some values of\ $w$.
 Since $f_W(w)$ does not represent probabilities at each point (as\ $W$ is continuous), this is not problematic.
-However, $\int_{\mathbb{R}} f_W(w) \, dw = 1$ as required of a probability density.
+Nonetheless, $\int_{\mathbb{R}} f_W(w) \, dw = 1$ as required of a probability density.
 :::
 
 
 
-```{r ContinuousPDF, echo=FALSE, fig.align="center", fig.cap="The probability function for\\ $W$. The shaded area represents $0 < W < 0.5$.", fig.height=3.5, fig.width=5, out.width='55%'}
+```{r ContinuousPDF, echo=FALSE, fig.align="center", fig.cap="The probability density function for\\ $W$. The shaded area represents $0 < W < 0.5$.", fig.height=3.5, fig.width=5, out.width='55%'}
 
 Wpdf <- function(w){
   fw <- numeric( length(w) )
@@ -932,8 +917,7 @@ plotContinuous(pdf_fn = Wpdf,
         paste("Values of the rv ", italic(w))
         ),
       ylab = expression(
-        paste("The probab. function ", italic(p)[italic(W)](italic(w)))
-      )
+        paste("Density function ", italic(f)[italic(W)](italic(w)))      )
 )
 ```
 
@@ -954,12 +938,12 @@ Here, $\alpha$ is a parameter.
 Note that $\int_0^{2\alpha} f_T(t)\,dt = 1$ for all values of\ $\alpha$.
 :::
 
-```{r PDFParameter, echo=FALSE, warning=FALSE, fig.align="center", fig.cap="The PDF for the random variable\\ $T$ with parameter\\ $\\alpha$.", out.width='80%', fig.width=7, fig.height=3.5}
+```{r PDFParameter, echo=FALSE, fig.align="center", fig.cap="The PDF for the random variable\\ $T$ with parameter\\ $\\alpha$.", out.width='80%', fig.width=7, fig.height=3.5}
 alpha <- 1
 Xpdf <- function(x){
   fx <- numeric( length(x) )
-  fx[ (x>0) & (x<=alpha) ] <- x[ (x>0) & (x<=1) ]/alpha^2
-  fx[ (x>alpha) & (x<=(2*alpha)) ] <- (2 * alpha - x[ (x>alpha) & (x<=(2*alpha)) ])
+  fx[ (x>0) & (x<=alpha) ] <- x[ (x>0) & (x<=alpha) ]/alpha^2
+  fx[ (x>alpha) & (x<=(2*alpha)) ] <- (2 * alpha - x[ (x>alpha) & (x<=(2*alpha)) ])/alpha^2
   fx
 }
 plotContinuous(pdf_fn = Xpdf,
@@ -967,7 +951,7 @@ plotContinuous(pdf_fn = Xpdf,
                fill = ColourLight,
                showx = c(-0.25, 2.25),
                lo = 0,
-               hi = 2,
+               hi = 2 * alpha,
                axes = FALSE,
                main = expression(bold(The~PDF~"for"~italic(T))),
                xlab = expression(italic(t)),
@@ -993,7 +977,7 @@ These random variables are called *mixed random variables*.
 
 
 :::{.definition #UnivariateMixedPF name="Mixed probability function"}
-The *probability function* of a mixed random variable\ $X$ is characterized by:\index{Probability function}
+The *probability function* of a mixed random variable\ $X$ is characterised by:\index{Probability function}
 
 * A probability mass function $p_X(x)$ at each discrete mass point $x_i \in \mathcal{R}_X^d$, where $\mathcal{R}_X^d \subseteq \mathcal{R}_X$ is the discrete part of the range, and
 * A probability density function $f_X(x)$ over the continuous part $\mathcal{R}_X^c \subseteq \mathcal{R}_X$.
@@ -1015,7 +999,7 @@ $$
   \Pr(X \in A) = \sum_{x_i \in A \cap \mathcal{R}_X^d} p_X(x_i) + \int_{A \cap \mathcal{R}_X^c} f_X(x)\,dx.
 $$
 
-The most common example of a mixed random variable is when an exact probability exists when the value of the random variable is zero (discrete), and the random variable is then continuous for positive values.
+The most common mixed random variable in applications has a probability mass at zero, and is continuous for positive values.
 In other words, when $\mathcal{R}_X^d = \{0\}$ and $\mathcal{R}_X^c = (0, \infty)$. 
 
 
@@ -1025,7 +1009,7 @@ The distribution of the lifetime (in hundreds of days), say\ $Y$, of the diodes 
 $$
    f_Y(y; p) = (1 - p) \exp(-y) \quad \text{if $y > 0$.}
 $$
-Here, $f_Y(y)$ is not itself a PDF over\ $\mathbb{R}$, as it doesn't integrate to one; however the total probability is
+Here, $f_Y(y)$ is not itself a PDF over\ $\mathbb{R}$, as it does not integrate to one; however the total probability is
 $$
    p + \int_0^\infty (1 - p)\exp(-y) \, dy = p + (1 - p) = 1
 $$
@@ -1056,7 +1040,7 @@ plot(fy ~ x,
      type = "l",
      xlim = c(-1, 4),
      xlab = expression(italic(y)),
-     ylab = expression(italic(f)[italic(y)](italic(y))),
+     ylab = expression(italic(f)[italic(Y)](italic(y))),
      main = "Probability function",
      las = 1)
 points( x = 0,
@@ -1099,7 +1083,7 @@ $$
 
 
 The distribution function applies to discrete, continuous or mixed random variables.
-Importantly, the distribution functions is defined for *all* real numbers.
+Importantly, the distribution function is defined for *all* real numbers.
 
 If\ $X$ is a discrete random variable with range\ $\mathcal{R}_X$, then the DF is
 \begin{align*}
@@ -1111,7 +1095,7 @@ If\ $X$ is a continuous random variable, the DF is
 \begin{align*}
      F_X(x)
      &= \Pr(X \leq x)\\
-     &= \int^x_{-\infty} f(t)\,dt \text{ for } -\infty < x < \infty.
+     &= \int^x_{-\infty} f_X(t)\,dt \text{ for } -\infty < x < \infty.
 \end{align*}
 
 
@@ -1123,8 +1107,12 @@ Properties of the distribution function include:
 3. $\displaystyle{\lim_{x\to \infty} F_X(x)} = 1$ and $\displaystyle{\lim_{x\to -\infty} F_X(x)} = 0$.
 4. $\Pr(a < X \leq b) = F_X(b) - F_X(a)$.
 5. If\ $X$ is discrete, then $F_X(x)$ is a step-function.
-   If\ $X$ is continuous, then $F_X$ will be a continuous function for all\ $x$.
+      If\ $X$ is continuous, then $F_X$ will be a continuous function for all\ $x$.
+6. $F_X(x)$ is *right-continuous*: $\lim_{h \downarrow 0} F_X(x + h) = F_X(x)$ for all\ $x$.
+   This is why, at a jump, the filled circle is at the *upper* value (see Fig.\ \@ref(fig:HeadsDF)).
 
+
+### Discrete random variables
 
 ### Discrete random variables
 
@@ -1132,7 +1120,7 @@ The above ideas can be applied in the discrete case, but care is needed at the v
 
 
 ::: {.example #TossingHeads2 name="Tossing heads"}
-Consider the simple example in Example\ \@ref(exm:TossingHeads) where a coin is tossed once.
+Consider the simple example in Example\ \@ref(exm:TossingHeads) where a coin is tossed twice.
 The probability function for\ $H$ is given in that example in numerous forms.
 To determine the distribution function, first note that when $h < 0$, the accumulated probability is zero; hence, $F_H(h) = 0$ when $h < 0$.
 At $h = 0$, the probability of $0.25$ is accumulated all at once, and no more probability is accumulated until $h = 1$.
@@ -1146,7 +1134,7 @@ $$
                1 & \text{for $h\ge 2$}.
             \end{cases}
 $$
-The distribution function can be displayed graphically, being careful to clarify what happens at $H = 1$, $H = 2$ and $H = 3$ using open or filled circles (Fig.\ \@ref(fig:HeadsDF)).
+The distribution function can be displayed graphically, being careful to clarify what happens at $h = 0$, $h = 1$ and $h = 2$ using open or filled circles (Fig.\ \@ref(fig:HeadsDF)).
 :::
 
 
@@ -1211,7 +1199,7 @@ points(2, 1,
 
 ### Continuous random variables
 
-The same ideas apply for continuous random variables, but probabilities are accumulated using integrations rather than summations.\index{Distribution function!continuous}
+The same ideas apply for continuous random variables, but probabilities are accumulated using integration rather than summation.\index{Distribution function!continuous}
 
 
 ::: {.example #DistributionFunction name="Distribution function"}
@@ -1249,35 +1237,11 @@ Fv <-function(v){
 
 plotContinuous(df_fn = Fv,
                type = "DF",
-               fill = ColourLight,
                showx = c(-0.75, 2.5),
                xlab = expression(italic(v)),
                ylab = expression(italic(F)[italic(V)](italic(v))),
-               main = expression(bold(Distribution~"function for"~italic(V))),
+               main = expression(bold(Distribution~"function for"~italic(V)))
 )
-
-if (FALSE){
-plot(Fv ~ v,
-     lwd = 2,
-     type = "l",
-     xlim = c(-0.5, 2.5),
-     xlab = expression(italic(v)),
-     ylab = expression(italic(F)[italic(V)](italic(v))),
-     main = expression(bold(Distribution~"function for"~italic(V))),
-     axes = FALSE,
-     las = 1)
-axis(side = 1,
-     at = c(0, 1, 2))
-axis(side = 2,
-     las = 1)
-box()
-lines(x = c(-1, 0),
-      y = c(0, 0),
-      lwd = 2)
-lines(x = c(2, 3),
-      y = c(1, 1),
-      lwd = 2)
-}
 
 ```
 
@@ -1294,13 +1258,13 @@ Either write the integral as given in the example, or write $\int_0^t v/2\,dv = 
 
 ### Mixed random variables
 
-The distribution function for mixed random variables follow the same ideas as above, using summations and integrations as appropriate.\index{Distribution function!mixed}
+The distribution function for mixed random variables follows the same ideas as above, using summations and integrations as appropriate.\index{Distribution function!mixed}
 
 
 ::: {.example #MixedRandomVariableDF name="Mixed random variable"}
 Example\ \@ref(exm:MixedRandomVariable) discussed the mixed random variable\ $Y$, the lifetimes of diodes (in hundreds of days).
 A proportion of the diodes\ $p = 0.4$ fail immediately (i.e., $\Pr(Y = 0) = 0.4$).
-For other diodes, the distribution function of\ $Y$ is described by
+For other diodes, the distribution function of\ $Y$ is
 \begin{align*}
   F_Y(y; p) 
   &= \Pr(Y\le y)\\
@@ -1340,8 +1304,6 @@ fy <- (1 - p) * exp( - x)
 fy[1] <- 1 - p
 
 Fy <- 0.4 + 0.6 * (1 - exp(-x ) )
-F[1] <- p
-
 
 plot(Fy ~ x,
      ylim = c(0, 1),
@@ -1349,7 +1311,7 @@ plot(Fy ~ x,
      lwd = 2,
      type = "l",
      xlab = expression(italic(y)),
-     ylab = expression(italic(F)[italic(y)](italic(y))),
+     ylab = expression(italic(F)[italic(Y)](italic(y))),
      main = expression(bold(Distribution~"function for"~italic(Y))),
      las = 1)
 points( x = 0,
@@ -1372,9 +1334,9 @@ But can we proceed in the other direction too?
 That is, given $F_X(x)$, how do we find the corresponding probability function?
 
 As seen from the graph of the distribution in Example\ \@ref(exm:TossingHeads2), the values of\ $x$ where a 'jump' in $F_X(x)$ occurs are the points in the range with positive probabilities, and the probability associated with a particular point in\ $\mathcal{R}_X$ is the 'height' of the corresponding jump.
-This implies
+Writing the values in\ $\mathcal{R}_X$ in increasing order as $x_1 < x_2 < \cdots$, this implies
 \begin{equation}
-      p_X(x_j) = \Pr(X = x_j) = F_X(x_j) - F_X(x_{j - 1}).
+    p_X(x_j) = \Pr(X = x_j) = F_X(x_j) - F_X(x_{j - 1}).
    (\#eq:DFtoPDFdiscrete)
 \end{equation}
 
@@ -1394,7 +1356,7 @@ $$
 $$
 To find the PMF, use Eq.\ \@ref(eq:DFtoPDFdiscrete):
 $$
-   f_X(x) = 
+   p_X(x) = 
    \begin{cases}
       0.1   & \text{for $x = 10$}\\
       0.3   & \text{for $x = 11$}\\
@@ -1537,7 +1499,7 @@ which is usually written as $f_X(x) = 2(1 - x)$ for $0 < x < 1$.
 ## Survival functions {#SurvivalFunction}
 \index{Survival function|(}
 
-In many applications (suc as medical research, climatology, engineering, and insurance), the probability remaining beyond a certain values is of more interest than the probability that an event has already occurred (i.e., the distribution function).
+In many applications (such as medical research, climatology, engineering, and insurance), the probability remaining beyond a certain value is of more interest than the probability that an event has already occurred (i.e., the distribution function).
 This is akin to observing the probability that the quantity 'survives' beyond a given value.
 
 The *survival function*, denoted $S_X(x)$ and sometimes called the *reliability function*, is defined as the probability that the random variable\ $X$ *exceeds* a value\ $x$:
@@ -1560,16 +1522,15 @@ Properties of the survival function include:
 4. $\Pr(a < X \leq b) = S_X(a) - S_X(b)$.
 5. If\ $X$ is discrete, then $S_X(x)$ is a step-function.
    If\ $X$ is continuous, then $S_X$ will be a continuous function for all\ $x$.
-6. The point where $F_X(x) = S_X(x) = 0.5$ is the median of the distribution.
+6. For a continuous random variable, the value of\ $x$ where $F_X(x) = S_X(x) = 0.5$ is the median of the distribution.
 
 For continuous variables, $\Pr(X > x) = \Pr(X \ge x)$.
-For discrete variables, $S_X(x)$ is the probability of the event occurring at any step strictly greater than\ $x$.
-
+For discrete random variables, $\Pr(X > x)$ and $\Pr(X \ge x)$ generally differ, since $S_X(x)$ excludes any probability at\ $x$ itself.
 
 :::{.example #SurvivalVsDistributionCont name="Survival function"}
 Suppose the time\ $X$ (in years) until a specific LED bulb fails has a probability density function
 $$
-  f_X(x) - \exp(-x/2) \quad\text{for $x > 0$}.
+  f_X(x) = \frac{1}{2}\exp(-x/2) \quad\text{for $x > 0$}.
 $$
 The distribution function is $F_X(x) = 1 - \exp(-x/2)$, so the survival function is (Fig.\ \@ref(fig:SurvivalVsDistributionContPlot))
 $$
@@ -1610,7 +1571,7 @@ lines(x = x,
 legend("right", 
        legend = c(expression(Distribution~"function"~italic(F)*"("*italic(x)*")"), 
                   expression(Survival~"function"~italic(S)*"("*italic(x)*")") ),
-       lwd = 2,
+       lwd = 3,
        lty = c(1, 2),
        bty = "n")
 
@@ -1634,15 +1595,17 @@ In the discrete case, the definition of the survival function requires precision
 
 
 
-:::{.example #SurvivalVsDistributionDiscrete name="Survivor function"}
+:::{.example #SurvivalVsDistributionDiscrete name="Survivor function: discrete rv"}
 Suppose a fair six-sided die is rolled.
 Let $X$ be the number of rolls until the first `r knitr::include_graphics("Dice/die6.png", dpi=2000)`. 
 The probability mass function is
 $$
-  p_X(x) = (1/6)^x\quad\text{for x = $1, 2, 3, 4, \dots$}.
+p_X(x) = (5/6)^{x - 1}(1/6)\quad\text{for $x = 1, 2, 3, \dots$}.
 $$
-The distribution function gives the probability of taking fewer than or equal to\ $x$ rolls to obtain a `r knitr::include_graphics("Dice/die6.png", dpi=2000)`.
+The distribution function gives the probability of taking at most\ $x$ rolls to obtain a `r knitr::include_graphics("Dice/die6.png", dpi=2000)`.
 The survival function $S_X(x)$ gives the probability that it takes more than\ $x$ rolls to roll a `r knitr::include_graphics("Dice/die6.png", dpi=2000)`.
+
+For $x = 1, 2, 3, \dots$, the DF is $F_X(x) = 1 - (5/6)^x$ and the survival function is $S_X(x) = (5/6)^x$ (since $X > x$ only when none of the first\ $x$ rolls is a six).
 
 The DF is defined such that $F_X(x) = \Pr(X \le x)$, and so includes the probability that\ $X$ is exactly\ $x$.
 However, the survival function, defined as $S_X(x) = \Pr(X > x)$, *excludes* the probability that\ $X$ is exactly the value\ $x$.
@@ -1701,10 +1664,10 @@ grid(ny = NA) # Grid lines to align at x-values
 ## Quantile functions {#QuantileFunction}
 \index{Quantile function|(}
 
-For a random variable\ $X$, the distribution function $F_X(x)$ computes the probability that $X < x$ for some given value of\ $x$.
+For a random variable\ $X$, the distribution function $F_X(x)$ computes the probability that $X \le x$ for some given value of\ $x$.
 The value of\ $F_X(x)$ is a probability, so is a value between\ $0$ and\ $1$.
 
-The *quantile function* $Q_X(p)$ is the inverse of the distribution function; it takes a value between\ $0$ and\ $1$ (denoted\ $p$), and returns the *smallest* value\ $x$ such that $F_X(x) \ge p$ for given values of\ $p$.
+The *quantile function* $Q_X(p)$ is a *generalised* inverse of the distribution function: it reverses the roles of\ $x$ and\ $p$, and is defined even when $F_X(x)$ has jumps or flat sections (where an ordinary inverse does not exist); it takes a value between\ $0$ and\ $1$ (denoted\ $p$), and returns the *smallest* value\ $x$ such that $F_X(x) \ge p$ for given values of\ $p$.
 The $p$-quantile\index{Quantiles} of a distribution is a value\ $x$ such that a fraction\ $p$ of the distribution lies at or below\ $x$.
 For example, the $0.9$-quantile (or the $90$% quantile) is the smallest value with (at least) $90$% of the distribution below or at the value. 
 The median is the $0.5$-quantile---half the distribution (i.e., $50$%) is on each side of the median.
@@ -1733,12 +1696,12 @@ If the distribution is *bounded*, **R** returns the actual minimum and maximum o
 
 
 At the endpoints ($p = 0$ and $p = 1$), some ambiguity exists. 
-Some authors set $Q_X(0) = \min\{x \mid F_X(x) > 0\}$, which is the smallest support point with a positive mass.
+Some authors set $Q_X(0) = \inf\{x \mid F_X(x) > 0\}$, which is the lower boundary of the support.
 Other authors define $Q_X(0) = \lim_{p\downarrow 0} Q_X(p)$, which for some distributions may lead to $Q_X(0) \to -\infty$.
 
 Similarly, some authors leave $Q_X(1)$ undefined. 
 Others define it as the smallest value $x$ where the distribution function first reaches 1, i.e., $Q_X(1) = \inf\{x \mid F_X(x) = 1\}$. 
-This corresponds to the largest point in the distribution's support.
+This corresponds to the upper boundary of the support (and is\ $\infty$ when the support is unbounded above, since the infimum of the empty set is\ $\infty$).
 
 
 :::{.example #QuantileFnContinuous1 name="Quantile function: continuous rv"}
@@ -1767,7 +1730,7 @@ $$
 :::
 
 
-```{r QuantileFnContinuous1, echo=FALSE, fig.align="center", fig.cap="Left: the probability function of $X$. Centre: the distribution function. Right: the quantile function for $X$.", fig.width=6.5, fig.height=3, out.width='100%'}
+```{r QuantileFnContinuous1, echo=FALSE, fig.align="center", fig.cap="Left: the probability density function of $X$. Centre: the distribution function. Right: the quantile function for $X$.", fig.width=6.5, fig.height=3, out.width='100%'}
 pdfX <- function(x){
   fx <- numeric( length(x))
   xUse <- (x >= 1)  & (x<= 4)
@@ -1809,7 +1772,7 @@ plotContinuous(df_fn = dfX,
                ylab = expression(Distribution~fn~italic(F)[italic(X)](italic(x))),
                main = expression(bold(Distribution~"function"~of~italic(X)) ) )
 
-# Show p = 0.75
+# # Show x = 3, where p = F(3) = 0.296
 xStar <- 3
 qStar <- dfX(xStar) 
 arrows(x0 = xlo,
@@ -1823,7 +1786,7 @@ text(x = xStar/2,
      y = qStar,
      pos = 3,
      cex = 0.9,
-     label = expression(italic(F)[italic(x)](italic(x)) == 0.296) )
+     label = expression(italic(F)[italic(X)](italic(x)) == 0.296) )
 
 arrows(x0 = xStar,
        x1 = xStar,
@@ -1850,7 +1813,7 @@ plotContinuous(q_fn = qfX,
                ylab = expression(Quantile~fn~italic(Q)[italic(X)](italic(p))),
                main = expression(bold(Quantile~"function"~of~italic(X)) ) )
 
-# Show p = 0.8
+# Show p = 0.296, where Q(p) = 3
 arrows(x0 = 0,
        x1 = qStar,
        y0 = xStar,
@@ -1862,7 +1825,7 @@ text(x = 0.3,
      y = xStar,
      pos = 4,
      cex = 0.9,
-     label = expression(~~~italic(Q)[italic(x)](italic(p)) == 3) )
+     label = expression(~~~italic(Q)[italic(X)](italic(p)) == 3) )
 
 arrows(x0 = qStar,
        x1 = qStar,
@@ -1901,8 +1864,8 @@ $$
    F_X^{-1}(p) = 
       -\frac{1}{2}\log(1 - p)
 $$
-for $0 \le p \le 1$.
-For example, three quarters of the probability occurs before
+for $0 < p < 1$.
+For example, three quarters of the probability lies at or below
 $$
    Q_X(3/4) = -\frac{1}{2}\log\big(1 - (3/4)\big) = \frac{\log 4}{2} = 0.6931\dots
 $$
@@ -1943,7 +1906,7 @@ text(x = xStar,
      y = qStar,
      pos = 4,
      cex = 0.9,
-     label = expression(italic(F)[italic(x)](italic(x)) == 3/4) )
+     label = expression(italic(F)[italic(X)](italic(x)) == 3/4) )
 
 arrows(x0 = xStar,
        x1 = xStar,
@@ -1980,7 +1943,7 @@ text(x = 0.4,
      y = qStar,
      pos = 3,
      cex = 0.9,
-     label = expression(italic(Q)[italic(x)](italic(p)) == 0.6931) )
+     label = expression(italic(Q)[italic(X)](italic(p)) == 0.6931) )
 
 arrows(x0 = qStar,
        x1 = qStar,
@@ -2008,28 +1971,28 @@ $$
       0     & \text{for $x < 10$;}\\
       0.1   & \text{for $10 \le x < 11$;}\\
       0.4   & \text{for $11 \le x < 15$;}\\
-      0.8   & \text{for $15 \le x < 17$;}\\
+      0.9   & \text{for $15 \le x < 17$;}\\
       1     & \text{for $x \ge 17$,}
    \end{cases}
 $$
 as shown in Fig.\ \@ref(fig:QuantileFnDiscrete) (left panel).
 
-The quantile function is found by solving $F_X(x) \ge p$ for $0 < p \le 1$.
+The quantile function is found by finding the smallest\ $x$ such that $F_X(x) \ge p$, for $0 < p \le 1$.
 This gives:
 $$
   Q_X(p) = 
   \begin{cases}
     10 & \text{for $0 < p \le 0.1$;}\\
     11 & \text{for $0.1 < p \le 0.4$;}\\
-    15 & \text{for $0.4 < p \le 0.8$;}\\
-    17 & \text{for $0.8 < p \le 1$.}
+    15 & \text{for $0.4 < p \le 0.9$;}\\
+    17 & \text{for $0.9 < p \le 1$.}
   \end{cases}
 $$
 as shown in Fig.\ \@ref(fig:QuantileFnDiscrete).
 For example, $Q_X(0.02) = 10$ and $Q_X(0.3) = 11$.
 
 In addition, $Q_X(0.4) = 11$, because\ $11$ is the *smallest* value such that $F_X(x) \ge 0.4$.
-Also, while $F_X(15) = 0.9$, $11$ is the infimum.
+Although $F_X(x) \ge 0.4$ also holds at $x = 15$ (where $F_X(15) = 0.9$), the quantile function returns the *smallest* such value, which is\ $11$.
 Similarly, $Q_X(1) = 17$.
 :::
 
@@ -2038,9 +2001,9 @@ Similarly, $Q_X(1) = 17$.
 ```{r QuantileFnDiscrete, echo=FALSE, fig.align="center", fig.cap="Left: the distribution function of $X$. Right: the quantile function of $X$.", fig.width=8, fig.height=4, out.width='100%'}
 par(mfrow = c(1, 2))
 
-# Data from your example
+# Values from Example QuantileFnDiscrete
 x_vals <- c(10, 11, 15, 17)
-p_vals <- c(0.1, 0.4, 0.8, 1.0)
+p_vals <- c(0.1, 0.4, 0.9, 1.0)
 
 # Distribution Function Plot
 plot(NA, 
@@ -2051,7 +2014,7 @@ plot(NA,
      main = "Discrete DF", 
      las = 1)
 
-abline(h = c(0, 0.1, 0.4, 0.8, 1),
+abline(h = c(0, 0.1, 0.4, 0.9, 1),
        lwd = 1,
        col = "grey",
        lty = 2)
@@ -2063,13 +2026,13 @@ abline(v = c(10, 11, 15, 17),
 # Draw horizontal lines for DF (Right-continuous)
 segments(x0 = c(8, 10, 11, 15, 17), 
          x1 = c(10, 11, 15, 17, 20), 
-         y0 = c(0, 0.1, 0.4, 0.8, 1), 
+         y0 = c(0, 0.1, 0.4, 0.9, 1), 
          lwd = 2)
 points(x_vals, 
-       c(0.1, 0.4, 0.8, 1), 
+       c(0.1, 0.4, 0.9, 1), 
        pch = 19) # Closed dots at jumps
 points(x_vals, 
-       c(0, 0.1, 0.4, 0.8), 
+       c(0, 0.1, 0.4, 0.9), 
        pch = 1)  # Open dots below jumps
 
 
@@ -2082,11 +2045,11 @@ plot(NA,
      main = "Discrete quantile function", 
      las = 1)
 # Draw horizontal lines for QF (Left-continuous)
-p_starts <- c(0, 0.1, 0.4, 0.8)
-p_ends   <- c(0.1, 0.4, 0.8, 1.0)
+p_starts <- c(0, 0.1, 0.4, 0.9)
+p_ends   <- c(0.1, 0.4, 0.9, 1.0)
 y_steps  <- c(10, 11, 15, 17)
 
-abline(v = c(0, 0.1, 0.4, 0.8, 1),
+abline(v = c(0, 0.1, 0.4, 0.9, 1),
       lwd = 1,
       col = "grey",
       lty = 2)
@@ -2115,9 +2078,9 @@ For $Q_X(0)$, we observe that while $F_X(x) = 0$ for all $x < 10$, the 'first' p
 :::
 
 
-If the distribution has a clear end (like the random variable\ $X$ in Example\ \@ref(exm:QuantileFnDiscrete), where no furtehr probability is added after $X = 17$), $Q(1)$ is just that end point. 
+If the distribution has a clear end (like the random variable\ $X$ in Example\ \@ref(exm:QuantileFnDiscrete), where no further probability is added after $X = 17$), $Q(1)$ is just that end point. 
 If the distribution has a tail that goes on forever (like the random variable\ $X$ in Example\ \@ref(exm:QuantileFnContinuous)), $Q(1)$ is infinity.
-
+These cases are compared in Table\ \@ref(tab:QuantileLimits).
 
 
 ```{r echo=FALSE}
@@ -2127,15 +2090,15 @@ rownames(Qarray) <- c("Support",
                       "$Q(0)$ calculation",
                       "$Q(1)$ calculation",
                       "Limit $p\\to 1$",
-                      "Visually",
+                      "DF visually",
                       " ")
 colnames(Qarray) <- c("Continuous example",
                       "Discrete example")
 Qarray[1, ] <- c("$[0, \\infty)$ (unbounded)",
                  "$\\{10, 11, 15, 17\\}$ (bounded)")
-Qarray[2, ] <- c("$\\inf\\{ x\\mid 1 - \\exp(-2x)\\ge 0\\} = 0$",
-                 "$\\min\\{10, 11, 15, 17\\} = 10$")
-Qarray[3, ] <- c("$\\inf\\{ x\\mid 1 - \\exp(-2x)\ = 1\\} = \\infty$",
+Qarray[2, ] <- c("$\\inf\\{ x\\mid F_X(x) > 0\\} = 0$",
+                 "$\\inf\\{ x\\mid F_X(x) > 0\\} = 10$")
+Qarray[3, ] <- c("$\\inf\\{ x\\mid F_X(x) = 1\\} = \\infty$",
                  "$\\inf\\{x \\mid F_X(x) = 1\\} = 17$")
 Qarray[4, ] <- c("$Q(p)\\to \\infty$",
                  "$Q(p) = 17$ for all $p > 0.9$")
@@ -2152,7 +2115,7 @@ if( knitr::is_latex_output() ) {
                linesep = c(""), 
                escape = FALSE,
                longtable = FALSE,
-               caption = "The limits of the quantile function $Q_X(x)$ as $p\\to 0$ and $p\\to 1$.") %>%
+               caption = "The limits of the quantile function $Q_X(p)$ as $p\\to 0$ and $p\\to 1$.") %>%
       kable_styling(font_size = 10) %>%
       row_spec(0, bold = TRUE) %>% 
       column_spec(1, bold = TRUE) 
@@ -2163,7 +2126,7 @@ if( knitr::is_latex_output() ) {
                align = "c",
                escape = FALSE,
                longtable = FALSE,
-               caption = "The limits of the quantile function $Q_X(x)$ as $p\\to 0$ and $p\\to 1$.") %>%
+               caption = "The limits of the quantile function $Q_X(p)$ as $p\\to 0$ and $p\\to 1$.") %>%
       kable_styling(font_size = 10) %>%
       row_spec(0, bold = TRUE) 
 }
@@ -2176,11 +2139,11 @@ The quantile function $Q_X(p)$ still follows the definition in Eq.\ \@ref(eq:Qua
 
 
 ::: {.example #QuantileFnMixed name="Quantile function: mixed rv"}
-Consider a random variable\ $X$ that represents a censored waiting time.
+Consider a random variable\ $X$ that represents a waiting time.
 There is a\ $50$% chance the event happens instantly (so that $x = 0$), and a $50$% chance it follows the continuous distribution
 $$
   f_X(x) = 
-    \exp(-x)  \qquad\text{for $x \ge 0$}. 
+    \exp(-x)  \qquad\text{for $x > 0$}. 
 $$
 The distribution function (Fig.\ \@ref(fig:XMixedPlots), left panel) is:
 $$
@@ -2267,15 +2230,16 @@ points(x = 0.5,
 \index{Generating random numbers|(}\index{Random numbers|(}
 
 Generating random numbers from a specified distribution is fundamental to simulations of real-world scenarios.
-However, computers often will only have the capacity to generatie (pseudo-)random numbers between\ $0$ and\ $1$, even though random numbers from other distributions are often more useful in computer modelling and simulation (for example, Sects.\ \@ref(SimulationDiscrete) and\ \@ref(SimulationContinuous)).
+However, computers often will only have the capacity to generate (pseudo-)random numbers between\ $0$ and\ $1$, even though random numbers from other distributions are often more useful in computer modelling and simulation (for example, Sects.\ \@ref(SimulationDiscrete) and\ \@ref(SimulationContinuous)).
 For instance, generating heights of people at random may require the heights to have bell-shaped distribution, with an average value of (say) $180\cms$, with most heights between about $175\cms$ and $185\cms$, but a few smaller than $175\cms$ and a few larger than $185\cms$.
 
 Computer software can generally provide random numbers between\ $0$ and\ $1$, which correspond to the range of $F_X(x)$, or equivalently the domain of $Q_X(p)$, for any random variable\ $X$.
-Suppose a random number\ $p^*$ is chosen between\ $0$ and\ $1$; then, the quantile function is used to find the corresponding value $x^*$:
+Suppose a random number\ $p^*$ is chosen *uniformly* between\ $0$ and\ $1$; then, the quantile function is used to find the corresponding value $x^*$:
 $$
    x^* = Q_X(p^*)
 $$
 (see Fig.\ \@ref(fig:RNos)).
+This works because, if\ $U$ is a random number chosen uniformly on $(0, 1)$, then $Q_X(U) \le x$ exactly when $U \le F_X(x)$, so $\Pr\big(Q_X(U) \le x\big) = \Pr\big(U \le F_X(x)\big) = F_X(x)$: the generated values have distribution function\ $F_X(x)$.
 By repeating this process with many different random values of $p^*$, we naturally generate more\ $x$ values in regions where the distribution function is steep (high density) and fewer\ $x$ values where the distribution function is flat (low density).
 
 
@@ -2507,8 +2471,8 @@ sum(p)
 The DF can be found using the function `cumsum()`, the **cum**ulative **sum**mation:\index{cumsum()@\texttt{cumsum()}}
 
 ```{r}
-F <- cumsum(p)
-data.frame(x, F)
+FX <- cumsum(p)
+data.frame(x, FX)
 ```
 
 This agrees with the DF given earlier in Example\ \@ref(exm:DistributionFnReverseDiscrete).
@@ -2521,9 +2485,9 @@ This agrees with the DF given earlier in Example\ \@ref(exm:DistributionFnRevers
 In Example\ \@ref(exm:ProbabilityDensityFunction), the continuous random variable\ $W$ was given with the PDF
 $$
    f_W(w) = 
-      2w \qquad \text{for $0 < w < 1$}.\\
+      2w \qquad \text{for $0 < w < 1$}.
 $$
-The PDF can be expressed in **R** as a function (note that the `integrate()` function in\ **R**, used below, always denotes the random variable by\ `x`):\index{function()@\texttt{function()}}
+The PDF can be expressed in **R** as a function (the argument is called\ `x` for convenience; `integrate()` and `curve()` work with any argument name):\index{function()@\texttt{function()}}
 
 
 ```{r}
@@ -2551,20 +2515,20 @@ integrate(fW,
           upper = 1)$value   # Upper limit of integration
 ```
 
-Probabilities can be found similarly; for example, to find $\Pr(0.2 < X < 0.6)$:
+Probabilities can be found similarly; for example, to find $\Pr(0.2 < W < 0.6)$:
 
-```{r plot=FALSE}
+```{r}
 integrate(fW, 
           lower = 0.2, 
           upper = 0.6)$value
 ```
 
-The DF can also be defined (`Vectorize()` is an **R** construct to avoids writing loops):\index{Vectorize()@\texttt{Vectorize()}}
+The DF can also be defined (`Vectorize()` is needed because `integrate()` accepts only a single value for `upper`; it lets `FW()` accept a vector of values):\index{Vectorize()@\texttt{Vectorize()}}
 ```{r}
-FW <- Vectorize(function(x) {
-        integrate(fW,                  # Integrate f(x)... 
-                  lower = 0,           # ... from 0 to x
-                  upper = x)$value})   # Return the *value*
+FW <- Vectorize(function(w) {
+        integrate(fW,                  # Integrate f_W(w)... 
+                  lower = 0,           # ... from 0 to w
+                  upper = w)$value})   # Return the *value*
 ```
 
 The DF can be plotted also (Fig.\ \@ref(fig:RDistributions), right panel):
@@ -2597,7 +2561,7 @@ FW(0.6) - FW(0.2)
 ### Empirical probability functions {#EmpiricalProbFunctions}
 
 \index{Empirical probability function|(}
-When random numbers are generated from a probability distribution, the resulting numbers are called a *sample*\index{Sample}, and can be used as an *estimate* of the the probability function of the distribution.
+When random numbers are generated from a probability distribution, the resulting numbers are called a *sample*\index{Sample}, and can be used as an *estimate* of the probability function of the distribution.
 The estimated probability function is called an *empirical probability function*.
 
 For a continuous distribution, a histogram of the simulated values estimates the probability density function.
@@ -2617,13 +2581,13 @@ $f_X(x) = 2 \exp(-2x)$ for $x > 0$.
 To generate and display $n = 50$ random numbers in **R**:\index{hist()@\texttt{hist()}}
 
 ```{r eval = FALSE}
-rnos <- runif(20)
-x <- quantileFn(x)      # Function as defined previously
+rnos <- runif(50)
+x <- quantileFn(rnos)   # Function as defined previously
 hist(x,
      freq   = FALSE)    # Ensures a scaled histogram
 ```
 
-The empirical probability density function for increasing values of\ $n$ are show in Fig.\ \@ref(fig:EmpiricalPDFexp).
+The empirical probability density functions for increasing values of\ $n$ are shown in Fig.\ \@ref(fig:EmpiricalPDFexp).
 The empirical probability function is closer to the actual probability density function as\ $n$ increases.
 
 :::
@@ -2658,14 +2622,14 @@ par(mfrow = c(1, 1))
 ```
 
 
-:::{.example #RandomContinuousEH2 name="Empirical probability density"}
+:::{.example #RandomContinuousEH2 name="Empirical probability mass function"}
 Consider generating random numbers from the discrete probability mass function
 $$
   p_X(x) = 0.6\cdot 0.4^x\quad\text{for $x = 0, 1, 2, \dots$}
 $$
 The distribution function is
 $$
-  F_X(x) = 1 - 0.4^{x + 1},
+  F_X(x) = 1 - 0.4^{x + 1}\quad\text{for $x = 0, 1, 2, \dots$},
 $$
 so the quantile function is found by solving
 $$
@@ -2676,7 +2640,7 @@ $$
   Q_X(p) =  \left\lceil
             \frac{\log(1 - p)}{\log 0.4} - 1
             \right\rceil
-            \quad\text{for $0 \le p \le 1$},
+            \quad\text{for $0 < p < 1$},
 $$
 where $\lceil x \rceil$ is the *ceiling* function: the smallest integer not less than\ $x$ (e.g., $\lceil\pi\rceil = 4$ and $\lceil-\pi\rceil = -3$).
 
@@ -2684,7 +2648,7 @@ where $\lceil x \rceil$ is the *ceiling* function: the smallest integer not less
 To generate and display $n = 50$ random numbers in **R**:\index{barplot()@\texttt{barplot()}}\index{table()@\texttt{table()}}\index{ceiling()@\texttt{ceiling()}}
 
 ```{r eval = FALSE}
-rnos <- runif(20)
+rnos <- runif(50)
 quanFn <- function(p) {
   ceiling( log(1 - p)/log(0.4) - 1 ) 
   }
@@ -2692,7 +2656,7 @@ x <- quanFn(rnos)
 barplot( table(x))
 ```
 
-The empirical probability mass function for increasing values of\ $n$ are show in Fig.\ \@ref(fig:EmpiricalPMFgeom).
+The empirical probability mass functions for increasing values of\ $n$ are shown in Fig.\ \@ref(fig:EmpiricalPMFgeom).
 The empirical probability function is closer to the actual probability mass function as\ $n$ increases.
 :::
 
@@ -2704,7 +2668,7 @@ ns <- c(50, 500, 5000)
 
 for (n in ns) {
   x <- rgeom(n, 
-             p = 0.6)
+             prob = 0.6)
   out <- barplot(table(factor(x,
                               levels = 0:8) ) 
                  / n,
@@ -2717,7 +2681,7 @@ for (n in ns) {
                  ylab   = "Empirical mass")
   points(x = out,
          y = dgeom(0 : (length(out) - 1), 
-                   p = 0.6),
+                   prob = 0.6),
          pch = 19)
 }
 par(mfrow = c(1, 1))
@@ -2779,7 +2743,7 @@ plot( x = c(0, 3),
       y = c(0, 0.7),
       type = "n",
       axes = FALSE,
-      main = "A probability function",
+      main = "A probability density function",
       xlab = expression(italic(y)),
       ylab = "Density function")
 axis(side = 1,
@@ -2830,7 +2794,7 @@ plot( x = c(-a, a),
       type = "n",
       asp = 1,
       axes = FALSE,
-      main = "A probability function",
+      main = "A probability density function",
       xlab = expression(italic(t)),
       ylab = "Density function")
 lines(x = r * cos(theta),
@@ -2894,7 +2858,7 @@ box()
 
 
 :::{.exercise #PDFfromGraph}
-Consider the random variable\ $X$ with the probability function shown in Fig.\ \@ref(fig:PDFoptionsA2).
+Consider the random variable\ $X$ with the probability density function shown in Fig.\ \@ref(fig:PDFoptionsA2).
 Which plot in Fig.\ \@ref(fig:CDFoptionsA2) is the corresponding distribution function? 
 Why?
 :::
@@ -2985,33 +2949,33 @@ FD <- function(x) { # INCORRECT
 
 par(mfrow = c(2, 2))
 plotContinuous(df_fn = FA,
-               type = "DF",
-               main = "CDF 1",
-               show = range(x))
+               type  = "DF",
+               main  = "CDF 1",
+               showx = range(x))
 segments(x0 = 11.5, x1 = 11.5,
          y0 = 0,    y1 = 2,
          lty = 2)
 
 plotContinuous(df_fn = FB,
-               type = "DF",
-               main = "CDF 2",
-               show = range(x))
+               type  = "DF",
+               main  = "CDF 2",
+               showx = range(x))
 segments(x0 = 11.5, x1 = 11.5,
          y0 = 0,    y1 = 2,
          lty = 2)
 
 plotContinuous(df_fn = FC,
-               type = "DF",
-               main = "CDF 3",
-               show = range(x))
+               type  = "DF",
+               main  = "CDF 3",
+               showx = range(x))
 segments(x0 = 11.5, x1 = 11.5,
          y0 = 0,    y1 = 2,
          lty = 2)
 
 plotContinuous(df_fn = FD,
-               type = "DF",
-               main = "CDF 3",
-               show = range(x))
+               type  = "DF",
+               main  = "CDF 4",
+               showx = range(x))
 segments(x0 = 11.5, x1 = 11.5,
          y0 = 0,    y1 = 2,
          lty = 2)
@@ -3176,7 +3140,7 @@ $$
 
 
 :::{.exercise #DFcontinuous}
-Consider the continuous random variable\ $X$ with probability function
+Consider the continuous random variable\ $Z$ with probability density function
 $$
    f_Z(z) = (2z + 1)/4 \qquad \text{for $1 < z < 2$}.
 $$
@@ -3193,7 +3157,7 @@ $$
 
 
 :::{.exercise #DFcontinuous2}
-Consider the continuous random variable\ $Z$ with probability function
+Consider the continuous random variable\ $Z$ with probability density function
 $$
    f_Z(z) = \alpha (3 - z) \qquad \text{for $-1 < z < 2$}.
 $$
@@ -3230,9 +3194,6 @@ Consider the continuous random variable\ $X$ with probability density function
 $$
   f_X(x) = \frac{16 + x^2}{51} \quad \text{for $-2 < x < 1$}.
 $$
- 
-
-
 
 1. Plot the probability function of\ $X$.
 1. Find and plot the distribution function of\ $X$.
@@ -3256,7 +3217,7 @@ The random variable\ $T$ is defined as shown in Fig.\ \@ref(fig:TwoParts) (left 
 :::{.exercise #DFcontinuousHarderTwoParts2}
 The random variable\ $Z$ is defined as shown in Fig.\ \@ref(fig:TwoParts) (right panel).
 
-1. Determine the formula for the PDF for\ $Z$.
+1. Find the value of\ $a$, and hence determine the formula for the PDF for\ $Z$.
 2. Determine and plot the DF for\ $Z$.
 3. Determine and plot the survival function for\ $Z$.
 4. Determine and plot the quantile function for\ $Z$.
@@ -3325,12 +3286,12 @@ $$
 
 1. Plot the PDF.
 2. Determine the DF.
-3. Confirms that the DF is a valid DF.
+3. Confirm that the DF is a valid DF.
 :::
 
 
 :::{.exercise #ContinuousDifferent}
-Consider the continuous radom variable\ $X$ with pdf
+Consider the continuous random variable\ $X$ with pdf
 $$
   f_X(x) = \sin(x)\quad\text{for $0 < x < (\pi/2)$.}
 $$
@@ -3342,7 +3303,7 @@ $$
 
 
 :::{.exercise #ContinuousDifferent2}
-Consider the continuous radom variable\ $Y$ with pdf
+Consider the continuous random variable\ $Y$ with pdf
 $$
   f_Y(y) = \exp(-|y|)/2\quad\text{for $-\infty < y < \infty$.}
 $$
@@ -3431,24 +3392,23 @@ $$
 :::{.exercise #PMFtrickier}
 Consider the random variable\ $Y$ with the probability mass function
 $$
-  f_Y(y)
+  p_Y(y)
   = 
   y^\alpha \qquad \text{for $y = 2, 4$}.
 $$
-Find the value(s) of $\alpha$ so that $f_Y(y)$ is a valid probability function.
+Find the value(s) of $\alpha$ so that this represents a valid probability density function.
 :::
 
 
 :::{.exercise #PMFtrickier2}
 Consider the random variable\ $X$ with the probability mass function
 $$
-  f_X(x)
+  p_X(x)
   = 
   x + 1 \qquad \text{for $x = b, b + 1, b + 2$}.
 $$
-Find the value(s) of $b$ so that $f_X(x)$ is a valid probability function.
+Find the value(s) of $b$ so that this represents a valid probability density function.
 :::
-
 
 
 :::{.exercise #DFdiscreteBackwards}
@@ -3510,7 +3470,7 @@ where\ $c$ is the mode, and\ $a$ and\ $b$ are the lower and upper limits.
 :::{.exercise #TriangularHospital}
 In a study modelling waiting times at a hospital [@khadem2008evaluating], patients are classified into one of three categories: Red (critically ill or injured patients), Yellow (moderately ill or injured patients), or Green (injured or uninjured patients).
 
-For Yellow patients, the service time of doctors are modelled using a triangular distribution, with a minimum at $3.5\mins$, a maximum at $30.5\mins$ and a mode at $5\mins$.
+For Yellow patients, the service time of doctors is modelled using a triangular distribution, with a minimum at $3.5\mins$, a maximum at $30.5\mins$ and a mode at $5\mins$.
 
 1. Plot the PDF and DF.
 1. If\ $S$ is the service time, compute $\Pr(S > 20 \mid S > 10)$.
@@ -3528,8 +3488,8 @@ In meteorology and climatology, rainfall is often graphed using rainfall surviva
    Find the probability of this occurring from the plot above.
 1. Determine the median monthly rainfall in Charleville in June and December.
 1. Decide if the mean or the median is an appropriate measure of central tendency, giving reasons for your answer.
-1. Compare the probabilities of obtaining $30\mms$, $50\mms$, $100\mms$ and $150\mms$ of rain in the months of June and December.
-1. Write a one-or two-paragraph explanation of how to use diagrams like that presented here.
+1. Compare the probabilities of obtaining at least $30\mms$, $50\mms$, $100\mms$ and $150\mms$ of rain in the months of June and December.
+1. Write a one- or two-paragraph explanation of how to use diagrams like that presented here.
    The explanation should be aimed at producers (that is, experts in farming, but not in statistics) and should be able to demonstrate the usefulness of such graphs in decision making.
   Your explanation should be clear and without jargon.
   Use diagrams if necessary.
@@ -3548,9 +3508,11 @@ breaks <- c( 0, 0.01, 20,
              seq(40, 220, by = 20) )
 outDec <- hist(RainDec,
                breaks = breaks,
+               right = FALSE,
                plot = FALSE)
 outJun <- hist(RainJun, 
                breaks = breaks,
+               right = FALSE,
                plot = FALSE)
 
 RainArray[, 1] <- outJun$counts
@@ -3631,28 +3593,28 @@ If the disease is uncommon, however, an alternative method is often more efficie
 In the alternative method (called a *pooled test*), blood from\ $n$ individuals is combined, and one test is conducted.
 If the test returns a negative result, then none of the\ $n$ people have the disease; if the test returns a positive result, all\ $n$ individuals are then tested individually to identify which individual(s) have the disease.
 
-Suppose a disease occurs in an unknown proportion of people\ $p$ of people.
+Suppose a disease occurs in an unknown proportion\ $p$ of people, independently from person to person.
 Let\ $X$ be the number of tests to be performed for a group of\ $n$ individuals using the *pooled test* approach.
 
-1. Determine the sample space for\ $X$.
+1. Determine the range of\ $X$.
 1. Deduce the probability distribution of the random variable\ $X$.
 :::
 
 
 
 :::{.exercise #CardDistance}
-In a deck of cards, consider an **Ace** as high, and all picture cards (i.e., **Jacks**, **Queens**, **Kings**, **Aces**) as worth ten points.
+In a standard deck of cards, consider **Jacks**, **Queens**, **Kings** and **Aces** to each be worth ten points.
 All other cards are worth their face value (i.e., an\ **8** is worth eight points.)
 
-Deduce the probability distribution of the absolute difference between the value of two cards drawn at random from a well-shuffled deck of $52$ cards.
+Deduce the probability distribution of the absolute difference between the value of two cards drawn at random, without replacement, from a well-shuffled deck of $52$ cards.
 :::
 
 
 :::{.exercise #BenfordsLaw}
 The leading digits of natural data that span many orders of magnitude (e.g., lengths of rivers; populations of countries) often follow *Benford's law*.
-Numbers are said to satisfy *Benford's law* if the *leading digit*, say\ $d$ (for $d\in \{1, \dots, 9\}$) has the probability mass function
+Numbers are said to satisfy *Benford's law* if the *leading digit*\ $D$ has the probability mass function
 $$
-   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right).
+   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right)\quad\text{for $d = 1, 2, \dots, 9$}.
 $$
 
 1. Plot the probability mass function of\ $D$.
@@ -3680,8 +3642,8 @@ Consider the distribution function
 $$
    F_X(x) = 
    \begin{cases}
-        0          & \text{for $x < 0$};\\
-        \exp(-1/x) & \text{$x \ge 0$}.
+        0          & \text{for $x \le 0$};\\
+        \exp(-1/x) & \text{for $x > 0$}.
    \end{cases}
 $$
 
@@ -3698,7 +3660,7 @@ $$
   f_T(t) = 
   \begin{cases}
     a & \text{for $t = 0$}; \\
-    \frac{2}{3} - (t - 1)^2 & \text{for $0 < t < 2$}.
+    \frac{1}{2}t(2 - t) & \text{for $0 < t < 2$}.
   \end{cases}
 $$
 
@@ -3714,7 +3676,9 @@ $$
 Consider rolling a fair, six-sided die.
 
 1. Find the probability mass function for the number of rolls required to roll a total of *at least* four.
-1. Find the probability mass function for the number of rolls required to roll a total of *exactly* four.
+1. The running total may skip over four (for example, rolling a\ $3$ then a\ $2$).
+   Find the probability that the running total is *ever* exactly four.
+   Then find the probability mass function of the number of rolls needed for the running total to equal four, *given* that it does.
 :::
 
 
@@ -3722,8 +3686,8 @@ Consider rolling a fair, six-sided die.
 :::{.exercise #Densityab}
 Consider the PDF $f_X(x) = (a + bx)^2$ defined over $-1 < x < 1$.
 
-1. Find the relationship between\ $a$ and\ $b$ that is required for $f_X(x)$ to be. a valid PDF.
-2. Find the PDF if $f_X(x) = 4$.
+1. Find the relationship between\ $a$ and\ $b$ that is required for $f_X(x)$ to be a valid PDF.
+2. Find the PDF if $f_X(1) = 4$.
 3. Find the distribution function of\ $X$.
 4. Determine the quantile function.
    Confirm this is correct for $Q_X(0)$ and $Q_X(1)$. 
@@ -3737,25 +3701,26 @@ Using the discrete random variable\ $X$ from Example\ \@ref(exm:DistributionFnRe
 1. Calculate $Q(0.05)$ manually.
 2. Calculate $Q(0.4)$ manually.
 3. Calculate $Q(0.41)$ manually.
-4. Then, use the `quantile()` function in\ **R** to verify.
-5. Why does $Q(0.4)$ and $Q(0.41)$ give different results? 
+4. Verify your answers in\ **R** using `quantile(rep(c(10, 11, 15, 17), times = c(1, 3, 5, 1)), probs = c(0.05, 0.4, 0.41), type = 1)`, and explain why this works.
+5. Why do $Q_X(0.4)$ and $Q_X(0.41)$ give different results?
 :::
 
 :::{.exercise #Qrandom}
-Consider the mixed variable $Y$ where $\Pr(Y = 0) = 0.2$.
+Consider the mixed random variable\ $Y$ with $\Pr(Y = 0) = 0.2$ and, for $y > 0$, density $f_Y(y) = 0.8\exp(-y)$.
 
-1. If you were to generate $1\,000$ random observations from this distribution using the `QY_mixed(runif(1000))` method, approximately how many of those observations would be exactly $0$?
-2. Run the simulation in\ **R** and use `sum(sim_data == 0)` to see how close you get to your prediction.
+1. Find the quantile function $Q_Y(p)$, and write an **R** function `QY_mixed()` to compute it.
+2. If $1\,000$ random observations are generated from this distribution using `QY_mixed(runif(1000))`, approximately how many of those observations would be exactly\ $0$?
+3. Generate the observations in\ **R**, and use `sum(sim_data == 0)` to see how close you get to your prediction.
 :::
 
 
-:::{.exercise}
+:::{.exercise #QuantilePredict}
 Consider the PDF $f_X(x) = 2x$ for $0 < x < 1$.
 
-1. Predict whether $Q(0.5)$ will be greater than, less than, or equal to $0.5$.
-2. Look at the PDF plot. 
-   Is there more 'area' (probability) on the left side or the right side of the midpoint $x = 0.5$?
-3. Use your `uniroot()` function or the mathematical inverse $Q(p) = \sqrt{p}$ to find the exact value.
+1. Predict whether $Q_X(0.5)$ will be greater than, less than, or equal to\ $0.5$.
+2. Plot the PDF.
+   Is there more area (probability) to the left or to the right of $x = 0.5$?
+3. Find the quantile function $Q_X(p)$, and hence find the exact value of $Q_X(0.5)$.
 :::
 
 ::::
