@@ -21,7 +21,7 @@
 <script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="libs/plotly-binding-4.12.1/plotly.js"></script><script src="libs/typedarray-0.1/typedarray.min.js"></script><link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
 <script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script><link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
 <script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script><script src="libs/rglWebGL-binding-1.3.36/rglWebGL.js"></script><link href="libs/rglwidgetClass-1.3.36/rgl.css" rel="stylesheet">
-<script src="libs/rglwidgetClass-1.3.36/rglClass.min.js"></script><script src="libs/CanvasMatrix4-1.3.36/CanvasMatrix.min.js"></script><link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="libs/rglwidgetClass-1.3.36/rglClass.src.js"></script><script src="libs/rglwidgetClass-1.3.36/utils.src.js"></script><script src="libs/rglwidgetClass-1.3.36/buffer.src.js"></script><script src="libs/rglwidgetClass-1.3.36/subscenes.src.js"></script><script src="libs/rglwidgetClass-1.3.36/shaders.src.js"></script><script src="libs/rglwidgetClass-1.3.36/shadersrc.src.js"></script><script src="libs/rglwidgetClass-1.3.36/textures.src.js"></script><script src="libs/rglwidgetClass-1.3.36/projection.src.js"></script><script src="libs/rglwidgetClass-1.3.36/mouse.src.js"></script><script src="libs/rglwidgetClass-1.3.36/init.src.js"></script><script src="libs/rglwidgetClass-1.3.36/pieces.src.js"></script><script src="libs/rglwidgetClass-1.3.36/draw.src.js"></script><script src="libs/rglwidgetClass-1.3.36/controls.src.js"></script><script src="libs/rglwidgetClass-1.3.36/selection.src.js"></script><script src="libs/rglwidgetClass-1.3.36/rglTimer.src.js"></script><script src="libs/rglwidgetClass-1.3.36/pretty.src.js"></script><script src="libs/rglwidgetClass-1.3.36/axes.src.js"></script><script src="libs/rglwidgetClass-1.3.36/animation.src.js"></script><script src="libs/CanvasMatrix4-1.3.36/CanvasMatrix.src.js"></script><link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <link rel="shortcut icon" href="icons/iconmonstr-chart-1-240.png">
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -150,7 +150,8 @@
 <li>determine the probability function of random variables defined for a random process.</li>
 <li>determine the distribution function of a random variable from its probability function.</li>
 <li>apply probability functions and distribution functions to compute probabilities for defined events.</li>
-<li>determine and use quantile function.</li>
+<li>determine and use survival functions.</li>
+<li>determine and use quantile functions.</li>
 <li>use random numbers over <span class="math inline">\((0, 1)\)</span> to generate random numbers from an arbitrary distribution.</li>
 <li>plot the probability function and distribution function of a random variable.</li>
 </ul>
@@ -200,10 +201,10 @@ The function <span class="math inline">\(X\)</span> is deterministic; the rando
 This condition ensures that probabilities such as <span class="math inline">\(\Pr(X\le x)\)</span> are well-defined.
 In this book, all random variables considered satisfy this condition.</p>
 </div>
-<p>Many random variables take only integer values, such as the number of heads in three coin tosses; these are called <em>discrete</em> random variables.
+<p>Many random variables take only distinct, separated values (often integers), such as the number of heads in three coin tosses; these are called <em>discrete</em> random variables.
 Many random variables take values in an interval, such as the height of a randomly chosen person; these are <em>continuous</em> random variables.
 <em>Mixed</em> random variables have both discrete probability mass and a continuous density component.
-In all cases, <span class="math inline">\(X(s)\)</span> is a real number, but the set of possible values of <span class="math inline">\(X\)</span> may be a finite set, a countable set (like the integers), or an interval in <span class="math inline">\(\mathbb{R}\)</span>.</p>
+In all cases, <span class="math inline">\(X(s)\)</span> is a real number, but the set of possible values of <span class="math inline">\(X\)</span> may be a finite set, a countably infinite set (like the integers), or an interval (or union of intervals) in <span class="math inline">\(\mathbb{R}\)</span>.</p>
 <div class="importantBox important">
 <p><em>Random variables</em> are different from <em>variables</em> used in algebra.
 In algebra, a variable typically represents an unknown but fixed quantity.
@@ -211,7 +212,7 @@ In contrast, a random variable represents a quantity whose value depends on the 
 </div>
 <div class="definition">
 <p><span id="def:DomainRange" class="definition"><strong>Definition 4.2  (Domain, range and support) </strong></span>The <em>domain</em> of <span class="math inline">\(X\)</span> is the sample space <span class="math inline">\(S\)</span>, and the <em>range</em> (or <em>value set</em>) is the set of real values taken by <span class="math inline">\(X\)</span>, denoted <span class="math inline">\(\mathcal{R}_X = \{X(s) \mid s \in S\}\)</span>, where <span class="math inline">\(\mathcal{R}_X \subseteq \mathbb{R}\)</span>.</p>
-<p>The <em>support</em> of <span class="math inline">\(X\)</span> is the set of values that can occur with non-zero probability.</p>
+<p>The <em>support</em> of <span class="math inline">\(X\)</span> is the set of values where <span class="math inline">\(X\)</span> has positive probability (for a discrete random variable, <span class="math inline">\(\{x \mid \Pr(X = x) &gt; 0\}\)</span>) or positive density (for a continuous random variable, <span class="math inline">\(\{x \mid f_X(x) &gt; 0\}\)</span>; see Sect. <a href="DistributionRandomVariables.html#ProbabilityFunctionsContinuous">4.4.2</a>).</p>
 </div>
 <p>Since <span class="math inline">\(X\)</span> is a function, each <span class="math inline">\(s\in S\)</span> is assigned to exactly one value <span class="math inline">\(X(s)\)</span>; however, multiple values of <span class="math inline">\(s\in S\)</span> may be assigned to the same value of <span class="math inline">\(X(s)\)</span>.
 The variable is <em>random</em> since its value depends upon the outcome of the random process.</p>
@@ -251,19 +252,7 @@ The <em>range</em> of <span class="math inline">\(X\)</span> is the set of dist
 <p>Once a random variable has been defined, events can be defined in terms of the values of the random variable.
 Random variables provide a convenient way to express events numerically; rather than listing specific <em>outcomes</em>, events can be described using inequalities or equations involving the random variable.</p>
 <div class="example">
-<p><span id="exm:TossDieTwiceProductRange" class="example"><strong>Example 4.2  (Rolling a die twice: range) </strong></span>In Example <a href="DistributionRandomVariables.html#exm:TossDieTwiceProduct">4.1</a>, the <em>range</em> of the random variable <span class="math inline">\(X\)</span> is
-<span class="math display">\[
-   \mathcal{R}_X = \{1,  2,  3,  4,  5,  6,  8,  9, 10, 12, 15, 16, 18, 20, 24, 25, 30, 36\}.
-\]</span>
-The <em>domain</em> is the sample space, the set of all ordered pairs
-<span class="math display">\[\begin{align*}
-  S
-  &amp;= \{ (1, 1), (1, 2), (1, 3), \dots (3, 2), (3, 3), (3, 4),\dots (6, 5), (6, 6)\}\\
-  &amp;= \{(r_1, r_2): r_1, r_2\in\{1, \dots, 6\}\}.
-\end{align*}\]</span></p>
-</div>
-<div class="example">
-<p><span id="exm:TossDieTwiceProductEvents" class="example"><strong>Example 4.3  (Rolling a die twice: events) </strong></span>The random variable <span class="math inline">\(X\)</span> in Example <a href="DistributionRandomVariables.html#exm:TossDieTwiceProduct">4.1</a> can be used to define different events.
+<p><span id="exm:TossDieTwiceProductEvents" class="example"><strong>Example 4.2  (Rolling a die twice: events) </strong></span>The random variable <span class="math inline">\(X\)</span> in Example <a href="DistributionRandomVariables.html#exm:TossDieTwiceProduct">4.1</a> can be used to define different events.
 For example, Event <span class="math inline">\(A_1\)</span> could be defined as
 <span class="math display">\[
   \{s \in S \mid  X(s) &gt; 10\},
@@ -271,12 +260,12 @@ For example, Event <span class="math inline">\(A_1\)</span> could be defined as
 usually written more succinctly as <span class="math inline">\(X &gt; 10\)</span>.
 The <em>values</em> of the random variable corresponding to this event are
 <span class="math display">\[
-  X = 11, 12.
+  X = 12, 15, 16, 18, 20, 24, 25, 30, 36.
 \]</span>
 Other events can be defined also; for example:
 <span class="math display">\[\begin{align*}
   A_2 &amp;= \{ s \in S \mid 4 \le X(s) &lt; 10 \}
-  \quad\text{corresponding to}\quad X = 4, 5, 6, 7, 8, 9;\\
+  \quad\text{corresponding to}\quad X = 4, 5, 6, 8, 9;\\
   A_3 &amp;= \{s \in S\mid X(s) &lt; 0\} = \varnothing
   \quad\text{so there are no corresponding values of $X$};\\
   A_4 &amp;= \{s\in S\mid X(s) \text{ is prime}\}
@@ -284,7 +273,7 @@ Other events can be defined also; for example:
 \end{align*}\]</span></p>
 </div>
 <div class="example">
-<p><span id="exm:TwoDiceRV" class="example"><strong>Example 4.4  (Sum of two die rolls) </strong></span>Consider observing the rolls of two dice.
+<p><span id="exm:TwoDiceRV" class="example"><strong>Example 4.3  (Sum of two die rolls) </strong></span>Consider observing the rolls of two dice.
 The sample space contains <span class="math inline">\(36\)</span> elements (Example <a href="ChapterProbability.html#exm:TwoDice">3.14</a>), and can be denoted using the ordered pairs <span class="math inline">\((r_1, r_2)\)</span>, where <span class="math inline">\(r_1\)</span> and <span class="math inline">\(r_2\)</span> are the results of die <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span> respectively.
 The sample space (the domain of <span class="math inline">\(X\)</span>) is listed in Table <a href="ChapterProbability.html#tab:TwoDice">3.3</a>.
 For example, <span class="math inline">\(s_1\)</span> could be defined as the sample point <span class="math inline">\((1, 1)\)</span>.</p>
@@ -325,17 +314,17 @@ This definition assigns a real number to each outcome in the sample space:</p>
 Notice that many elements of the sample space can be assigned to the same value of the random variable (which is typical for random variables).</p>
 <p>The <em>domain</em> of <span class="math inline">\(Y\)</span> is the sample space <span class="math inline">\(S\)</span>; the <em>range</em> is
 <span class="math display">\[
-   \mathcal{R}_Y = \{ Y(s) \mid s\in S\} = \{2, 3, \dots, 12\}.
+   \mathcal{R}_Y = \{ Y(s) \mid s\in S\} = \{2, 3, \dots 12\}.
 \]</span></p>
 </div>
 <div class="example">
-<p><span id="exm:TossCoinTillHead" class="example"><strong>Example 4.5  (Tossing a coin till a head appears) </strong></span>Consider the random process ‘tossing a coin until a Head is observed’.
+<p><span id="exm:TossCoinTillHead" class="example"><strong>Example 4.4  (Tossing a coin till a head appears) </strong></span>Consider the random process ‘tossing a coin until a Head is observed’.
 The sample space is
 <span class="math display">\[
-   \Omega = \{H, TH, TTH, TTTH, \dots \}.
+   S= \{H, TH, TTH, TTTH, \dots \}.
 \]</span>
 The random variable <span class="math inline">\(N\)</span> could be defined as ‘the number of tosses until the first head is observed’.
-<span class="math inline">\(\Omega\)</span> is countably infinite.
+<span class="math inline">\(S\)</span> is countably infinite.
 Each element of the sample space is assigned to a positive integer:
 <span class="math display">\[\begin{align*}
    H\quad    &amp;\text{is assigned to $N = 1$};\\
@@ -346,10 +335,10 @@ and so on.
 Writing <span class="math inline">\(N = 2\)</span> means ‘the number of tosses to observe the first head is two’.</p>
 </div>
 <div class="example">
-<p><span id="exm:DrawTwoCards" class="example"><strong>Example 4.6  (Drawing two cards) </strong></span>Consider drawing two cards from a standard, well-shuffled pack of cards, and observing the colour of the card (B: Black; R: Red).
-The sample space <span class="math inline">\(\Omega\)</span> is:
+<p><span id="exm:DrawTwoCards" class="example"><strong>Example 4.5  (Drawing two cards) </strong></span>Consider drawing two cards from a standard, well-shuffled pack of cards, and observing the colour of each card (B: Black; R: Red).
+The sample space <span class="math inline">\(S\)</span> is:
 <span class="math display">\[
-   \Omega = \{ BB, BR, RR, RB\},
+   S = \{ BB, BR, RR, RB\},
 \]</span>
 where the order represents the order in which the cards are drawn.
 Many random variables could be defined on this sample space; for example:
@@ -359,7 +348,7 @@ Many random variables could be defined on this sample space; for example:
    D&amp;: \text{The number of black cards drawn,}\\
     &amp;\qquad \text{minus the number of red cards drawn}.
 \end{align*}\]</span>
-These all assign a real number to each element of <span class="math inline">\(\Omega\)</span>; consider random variable <span class="math inline">\(D\)</span>, for instance:</p>
+These all assign a real number to each element of <span class="math inline">\(S\)</span>; consider random variable <span class="math inline">\(D\)</span>, for instance:</p>
 <div class="inline-table"><table class="table table-sm">
 <thead><tr class="header">
 <th><em>Sample space elements</em></th>
@@ -382,7 +371,7 @@ These all assign a real number to each element of <span class="math inline">\(\
 </tr>
 </tbody>
 </table></div>
-<p>The domain is <span class="math inline">\(\Omega\)</span>, and the range is <span class="math inline">\(\mathcal{R}_D = \{ D(s) \mid s\in \Omega\} = \{-2, 0, 2\}\)</span>.</p>
+<p>The domain is <span class="math inline">\(S\)</span>, and the range is <span class="math inline">\(\mathcal{R}_D = \{ D(s) \mid s\in S\} = \{-2, 0, 2\}\)</span>.</p>
 </div>
 </div>
 <div id="DiscreteContMixed" class="section level2" number="4.3">
@@ -390,25 +379,25 @@ These all assign a real number to each element of <span class="math inline">\(\
 <span class="header-section-number">4.3</span> Discrete, continuous and mixed random variables<a class="anchor" aria-label="anchor" href="#DiscreteContMixed"><i class="fas fa-link"></i></a>
 </h2>
 <p>As observed earlier, random variables can be discrete, continuous, or mixed.
-Each are discussed in the sections that follow.</p>
+Each is discussed in the sections that follow.</p>
 <div id="RVsDiscrete" class="section level3" number="4.3.1">
 <h3>
 <span class="header-section-number">4.3.1</span> Discrete random variables<a class="anchor" aria-label="anchor" href="#RVsDiscrete"><i class="fas fa-link"></i></a>
 </h3>
 <p></p>
-<p>The examples used so far in this chapter has been examples of discrete random variables.</p>
+<p>The examples used so far in this chapter have been examples of discrete random variables.</p>
 <div class="definition">
-<p><span id="def:DiscreteRV" class="definition"><strong>Definition 4.3  (Discrete random variable) </strong></span>A <strong>discrete random variable</strong> takes values in a finite or countable infinite set.
+<p><span id="def:DiscreteRV" class="definition"><strong>Definition 4.3  (Discrete random variable) </strong></span>A <strong>discrete random variable</strong> takes values in a finite or countably infinite set.
 Its distribution is described using a probability mass function.</p>
 </div>
 <div class="example">
-<p><span id="exm:DiscreteRVs" class="example"><strong>Example 4.7  (Discrete rvs) </strong></span>In Example <a href="DistributionRandomVariables.html#exm:TossDieTwiceProduct">4.1</a>, the range of <span class="math inline">\(X\)</span> contains exactly <span class="math inline">\(18\)</span> values.</p>
-<p>In Example <a href="DistributionRandomVariables.html#exm:TwoDiceRV">4.4</a>, exactly <span class="math inline">\(11\)</span> values of the random variable <span class="math inline">\(Y\)</span> are possible: <span class="math inline">\(2, 3, \dots 12\)</span>.</p>
-<p>In Example <a href="DistributionRandomVariables.html#exm:TossCoinTillHead">4.5</a>, the random variable <span class="math inline">\(N\)</span> takes a <em>countably infinite</em> number of possible values: <span class="math inline">\(1, 2, 3, \dots\)</span></p>
-<p>In Example <a href="DistributionRandomVariables.html#exm:DrawTwoCards">4.6</a>, the random variable <span class="math inline">\(D\)</span> can take one of three possible values: <span class="math inline">\(-2\)</span>, <span class="math inline">\(0\)</span> or <span class="math inline">\(2\)</span>.</p>
+<p><span id="exm:DiscreteRVs" class="example"><strong>Example 4.6  (Discrete rvs) </strong></span>In Example <a href="DistributionRandomVariables.html#exm:TossDieTwiceProduct">4.1</a>, the range of <span class="math inline">\(X\)</span> contains exactly <span class="math inline">\(18\)</span> values.</p>
+<p>In Example <a href="DistributionRandomVariables.html#exm:TwoDiceRV">4.3</a>, exactly <span class="math inline">\(11\)</span> values of the random variable <span class="math inline">\(Y\)</span> are possible: <span class="math inline">\(2, 3, \dots 12\)</span>.</p>
+<p>In Example <a href="DistributionRandomVariables.html#exm:TossCoinTillHead">4.4</a>, the random variable <span class="math inline">\(N\)</span> takes a <em>countably infinite</em> number of possible values: <span class="math inline">\(1, 2, 3, \dots\)</span></p>
+<p>In Example <a href="DistributionRandomVariables.html#exm:DrawTwoCards">4.5</a>, the random variable <span class="math inline">\(D\)</span> can take one of three possible values: <span class="math inline">\(-2\)</span>, <span class="math inline">\(0\)</span> or <span class="math inline">\(2\)</span>.</p>
 <p>These are all <em>discrete</em> random variables.</p>
 </div>
-<p>The definition refers to the values of random variable, not to the <a href="ChapterProbability.html#def:SampleSpace">sample space</a>.
+<p>The definition refers to the values of the random variable, not to the <a href="ChapterProbability.html#def:SampleSpace">sample space</a>.
 Examples of discrete random variables include:</p>
 <ul>
 <li>The number of children aged under <span class="math inline">\(18\)</span> living in a household.</li>
@@ -429,13 +418,13 @@ Examples of discrete random variables include:</p>
 For example, in Example <a href="ChapterSetTheory.html#exm:CricketBallDefine">2.12</a> the sample space that describes how far a cricket ball can be thrown is already defined on the positive reals.
 Hence, we can define the random variable as <span class="math inline">\(T(s) = s\)</span>, where <span class="math inline">\(s\)</span> is the distance specified in the sample space.</p>
 <div class="definition">
-<p><span id="def:ContinuousRF" class="definition"><strong>Definition 4.4  (Continuous random variable) </strong></span>A <strong>continuous random variable</strong> can take values in a continuum (an uncountable set of values), and <span class="math inline">\(\Pr(X = x) = 0\)</span> for all <span class="math inline">\(x\)</span>.
+<p><span id="def:ContinuousRV" class="definition"><strong>Definition 4.4  (Continuous random variable) </strong></span>A <strong>continuous random variable</strong> can take values in a continuum (an uncountable set of values), and <span class="math inline">\(\Pr(X = x) = 0\)</span> for all <span class="math inline">\(x\)</span>.
 Its distribution is described using a probability density function.</p>
 </div>
 <p>A continuous random variable is one that can take values on a continuous scale (such as all real numbers in an interval), rather than only distinct separate values.
-The value of a continuous random variable can never, in principle, be measured exactly, so in practice needs to be rounded.</p>
+The value of a continuous random variable can never, in principle, be measured exactly, so in practice is rounded.</p>
 <div class="example">
-<p><span id="exm:ContinuousRVHeight" class="example"><strong>Example 4.8  (Heights) </strong></span>Height <span class="math inline">\(H\)</span> is often recorded to the nearest centimetre (e.g., <span class="math inline">\(179\,\text{cm}\)</span>) for convenience and practicality.
+<p><span id="exm:ContinuousRVHeight" class="example"><strong>Example 4.7  (Heights) </strong></span>Height <span class="math inline">\(H\)</span> is often recorded to the nearest centimetre (e.g., <span class="math inline">\(179\,\text{cm}\)</span>) for convenience and practicality.
 Better measuring instruments may be able to record height to one or more decimal places of a centimetre.
 The range is <span class="math inline">\(\mathcal{R}_H =(0, \infty)\)</span>, or <span class="math inline">\(\mathcal{R}_H = \{ h\in \mathbb{R}\mid h &gt; 0\}\)</span>.</p>
 </div>
@@ -450,10 +439,9 @@ The range is <span class="math inline">\(\mathcal{R}_H =(0, \infty)\)</span>, or
 <li>The yield of barley from a large paddock.</li>
 <li>The amount of rainfall recorded each year.</li>
 <li>The time taken to perform a psychological test.</li>
-<li>The percentage cloud cover.</li>
 </ul>
 <div class="example">
-<p><span id="exm:ContinuousRVDomain" class="example"><strong>Example 4.9  (Continuous rv) </strong></span>Let <span class="math inline">\(X\)</span> have the density function
+<p><span id="exm:ContinuousRVDomain" class="example"><strong>Example 4.8  (Continuous rv) </strong></span>Let <span class="math inline">\(X\)</span> have the density function
 <span class="math display">\[
   f_X(x) =
   \begin{cases}
@@ -486,7 +474,7 @@ A common example in applications is a random variable that is continuous on the 
 <p>A mixed random variable has some values with positive probability and also a continuous range of possible values described by a density function.
 In this book, we only consider mixed random variables with a point mass at <span class="math inline">\(X = 0\)</span> and a continuous component on <span class="math inline">\(\mathbb{R}_{+}\)</span>, although more general mixtures are possible.</p>
 <div class="example">
-<p><span id="exm:MixedVehicleWait" class="example"><strong>Example 4.10  (Vehicle wait times) </strong></span>Consider the time spent by vehicles waiting at a set of traffic lights before proceeding through the intersection.</p>
+<p><span id="exm:MixedVehicleWait" class="example"><strong>Example 4.9  (Vehicle wait times) </strong></span>Consider the time spent by vehicles waiting at a set of traffic lights before proceeding through the intersection.</p>
 <p>If the light is green on arrival, the wait time is zero: the vehicle proceeds immediately.
 Thus, there is a positive probability that the waiting time is exactly zero.
 If the light is red on arrival, the vehicle waits a continuously varying amount of time until the light turns green.</p>
@@ -497,8 +485,8 @@ If the light is red on arrival, the vehicle waits a continuously varying amount 
 <li>The amount of rainfall that falls in a month (zero, or a continuous amount).</li>
 <li>The weight of fruit produced per tree (zero if no fruit is produced, or a continuous amount).</li>
 <li>The mass of fish-catch per trawl (zero if no fish are caught, or a continuous amount).</li>
-<li>Insurance claim size (zero if no claim, or a continuous positive amount otherwise)</li>
-<li>Purchase amount in a store (zero if no purchase, positive continuous amount otherwise)
+<li>Insurance claim size (zero if no claim, or a continuous positive amount otherwise).</li>
+<li>Purchase amount in a store (zero if no purchase, positive continuous amount otherwise).
 </li>
 </ul>
 </div>
@@ -516,16 +504,16 @@ On any single roll of a die, a <img src="Dice/die4.png" alt="" width="10"> may o
 A <em>probability model</em> describes the probability that various values of the random variable might appear on any one realisation in theory.</p>
 <p>This probability model is called the <em>probability function</em>.</p>
 <div class="example">
-<p><span id="exm:TossingCoinOutcomes" class="example"><strong>Example 4.11  (Tossing coin outcomes) </strong></span>Consider tossing a coin twice and observing the outcome of the two tosses.
+<p><span id="exm:TossingCoinOutcomes" class="example"><strong>Example 4.10  (Tossing coin outcomes) </strong></span>Consider tossing a coin twice and observing the outcome of the two tosses.
 Since a random variable is a <em>real-valued function</em>, simply observing the outcome as <span class="math inline">\(HT\)</span>, for example, does not define a random variable.</p>
-<p>We could define the random variable of interest, say <span class="math inline">\(H\)</span>, as the <em>number</em> of heads on the two tosses of the coin.
+<p>We could define the random variable of interest, say <span class="math inline">\(F\)</span>, as the <em>number</em> of heads on the two tosses of the coin.
 The <em>sample space</em> for the experiment is
 <span class="math display">\[
    S = \{ TT, TH, HT, HH\}.
 \]</span>
-The connection between the sample space and <span class="math inline">\(H\)</span> is shown in the table below.
-In this case, the range of <span class="math inline">\(H\)</span> is <span class="math inline">\(\mathcal{R}_H = \{0, 1, 2\}\)</span>.
-The probability of observing each value of <span class="math inline">\(H\)</span> can be computed using classical probability:</p>
+The connection between the sample space and <span class="math inline">\(F\)</span> is shown in the table below.
+In this case, the range of <span class="math inline">\(F\)</span> is <span class="math inline">\(\mathcal{R}_F = \{0, 1, 2\}\)</span>.
+The probability of observing each value of <span class="math inline">\(F\)</span> can be computed using classical probability:</p>
 <div class="inline-table"><table class="table table-sm">
 <colgroup>
 <col width="18%">
@@ -535,15 +523,15 @@ The probability of observing each value of <span class="math inline">\(H\)</spa
 </colgroup>
 <thead><tr class="header">
 <th align="center"><em>Element of <span class="math inline">\(S\)</span></em></th>
-<th align="center"><em>Function <span class="math inline">\(H(s)\)</span></em></th>
-<th align="center"><em>Value of <span class="math inline">\(H\)</span></em></th>
+<th align="center"><em>Function <span class="math inline">\(F(s)\)</span></em></th>
+<th align="center"><em>Value of <span class="math inline">\(F\)</span></em></th>
 <th align="center"><em><span class="math inline">\(\Pr(s_i)\)</span></em></th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="center"><span class="math inline">\(s_1 = TT\)</span></td>
 <td align="center">
-<span class="math inline">\(H(s_1)\)</span>: Number of heads in <span class="math inline">\(s_1\)</span>
+<span class="math inline">\(F(s_1)\)</span>: Number of heads in <span class="math inline">\(s_1\)</span>
 </td>
 <td align="center">0</td>
 <td align="center"><span class="math inline">\(1/4\)</span></td>
@@ -551,7 +539,7 @@ The probability of observing each value of <span class="math inline">\(H\)</spa
 <tr class="even">
 <td align="center"><span class="math inline">\(s_2 = TH\)</span></td>
 <td align="center">
-<span class="math inline">\(H(s_2)\)</span>: Number of heads in <span class="math inline">\(s_2\)</span>
+<span class="math inline">\(F(s_2)\)</span>: Number of heads in <span class="math inline">\(s_2\)</span>
 </td>
 <td align="center">1</td>
 <td align="center"><span class="math inline">\(1/4\)</span></td>
@@ -559,7 +547,7 @@ The probability of observing each value of <span class="math inline">\(H\)</spa
 <tr class="odd">
 <td align="center"><span class="math inline">\(s_3 = HT\)</span></td>
 <td align="center">
-<span class="math inline">\(H(s_3)\)</span>: Number of heads in <span class="math inline">\(s_3\)</span>
+<span class="math inline">\(F(s_3)\)</span>: Number of heads in <span class="math inline">\(s_3\)</span>
 </td>
 <td align="center">1</td>
 <td align="center"><span class="math inline">\(1/4\)</span></td>
@@ -567,7 +555,7 @@ The probability of observing each value of <span class="math inline">\(H\)</spa
 <tr class="even">
 <td align="center"><span class="math inline">\(s_4 = HH\)</span></td>
 <td align="center">
-<span class="math inline">\(H(s_4)\)</span>: Number of heads in <span class="math inline">\(s_4\)</span>
+<span class="math inline">\(F(s_4)\)</span>: Number of heads in <span class="math inline">\(s_4\)</span>
 </td>
 <td align="center">2</td>
 <td align="center"><span class="math inline">\(1/4\)</span></td>
@@ -576,10 +564,10 @@ The probability of observing each value of <span class="math inline">\(H\)</spa
 </table></div>
 <p>The <em>probability function</em> could be defined as
 <span class="math display">\[\begin{align*}
-      \Pr(H = 0):&amp;\quad 1/4\\
-      \Pr(H = 1):&amp;\quad 1/2\\
-      \Pr(H = 2):&amp;\quad 1/4\\
-      \Pr(H = h):&amp;\quad 0\quad \text{for all other values of $h$}.
+      \Pr(F = 0):&amp;\quad 1/4\\
+      \Pr(F = 1):&amp;\quad 1/2\\
+      \Pr(F = 2):&amp;\quad 1/4\\
+      \Pr(F = f):&amp;\quad 0\quad \text{for all other values of $f$}.
 \end{align*}\]</span></p>
 </div>
 <p>Probability functions are written and interpreted differently, depending on whether the random variable is a discrete, continuous or mixed random variable.</p>
@@ -591,7 +579,7 @@ The probability of observing each value of <span class="math inline">\(H\)</spa
 For a discrete random variable, the probability function is often called the <em>probability mass function</em> (or PMF).</p>
 <div class="definition">
 <p><span id="def:ProbabilityDistribution" class="definition"><strong>Definition 4.6  (Discrete probability mass function) </strong></span>Let <span class="math inline">\(X\)</span> be a discrete random variable with range <span class="math inline">\(\mathcal{R}_X\)</span>.
-The <em>probability mass function</em> (or PMF), denoted <span class="math inline">\(p_X(x)\)</span>, assigns a probability to each outcome <span class="math inline">\(x_i\)</span> such that <span class="math inline">\(p_X(x_i) = \Pr(X = x_i)\)</span>.
+The <em>probability mass function</em> (or PMF), denoted <span class="math inline">\(p_X(x)\)</span>, assigns a probability to each outcome <span class="math inline">\(x_i \in \mathcal{R}_X\)</span> such that <span class="math inline">\(p_X(x_i) = \Pr(X = x_i)\)</span>.
 The domain of the probability function <span class="math inline">\(p_X(x)\)</span> is the set of values that <span class="math inline">\(X\)</span> can take.</p>
 <p>This function must satisfy:
 <span class="math display">\[\begin{align}
@@ -606,7 +594,7 @@ These values are called <em>parameters</em>.</p>
 <p><span id="def:Parameter" class="definition"><strong>Definition 4.7  (Parameter) </strong></span>A <em>parameter</em> is a fixed numerical characteristic of a probability distribution.
 Parameters are typically unknown and fixed.</p>
 </div>
-<p>When a PMF depends on one or more parameters <span class="math inline">\(theta\)</span>, this is made explicit by writing <span class="math inline">\(p_X(x; \theta)\)</span> for one parameter or <span class="math inline">\(p_X(x; \theta_1, \theta_2, \dots)\)</span> for multiple parameters, where the semicolon separates the variable <span class="math inline">\(x\)</span> from the parameters.
+<p>When a PMF depends on one or more parameters <span class="math inline">\(\theta\)</span>, this is made explicit by writing <span class="math inline">\(p_X(x; \theta)\)</span> for one parameter or <span class="math inline">\(p_X(x; \theta_1, \theta_2, \dots)\)</span> for multiple parameters, where the semicolon separates the variable <span class="math inline">\(x\)</span> from the parameters.
 For example, a PMF for a random variable <span class="math inline">\(X\)</span> depending on parameters <span class="math inline">\(\alpha\)</span> and <span class="math inline">\(\beta\)</span> would be written <span class="math inline">\(p_X(x; \alpha, \beta)\)</span>.</p>
 <p>The following properties of the probability function are implied by the definition and the rules of probability.</p>
 <ol style="list-style-type: decimal">
@@ -622,13 +610,13 @@ For example, a PMF for a random variable <span class="math inline">\(X\)</span>
 \]</span>
 </li>
 </ol>
-<p>The probability distribution of a discrete random variable <span class="math inline">\(X\)</span> can be represented by listing each outcome with its probability; giving a formula; using a table; or using a graph which displays the probabilities <span class="math inline">\(p(x)\)</span> corresponding to each <span class="math inline">\(x\in \mathcal{R}_X\)</span>.</p>
+<p>The probability distribution of a discrete random variable <span class="math inline">\(X\)</span> can be represented by listing each outcome with its probability; giving a formula; using a table; or using a graph which displays the probabilities <span class="math inline">\(p_X(x)\)</span> corresponding to each <span class="math inline">\(x\in \mathcal{R}_X\)</span>.</p>
 <p>Sometimes the probability function is denoted <span class="math inline">\(p(x)\)</span> rather than <span class="math inline">\(p_X(x)\)</span>.
 Using the subscript avoids confusion in situations where many random variables are considered at once.
 The subscript is used throughout this book.</p>
 <p>The probability distribution of a random variable is a description of the range of the variable and the associated assignment of probabilities.</p>
 <div class="example">
-<p><span id="exm:LargerOfTwoDraw" class="example"><strong>Example 4.12  (The larger of two numbers) </strong></span>Five balls numbered <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span>, <span class="math inline">\(3\)</span>, <span class="math inline">\(4\)</span> and <span class="math inline">\(5\)</span> are in an urn.
+<p><span id="exm:LargerOfTwoDraw" class="example"><strong>Example 4.11  (The larger of two numbers) </strong></span>Five balls numbered <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span>, <span class="math inline">\(3\)</span>, <span class="math inline">\(4\)</span> and <span class="math inline">\(5\)</span> are in an urn.
 Two balls are selected at random <em>without</em> replacement.
 Consider finding the probability distribution of the <em>larger</em> of the two numbers.
 When finding the larger of two numbers, the order is not important, so combinations are appropriate, and the number of possible outcomes is therefore
@@ -724,7 +712,7 @@ points( x = 1:6,  ### Adds the points on top of the vertical lines
 
 </code></pre>
 </details><div class="example">
-<p><span id="exm:PMFParameter" class="example"><strong>Example 4.13  (Parameters in a PMF) </strong></span>Define a random variable <span class="math inline">\(X\)</span>, with probability mass function
+<p><span id="exm:PMFParameter" class="example"><strong>Example 4.12  (Parameters in a PMF) </strong></span>Define a random variable <span class="math inline">\(X\)</span>, with probability mass function
 <span class="math display">\[
   p_X(x; a)
   =
@@ -746,7 +734,7 @@ For example, if <span class="math inline">\(a = 0.1\)</span>, then
 \]</span></p>
 </div>
 <div class="example">
-<p><span id="exm:TossingHeads" class="example"><strong>Example 4.14  (Tossing heads) </strong></span>Suppose a fair coin is tossed twice and the uppermost face is noted, as in Example <a href="DistributionRandomVariables.html#exm:TossingCoinOutcomes">4.11</a>.
+<p><span id="exm:TossingHeads" class="example"><strong>Example 4.13  (Tossing heads) </strong></span>Suppose a fair coin is tossed twice and the number of heads is noted, as in Example <a href="DistributionRandomVariables.html#exm:TossingCoinOutcomes">4.10</a>.
 The probability function is
 <span class="math display">\[
    p_H(h) = \Pr(H = h)
@@ -831,7 +819,7 @@ The ideas from Sect. <a href="ChapterProbability.html#AssignProbContinuous">3.7
 \]</span></p>
 </div>
 <p>As with PMFs, when a PDF depends on one or more parameters <span class="math inline">\(\theta\)</span>, this is made explicit by writing <span class="math inline">\(f_X(x; \theta)\)</span> for one parameter or <span class="math inline">\(f_X(x; \theta_1, \theta_2, \dots)\)</span> for multiple parameters, where the semicolon separates the variable <span class="math inline">\(x\)</span> from the parameters.</p>
-<p>We are usually only concerned with <span class="math inline">\((a, b)\in \mathcal{R}_X\)</span>, but it makes sense to think of the PDF as defined for all <span class="math inline">\(x\)</span>, insisting that <span class="math inline">\(f_X(x) = 0\)</span> for <span class="math inline">\(x\notin \mathcal{R}_X\)</span>.
+<p>We are usually only concerned with values of <span class="math inline">\(x\)</span> in <span class="math inline">\(\mathcal{R}_X\)</span>, but it makes sense to think of the PDF as defined for all <span class="math inline">\(x\)</span>, insisting that <span class="math inline">\(f_X(x) = 0\)</span> for <span class="math inline">\(x\notin \mathcal{R}_X\)</span>.
 This definition implies that <em>areas under the graph of the PDF represent probabilities</em> and leads to the following properties:</p>
 <ol style="list-style-type: decimal">
 <li>
@@ -844,7 +832,7 @@ the density function is never negative.</li>
    \Pr(A) = \int_{A} f_X(x)\, dx.
 \]</span>
 </li>
-<li>Since exact values are not possible:
+<li>Since <span class="math inline">\(\Pr(X = a) = 0\)</span> for every value <span class="math inline">\(a\)</span>:
 <span class="math display">\[\begin{align*}
          &amp; \Pr(a &lt; X \le b) = \Pr(a &lt; X &lt; b)\\
    {}={} &amp; \Pr(a \le X &lt; b) = \Pr(a \le X \le b) = \int_a^b f_X(x)\,dx
@@ -852,7 +840,7 @@ the density function is never negative.</li>
 <!-- 5. From the *Mean Value Theorem* in calculus, for small $\Delta x$: -->
 </li>
 </ol>
-<!--    \[  --><!--       \Pr(x < X < x + \Delta x) = \int ^{x + \Delta x}_x f(t)\, dt = \Delta xf(\xi ), \quad x < \xi < x + \Delta x. --><!--    \] --><!-- 6. For $\Delta x$ small, --><!--    \begin{equation} --><!--      \Pr(x < X < x +\Delta x)\simeq f(x)\Delta x. --><!--    \end{equation} --><p>Properties 1 and 2 are sufficient to prove that a function is a probability density function
+<!--    \[  --><!--       \Pr(x < X < x + \Delta x) = \int ^{x + \Delta x}_x f(t)\, dt = \Delta xf(\xi ), \quad x < \xi < x + \Delta x. --><!--    \] --><!-- 6. For $\Delta x$ small, --><!--    \begin{equation} --><!--      \Pr(x < X < x +\Delta x)\simeq f(x)\Delta x. --><!--    \end{equation} --><p>Properties 1 and 2 are sufficient to prove that a function is a probability density function.
 That is, to show that some function <span class="math inline">\(g(x)\)</span> is a PDF, showing that <span class="math inline">\(g(x) \ge 0\)</span> for all <span class="math inline">\(-\infty &lt; x &lt; \infty\)</span> and that <span class="math inline">\(\int_{-\infty}^\infty g(x)\,dx = 1\)</span> is sufficient.</p>
 <p>Property 4 results from noting that if <span class="math inline">\(X\)</span> is a continuous random variable, <span class="math inline">\(\Pr(X = a) = 0\)</span> for any and every value <span class="math inline">\(a\)</span> for the same reason that a point has mass zero.</p>
 <div class="importantBox important">
@@ -860,37 +848,37 @@ That is, to show that some function <span class="math inline">\(g(x)\)</span> is
 Hence, the probability density function can have any non-negative value of arbitrary size at a specific value of <span class="math inline">\(X\)</span>.</p>
 </div>
 <div class="example">
-<p><span id="exm:ProbabilityDensityFunction" class="example"><strong>Example 4.15  (Probability density function) </strong></span>Consider the continuous random variable <span class="math inline">\(W\)</span> with the probability density function
+<p><span id="exm:ProbabilityDensityFunction" class="example"><strong>Example 4.14  (Probability density function) </strong></span>Consider the continuous random variable <span class="math inline">\(W\)</span> with the probability density function
 <span class="math display">\[
    f_W(w) =
       2w\qquad\text{for $0 &lt; w &lt; 1$}
 \]</span>
-where <span class="math inline">\(\mathcal{R}_X = (0, 1)\)</span>.
-The probability is zero for values of  <span class="math inline">\(x\)</span> outside <span class="math inline">\(\mathcal{R}_X\)</span>.</p>
+where <span class="math inline">\(\mathcal{R}_W = (0, 1)\)</span>.
+The probability is zero for values of  <span class="math inline">\(w\)</span> outside <span class="math inline">\(\mathcal{R}_W\)</span>.</p>
 <p>The probability <span class="math inline">\(\Pr(0 &lt; W &lt; 0.5)\)</span> can be computed in one of two ways.
 One is to use calculus:
 <span class="math display">\[
-   \Pr(0 &lt; W &lt; 0.5) = \left[w^2\right]_0^{0.5} = 0.25.
+   \Pr(0 &lt; W &lt; 0.5) = \int_0^{0.5} 2w\,dw = \left[w^2\right]_0^{0.5} = 0.25.
 \]</span>
 Alternately, the probability can be computed <em>geometrically</em> from the graph of the PDF (Fig. <a href="DistributionRandomVariables.html#fig:ContinuousPDF">4.4</a>).
 The region corresponding to <span class="math inline">\(\Pr(0 &lt; W &lt; 0.5)\)</span> is triangular; integration simply finds the area of this triangle.
-Thus, the area can be found using the area of a triangle directly: the length of the base of the triangle, times the height of the rectangle, divided by two:
+Thus, the area can be found using the area of a triangle directly: the length of the base of the triangle, times the height of the triangle, divided by two:
 <span class="math display">\[
    0.5 \times 1 /2 = 0.25,
 \]</span>
 and the answer is the same as before.</p>
 <p>Note that <span class="math inline">\(f_W(w)\)</span> is greater than one for some values of <span class="math inline">\(w\)</span>.
 Since <span class="math inline">\(f_W(w)\)</span> does not represent probabilities at each point (as <span class="math inline">\(W\)</span> is continuous), this is not problematic.
-However, <span class="math inline">\(\int_{\mathbb{R}} f_W(w) \, dw = 1\)</span> as required of a probability density.</p>
+Nonetheless, <span class="math inline">\(\int_{\mathbb{R}} f_W(w) \, dw = 1\)</span> as required of a probability density.</p>
 </div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:ContinuousPDF"></span>
-<img src="04-RandomVariables_files/figure-html/ContinuousPDF-1.png" alt="The probability function for\ $W$. The shaded area represents $0 &lt; W &lt; 0.5$." width="55%"><p class="caption">
-FIGURE 4.4: The probability function for <span class="math inline">\(W\)</span>. The shaded area represents <span class="math inline">\(0 &lt; W &lt; 0.5\)</span>.
+<img src="04-RandomVariables_files/figure-html/ContinuousPDF-1.png" alt="The probability density function for\ $W$. The shaded area represents $0 &lt; W &lt; 0.5$." width="55%"><p class="caption">
+FIGURE 4.4: The probability density function for <span class="math inline">\(W\)</span>. The shaded area represents <span class="math inline">\(0 &lt; W &lt; 0.5\)</span>.
 </p>
 </div>
 <div class="example">
-<p><span id="exm:PDFParameters" class="example"><strong>Example 4.16  (Probability density function) </strong></span>A random variable <span class="math inline">\(T\)</span> has the probability density function
+<p><span id="exm:PDFParameters" class="example"><strong>Example 4.15  (Probability density function) </strong></span>A random variable <span class="math inline">\(T\)</span> has the probability density function
 <span class="math display">\[
   f_T(t; \alpha)
   =
@@ -917,7 +905,7 @@ FIGURE 4.5: The PDF for the random variable <span class="math inline">\(T\)</sp
 <p>Some random variables are not entirely continuous nor entirely discrete, but have components of both.
 These random variables are called <em>mixed random variables</em>.</p>
 <div class="definition">
-<p><span id="def:UnivariateMixedPF" class="definition"><strong>Definition 4.9  (Mixed probability function) </strong></span>The <em>probability function</em> of a mixed random variable <span class="math inline">\(X\)</span> is characterized by:</p>
+<p><span id="def:UnivariateMixedPF" class="definition"><strong>Definition 4.9  (Mixed probability function) </strong></span>The <em>probability function</em> of a mixed random variable <span class="math inline">\(X\)</span> is characterised by:</p>
 <ul>
 <li>A probability mass function <span class="math inline">\(p_X(x)\)</span> at each discrete mass point <span class="math inline">\(x_i \in \mathcal{R}_X^d\)</span>, where <span class="math inline">\(\mathcal{R}_X^d \subseteq \mathcal{R}_X\)</span> is the discrete part of the range, and</li>
 <li>A probability density function <span class="math inline">\(f_X(x)\)</span> over the continuous part <span class="math inline">\(\mathcal{R}_X^c \subseteq \mathcal{R}_X\)</span>.</li>
@@ -938,15 +926,15 @@ These random variables are called <em>mixed random variables</em>.</p>
 <span class="math display">\[
   \Pr(X \in A) = \sum_{x_i \in A \cap \mathcal{R}_X^d} p_X(x_i) + \int_{A \cap \mathcal{R}_X^c} f_X(x)\,dx.
 \]</span></p>
-<p>The most common example of a mixed random variable is when an exact probability exists when the value of the random variable is zero (discrete), and the random variable is then continuous for positive values.
+<p>The most common mixed random variable in applications has a probability mass at zero, and is continuous for positive values.
 In other words, when <span class="math inline">\(\mathcal{R}_X^d = \{0\}\)</span> and <span class="math inline">\(\mathcal{R}_X^c = (0, \infty)\)</span>.</p>
 <div class="example">
-<p><span id="exm:MixedRandomVariable" class="example"><strong>Example 4.17  (Mixed random variable) </strong></span>In a factory producing diodes, a proportion <span class="math inline">\(p\)</span> of the diodes fail immediately.
+<p><span id="exm:MixedRandomVariable" class="example"><strong>Example 4.16  (Mixed random variable) </strong></span>In a factory producing diodes, a proportion <span class="math inline">\(p\)</span> of the diodes fail immediately.
 The distribution of the lifetime (in hundreds of days), say <span class="math inline">\(Y\)</span>, of the diodes is given by a discrete component at <span class="math inline">\(y = 0\)</span> for which <span class="math inline">\(\Pr(Y = 0) = p\)</span>, and a continuous part for <span class="math inline">\(y &gt; 0\)</span> with density
 <span class="math display">\[
    f_Y(y; p) = (1 - p) \exp(-y) \quad \text{if $y &gt; 0$.}
 \]</span>
-Here, <span class="math inline">\(f_Y(y)\)</span> is not itself a PDF over <span class="math inline">\(\mathbb{R}\)</span>, as it doesn’t integrate to one; however the total probability is
+Here, <span class="math inline">\(f_Y(y)\)</span> is not itself a PDF over <span class="math inline">\(\mathbb{R}\)</span>, as it does not integrate to one; however the total probability is
 <span class="math display">\[
    p + \int_0^\infty (1 - p)\exp(-y) \, dy = p + (1 - p) = 1
 \]</span>
@@ -983,7 +971,7 @@ The DF gives the probability that a random variable <span class="math inline">\
 \]</span></p>
 </div>
 <p>The distribution function applies to discrete, continuous or mixed random variables.
-Importantly, the distribution functions is defined for <em>all</em> real numbers.</p>
+Importantly, the distribution function is defined for <em>all</em> real numbers.</p>
 <p>If <span class="math inline">\(X\)</span> is a discrete random variable with range <span class="math inline">\(\mathcal{R}_X\)</span>, then the DF is
 <span class="math display">\[\begin{align*}
      F_X(x)
@@ -994,7 +982,7 @@ If <span class="math inline">\(X\)</span> is a continuous random variable, the 
 <span class="math display">\[\begin{align*}
      F_X(x)
      &amp;= \Pr(X \leq x)\\
-     &amp;= \int^x_{-\infty} f(t)\,dt \text{ for } -\infty &lt; x &lt; \infty.
+     &amp;= \int^x_{-\infty} f_X(t)\,dt \text{ for } -\infty &lt; x &lt; \infty.
 \end{align*}\]</span></p>
 <p>Properties of the distribution function include:</p>
 <ol style="list-style-type: decimal">
@@ -1009,15 +997,23 @@ That is, if <span class="math inline">\(x_1 &lt; x_2\)</span> then <span class="
 <span class="math inline">\(\Pr(a &lt; X \leq b) = F_X(b) - F_X(a)\)</span>.</li>
 <li>If <span class="math inline">\(X\)</span> is discrete, then <span class="math inline">\(F_X(x)\)</span> is a step-function.
 If <span class="math inline">\(X\)</span> is continuous, then <span class="math inline">\(F_X\)</span> will be a continuous function for all <span class="math inline">\(x\)</span>.</li>
+<li>
+<span class="math inline">\(F_X(x)\)</span> is <em>right-continuous</em>: <span class="math inline">\(\lim_{h \downarrow 0} F_X(x + h) = F_X(x)\)</span> for all <span class="math inline">\(x\)</span>.
+This is why, at a jump, the filled circle is at the <em>upper</em> value (see Fig. <a href="DistributionRandomVariables.html#fig:HeadsDF">4.7</a>).</li>
 </ol>
 </div>
 <div id="discrete-random-variables" class="section level3" number="4.5.2">
 <h3>
 <span class="header-section-number">4.5.2</span> Discrete random variables<a class="anchor" aria-label="anchor" href="#discrete-random-variables"><i class="fas fa-link"></i></a>
 </h3>
+</div>
+<div id="discrete-random-variables-1" class="section level3" number="4.5.3">
+<h3>
+<span class="header-section-number">4.5.3</span> Discrete random variables<a class="anchor" aria-label="anchor" href="#discrete-random-variables-1"><i class="fas fa-link"></i></a>
+</h3>
 <p>The above ideas can be applied in the discrete case, but care is needed at the values of the random variable where the probability is non-zero.</p>
 <div class="example">
-<p><span id="exm:TossingHeads2" class="example"><strong>Example 4.18  (Tossing heads) </strong></span>Consider the simple example in Example <a href="DistributionRandomVariables.html#exm:TossingHeads">4.14</a> where a coin is tossed once.
+<p><span id="exm:TossingHeads2" class="example"><strong>Example 4.17  (Tossing heads) </strong></span>Consider the simple example in Example <a href="DistributionRandomVariables.html#exm:TossingHeads">4.13</a> where a coin is tossed twice.
 The probability function for <span class="math inline">\(H\)</span> is given in that example in numerous forms.
 To determine the distribution function, first note that when <span class="math inline">\(h &lt; 0\)</span>, the accumulated probability is zero; hence, <span class="math inline">\(F_H(h) = 0\)</span> when <span class="math inline">\(h &lt; 0\)</span>.
 At <span class="math inline">\(h = 0\)</span>, the probability of <span class="math inline">\(0.25\)</span> is accumulated all at once, and no more probability is accumulated until <span class="math inline">\(h = 1\)</span>.
@@ -1031,7 +1027,7 @@ Continuing, the distribution function is
                1 &amp; \text{for $h\ge 2$}.
             \end{cases}
 \]</span>
-The distribution function can be displayed graphically, being careful to clarify what happens at <span class="math inline">\(H = 1\)</span>, <span class="math inline">\(H = 2\)</span> and <span class="math inline">\(H = 3\)</span> using open or filled circles (Fig. <a href="DistributionRandomVariables.html#fig:HeadsDF">4.7</a>).</p>
+The distribution function can be displayed graphically, being careful to clarify what happens at <span class="math inline">\(h = 0\)</span>, <span class="math inline">\(h = 1\)</span> and <span class="math inline">\(h = 2\)</span> using open or filled circles (Fig. <a href="DistributionRandomVariables.html#fig:HeadsDF">4.7</a>).</p>
 </div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:HeadsDF"></span>
@@ -1040,13 +1036,13 @@ FIGURE 4.7: A graphical representation of the distribution function for the toss
 </p>
 </div>
 </div>
-<div id="continuous-random-variables" class="section level3" number="4.5.3">
+<div id="continuous-random-variables" class="section level3" number="4.5.4">
 <h3>
-<span class="header-section-number">4.5.3</span> Continuous random variables<a class="anchor" aria-label="anchor" href="#continuous-random-variables"><i class="fas fa-link"></i></a>
+<span class="header-section-number">4.5.4</span> Continuous random variables<a class="anchor" aria-label="anchor" href="#continuous-random-variables"><i class="fas fa-link"></i></a>
 </h3>
-<p>The same ideas apply for continuous random variables, but probabilities are accumulated using integrations rather than summations.</p>
+<p>The same ideas apply for continuous random variables, but probabilities are accumulated using integration rather than summation.</p>
 <div class="example">
-<p><span id="exm:DistributionFunction" class="example"><strong>Example 4.19  (Distribution function) </strong></span>Consider a continuous random variable <span class="math inline">\(V\)</span> with PDF
+<p><span id="exm:DistributionFunction" class="example"><strong>Example 4.18  (Distribution function) </strong></span>Consider a continuous random variable <span class="math inline">\(V\)</span> with PDF
 <span class="math display">\[
    f_V(v) = v/2\qquad\text{for $0 &lt; v &lt; 2$}.
 \]</span>
@@ -1081,15 +1077,15 @@ Having the <em>variable</em> of integration as a limit on the integral and also 
 Either write the integral as given in the example, or write <span class="math inline">\(\int_0^t v/2\,dv = t^2/4\)</span> and then change the variable from <span class="math inline">\(t\)</span> to <span class="math inline">\(v\)</span>.</p>
 </div>
 </div>
-<div id="mixed-random-variables" class="section level3" number="4.5.4">
+<div id="mixed-random-variables" class="section level3" number="4.5.5">
 <h3>
-<span class="header-section-number">4.5.4</span> Mixed random variables<a class="anchor" aria-label="anchor" href="#mixed-random-variables"><i class="fas fa-link"></i></a>
+<span class="header-section-number">4.5.5</span> Mixed random variables<a class="anchor" aria-label="anchor" href="#mixed-random-variables"><i class="fas fa-link"></i></a>
 </h3>
-<p>The distribution function for mixed random variables follow the same ideas as above, using summations and integrations as appropriate.</p>
+<p>The distribution function for mixed random variables follows the same ideas as above, using summations and integrations as appropriate.</p>
 <div class="example">
-<p><span id="exm:MixedRandomVariableDF" class="example"><strong>Example 4.20  (Mixed random variable) </strong></span>Example <a href="DistributionRandomVariables.html#exm:MixedRandomVariable">4.17</a> discussed the mixed random variable <span class="math inline">\(Y\)</span>, the lifetimes of diodes (in hundreds of days).
+<p><span id="exm:MixedRandomVariableDF" class="example"><strong>Example 4.19  (Mixed random variable) </strong></span>Example <a href="DistributionRandomVariables.html#exm:MixedRandomVariable">4.16</a> discussed the mixed random variable <span class="math inline">\(Y\)</span>, the lifetimes of diodes (in hundreds of days).
 A proportion of the diodes <span class="math inline">\(p = 0.4\)</span> fail immediately (i.e., <span class="math inline">\(\Pr(Y = 0) = 0.4\)</span>).
-For other diodes, the distribution function of <span class="math inline">\(Y\)</span> is described by
+For other diodes, the distribution function of <span class="math inline">\(Y\)</span> is
 <span class="math display">\[\begin{align*}
   F_Y(y; p)
   &amp;= \Pr(Y\le y)\\
@@ -1125,21 +1121,21 @@ FIGURE 4.9: The distribution function for the diodes example.
 </p>
 </div>
 </div>
-<div id="PFfromDF" class="section level3" number="4.5.5">
+<div id="PFfromDF" class="section level3" number="4.5.6">
 <h3>
-<span class="header-section-number">4.5.5</span> Recovering the PF from the DF<a class="anchor" aria-label="anchor" href="#PFfromDF"><i class="fas fa-link"></i></a>
+<span class="header-section-number">4.5.6</span> Recovering the PF from the DF<a class="anchor" aria-label="anchor" href="#PFfromDF"><i class="fas fa-link"></i></a>
 </h3>
 <p>We have seen how to find <span class="math inline">\(F_X(x)\)</span> given <span class="math inline">\(\Pr(X = x)\)</span>, or to find <span class="math inline">\(F_X(x)\)</span> given <span class="math inline">\(f_X(x)\)</span>.
 But can we proceed in the other direction too?
 That is, given <span class="math inline">\(F_X(x)\)</span>, how do we find the corresponding probability function?</p>
-<p>As seen from the graph of the distribution in Example <a href="DistributionRandomVariables.html#exm:TossingHeads2">4.18</a>, the values of <span class="math inline">\(x\)</span> where a ‘jump’ in <span class="math inline">\(F_X(x)\)</span> occurs are the points in the range with positive probabilities, and the probability associated with a particular point in <span class="math inline">\(\mathcal{R}_X\)</span> is the ‘height’ of the corresponding jump.
-This implies
+<p>As seen from the graph of the distribution in Example <a href="DistributionRandomVariables.html#exm:TossingHeads2">4.17</a>, the values of <span class="math inline">\(x\)</span> where a ‘jump’ in <span class="math inline">\(F_X(x)\)</span> occurs are the points in the range with positive probabilities, and the probability associated with a particular point in <span class="math inline">\(\mathcal{R}_X\)</span> is the ‘height’ of the corresponding jump.
+Writing the values in <span class="math inline">\(\mathcal{R}_X\)</span> in increasing order as <span class="math inline">\(x_1 &lt; x_2 &lt; \cdots\)</span>, this implies
 <span class="math display" id="eq:DFtoPDFdiscrete">\[\begin{equation}
-      p_X(x_j) = \Pr(X = x_j) = F_X(x_j) - F_X(x_{j - 1}).
+    p_X(x_j) = \Pr(X = x_j) = F_X(x_j) - F_X(x_{j - 1}).
    \tag{4.1}
 \end{equation}\]</span></p>
 <div class="example">
-<p><span id="exm:DistributionFnReverseDiscrete" class="example"><strong>Example 4.21  (Mass function from distribution function) </strong></span>Consider the DF for a discrete random variable <span class="math inline">\(X\)</span>:
+<p><span id="exm:DistributionFnReverseDiscrete" class="example"><strong>Example 4.20  (Mass function from distribution function) </strong></span>Consider the DF for a discrete random variable <span class="math inline">\(X\)</span>:
 <span class="math display">\[
    F_X(x) =
    \begin{cases}
@@ -1152,7 +1148,7 @@ This implies
 \]</span>
 To find the PMF, use Eq. <a href="DistributionRandomVariables.html#eq:DFtoPDFdiscrete">(4.1)</a>:
 <span class="math display">\[
-   f_X(x) =
+   p_X(x) =
    \begin{cases}
       0.1   &amp; \text{for $x = 10$}\\
       0.3   &amp; \text{for $x = 11$}\\
@@ -1174,7 +1170,7 @@ FIGURE 4.10: Left: the distribution function of <span class="math inline">\(X\)<
    \tag{4.2}
 \end{equation}\]</span></p>
 <div class="example">
-<p><span id="exm:DistributionFnReverseContinuous" class="example"><strong>Example 4.22  (Density function from distribution function) </strong></span>Consider the DF for a continuous random variable <span class="math inline">\(X\)</span>:
+<p><span id="exm:DistributionFnReverseContinuous" class="example"><strong>Example 4.21  (Density function from distribution function) </strong></span>Consider the DF for a continuous random variable <span class="math inline">\(X\)</span>:
 <span class="math display">\[
    F_X(x) =
    \begin{cases}
@@ -1208,7 +1204,7 @@ which is usually written as <span class="math inline">\(f_X(x) = 2(1 - x)\)</spa
 <span class="header-section-number">4.6</span> Survival functions<a class="anchor" aria-label="anchor" href="#SurvivalFunction"><i class="fas fa-link"></i></a>
 </h2>
 <p></p>
-<p>In many applications (suc as medical research, climatology, engineering, and insurance), the probability remaining beyond a certain values is of more interest than the probability that an event has already occurred (i.e., the distribution function).
+<p>In many applications (such as medical research, climatology, engineering, and insurance), the probability remaining beyond a certain value is of more interest than the probability that an event has already occurred (i.e., the distribution function).
 This is akin to observing the probability that the quantity ‘survives’ beyond a given value.</p>
 <p>The <em>survival function</em>, denoted <span class="math inline">\(S_X(x)\)</span> and sometimes called the <em>reliability function</em>, is defined as the probability that the random variable <span class="math inline">\(X\)</span> <em>exceeds</em> a value <span class="math inline">\(x\)</span>:
 <span class="math display" id="eq:SurvivalFunction">\[\begin{equation}
@@ -1233,14 +1229,14 @@ That is, if <span class="math inline">\(x_1 &lt; x_2\)</span> then <span class="
 <span class="math inline">\(\Pr(a &lt; X \leq b) = S_X(a) - S_X(b)\)</span>.</li>
 <li>If <span class="math inline">\(X\)</span> is discrete, then <span class="math inline">\(S_X(x)\)</span> is a step-function.
 If <span class="math inline">\(X\)</span> is continuous, then <span class="math inline">\(S_X\)</span> will be a continuous function for all <span class="math inline">\(x\)</span>.</li>
-<li>The point where <span class="math inline">\(F_X(x) = S_X(x) = 0.5\)</span> is the median of the distribution.</li>
+<li>For a continuous random variable, the value of <span class="math inline">\(x\)</span> where <span class="math inline">\(F_X(x) = S_X(x) = 0.5\)</span> is the median of the distribution.</li>
 </ol>
 <p>For continuous variables, <span class="math inline">\(\Pr(X &gt; x) = \Pr(X \ge x)\)</span>.
-For discrete variables, <span class="math inline">\(S_X(x)\)</span> is the probability of the event occurring at any step strictly greater than <span class="math inline">\(x\)</span>.</p>
+For discrete random variables, <span class="math inline">\(\Pr(X &gt; x)\)</span> and <span class="math inline">\(\Pr(X \ge x)\)</span> generally differ, since <span class="math inline">\(S_X(x)\)</span> excludes any probability at <span class="math inline">\(x\)</span> itself.</p>
 <div class="example">
-<p><span id="exm:SurvivalVsDistributionCont" class="example"><strong>Example 4.23  (Survival function) </strong></span>Suppose the time <span class="math inline">\(X\)</span> (in years) until a specific LED bulb fails has a probability density function
+<p><span id="exm:SurvivalVsDistributionCont" class="example"><strong>Example 4.22  (Survival function) </strong></span>Suppose the time <span class="math inline">\(X\)</span> (in years) until a specific LED bulb fails has a probability density function
 <span class="math display">\[
-  f_X(x) - \exp(-x/2) \quad\text{for $x &gt; 0$}.
+  f_X(x) = \frac{1}{2}\exp(-x/2) \quad\text{for $x &gt; 0$}.
 \]</span>
 The distribution function is <span class="math inline">\(F_X(x) = 1 - \exp(-x/2)\)</span>, so the survival function is (Fig. <a href="DistributionRandomVariables.html#fig:SurvivalVsDistributionContPlot">4.11</a>)
 <span class="math display">\[
@@ -1257,14 +1253,15 @@ FIGURE 4.11: Relationship between distribution and survival functions
 </div>
 <p>In the discrete case, the definition of the survival function requires precision regarding the boundaries.</p>
 <div class="example">
-<p><span id="exm:SurvivalVsDistributionDiscrete" class="example"><strong>Example 4.24  (Survivor function) </strong></span>Suppose a fair six-sided die is rolled.
+<p><span id="exm:SurvivalVsDistributionDiscrete" class="example"><strong>Example 4.23  (Survivor function: discrete rv) </strong></span>Suppose a fair six-sided die is rolled.
 Let <span class="math inline">\(X\)</span> be the number of rolls until the first <img src="Dice/die6.png" alt="" width="10">.
 The probability mass function is
 <span class="math display">\[
-  p_X(x) = (1/6)^x\quad\text{for x = $1, 2, 3, 4, \dots$}.
+p_X(x) = (5/6)^{x - 1}(1/6)\quad\text{for $x = 1, 2, 3, \dots$}.
 \]</span>
-The distribution function gives the probability of taking fewer than or equal to <span class="math inline">\(x\)</span> rolls to obtain a <img src="Dice/die6.png" alt="" width="10">.
+The distribution function gives the probability of taking at most <span class="math inline">\(x\)</span> rolls to obtain a <img src="Dice/die6.png" alt="" width="10">.
 The survival function <span class="math inline">\(S_X(x)\)</span> gives the probability that it takes more than <span class="math inline">\(x\)</span> rolls to roll a <img src="Dice/die6.png" alt="" width="10">.</p>
+<p>For <span class="math inline">\(x = 1, 2, 3, \dots\)</span>, the DF is <span class="math inline">\(F_X(x) = 1 - (5/6)^x\)</span> and the survival function is <span class="math inline">\(S_X(x) = (5/6)^x\)</span> (since <span class="math inline">\(X &gt; x\)</span> only when none of the first <span class="math inline">\(x\)</span> rolls is a six).</p>
 <p>The DF is defined such that <span class="math inline">\(F_X(x) = \Pr(X \le x)\)</span>, and so includes the probability that <span class="math inline">\(X\)</span> is exactly <span class="math inline">\(x\)</span>.
 However, the survival function, defined as <span class="math inline">\(S_X(x) = \Pr(X &gt; x)\)</span>, <em>excludes</em> the probability that <span class="math inline">\(X\)</span> is exactly the value <span class="math inline">\(x\)</span>.
 Since <span class="math inline">\(S_X(x)\)</span> excludes the point <span class="math inline">\(x\)</span>, at the ‘jump’ points (like <span class="math inline">\(x = 1\)</span> rolls), the survival probability <span class="math inline">\(S_X(1)\)</span> is the probability that <span class="math inline">\(2\)</span> <em>or more</em> rolls are needed.
@@ -1283,9 +1280,9 @@ FIGURE 4.12: Relationship between distribution and survival functions
 <span class="header-section-number">4.7</span> Quantile functions<a class="anchor" aria-label="anchor" href="#QuantileFunction"><i class="fas fa-link"></i></a>
 </h2>
 <p></p>
-<p>For a random variable <span class="math inline">\(X\)</span>, the distribution function <span class="math inline">\(F_X(x)\)</span> computes the probability that <span class="math inline">\(X &lt; x\)</span> for some given value of <span class="math inline">\(x\)</span>.
+<p>For a random variable <span class="math inline">\(X\)</span>, the distribution function <span class="math inline">\(F_X(x)\)</span> computes the probability that <span class="math inline">\(X \le x\)</span> for some given value of <span class="math inline">\(x\)</span>.
 The value of <span class="math inline">\(F_X(x)\)</span> is a probability, so is a value between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>.</p>
-<p>The <em>quantile function</em> <span class="math inline">\(Q_X(p)\)</span> is the inverse of the distribution function; it takes a value between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span> (denoted <span class="math inline">\(p\)</span>), and returns the <em>smallest</em> value <span class="math inline">\(x\)</span> such that <span class="math inline">\(F_X(x) \ge p\)</span> for given values of <span class="math inline">\(p\)</span>.
+<p>The <em>quantile function</em> <span class="math inline">\(Q_X(p)\)</span> is a <em>generalised</em> inverse of the distribution function: it reverses the roles of <span class="math inline">\(x\)</span> and <span class="math inline">\(p\)</span>, and is defined even when <span class="math inline">\(F_X(x)\)</span> has jumps or flat sections (where an ordinary inverse does not exist); it takes a value between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span> (denoted <span class="math inline">\(p\)</span>), and returns the <em>smallest</em> value <span class="math inline">\(x\)</span> such that <span class="math inline">\(F_X(x) \ge p\)</span> for given values of <span class="math inline">\(p\)</span>.
 The <span class="math inline">\(p\)</span>-quantile of a distribution is a value <span class="math inline">\(x\)</span> such that a fraction <span class="math inline">\(p\)</span> of the distribution lies at or below <span class="math inline">\(x\)</span>.
 For example, the <span class="math inline">\(0.9\)</span>-quantile (or the <span class="math inline">\(90\)</span>% quantile) is the smallest value with (at least) <span class="math inline">\(90\)</span>% of the distribution below or at the value.
 The median is the <span class="math inline">\(0.5\)</span>-quantile—half the distribution (i.e., <span class="math inline">\(50\)</span>%) is on each side of the median.</p>
@@ -1308,13 +1305,13 @@ If the distribution is *bounded*, **R** returns the actual minimum and maximum o
 :::
 -->
 <p>At the endpoints (<span class="math inline">\(p = 0\)</span> and <span class="math inline">\(p = 1\)</span>), some ambiguity exists.
-Some authors set <span class="math inline">\(Q_X(0) = \min\{x \mid F_X(x) &gt; 0\}\)</span>, which is the smallest support point with a positive mass.
+Some authors set <span class="math inline">\(Q_X(0) = \inf\{x \mid F_X(x) &gt; 0\}\)</span>, which is the lower boundary of the support.
 Other authors define <span class="math inline">\(Q_X(0) = \lim_{p\downarrow 0} Q_X(p)\)</span>, which for some distributions may lead to <span class="math inline">\(Q_X(0) \to -\infty\)</span>.</p>
 <p>Similarly, some authors leave <span class="math inline">\(Q_X(1)\)</span> undefined.
 Others define it as the smallest value <span class="math inline">\(x\)</span> where the distribution function first reaches 1, i.e., <span class="math inline">\(Q_X(1) = \inf\{x \mid F_X(x) = 1\}\)</span>.
-This corresponds to the largest point in the distribution’s support.</p>
+This corresponds to the upper boundary of the support (and is <span class="math inline">\(\infty\)</span> when the support is unbounded above, since the infimum of the empty set is <span class="math inline">\(\infty\)</span>).</p>
 <div class="example">
-<p><span id="exm:QuantileFnContinuous1" class="example"><strong>Example 4.25  (Quantile function: continuous rv) </strong></span>Consider the continuous random variable <span class="math inline">\(X\)</span> with the probability density function (shown in Fig. <a href="DistributionRandomVariables.html#fig:QuantileFnContinuous1">4.13</a>, left panel)
+<p><span id="exm:QuantileFnContinuous1" class="example"><strong>Example 4.24  (Quantile function: continuous rv) </strong></span>Consider the continuous random variable <span class="math inline">\(X\)</span> with the probability density function (shown in Fig. <a href="DistributionRandomVariables.html#fig:QuantileFnContinuous1">4.13</a>, left panel)
 <span class="math display">\[
   f_X(x)
   =
@@ -1339,12 +1336,12 @@ This means the quantile function (shown in Fig. <a href="DistributionRandomVari
 </div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:QuantileFnContinuous1"></span>
-<img src="04-RandomVariables_files/figure-html/QuantileFnContinuous1-1.png" alt="Left: the probability function of $X$. Centre: the distribution function. Right: the quantile function for $X$." width="100%"><p class="caption">
-FIGURE 4.13: Left: the probability function of <span class="math inline">\(X\)</span>. Centre: the distribution function. Right: the quantile function for <span class="math inline">\(X\)</span>.
+<img src="04-RandomVariables_files/figure-html/QuantileFnContinuous1-1.png" alt="Left: the probability density function of $X$. Centre: the distribution function. Right: the quantile function for $X$." width="100%"><p class="caption">
+FIGURE 4.13: Left: the probability density function of <span class="math inline">\(X\)</span>. Centre: the distribution function. Right: the quantile function for <span class="math inline">\(X\)</span>.
 </p>
 </div>
 <div class="example">
-<p><span id="exm:QuantileFnContinuous" class="example"><strong>Example 4.26  (Quantile function: continuous rv) </strong></span>Consider the probability density function for a continuous random variable <span class="math inline">\(X\)</span> such that
+<p><span id="exm:QuantileFnContinuous" class="example"><strong>Example 4.25  (Quantile function: continuous rv) </strong></span>Consider the probability density function for a continuous random variable <span class="math inline">\(X\)</span> such that
 <span class="math display">\[
    f_X(x) =
       2\exp(-2x)   \qquad \text{for $x &gt; 0$}
@@ -1364,8 +1361,8 @@ This yields
    F_X^{-1}(p) =
       -\frac{1}{2}\log(1 - p)
 \]</span>
-for <span class="math inline">\(0 \le p \le 1\)</span>.
-For example, three quarters of the probability occurs before
+for <span class="math inline">\(0 &lt; p &lt; 1\)</span>.
+For example, three quarters of the probability lies at or below
 <span class="math display">\[
    Q_X(3/4) = -\frac{1}{2}\log\big(1 - (3/4)\big) = \frac{\log 4}{2} = 0.6931\dots
 \]</span>
@@ -1379,33 +1376,33 @@ FIGURE 4.14: Left: the distribution function of <span class="math inline">\(X\)<
 </div>
 <p>When <span class="math inline">\(X\)</span> is a <em>discrete</em> random variable, and so the distribution function is discontinuous, great care is needed when applying Eq. <a href="DistributionRandomVariables.html#eq:QuantileFunction">(4.4)</a>.</p>
 <div class="example">
-<p><span id="exm:QuantileFnDiscrete" class="example"><strong>Example 4.27  (Quantile function: discrete rv) </strong></span>Consider the discrete random variable in Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.21</a>, for which
+<p><span id="exm:QuantileFnDiscrete" class="example"><strong>Example 4.26  (Quantile function: discrete rv) </strong></span>Consider the discrete random variable in Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.20</a>, for which
 <span class="math display">\[
    F_X(x) =
    \begin{cases}
       0     &amp; \text{for $x &lt; 10$;}\\
       0.1   &amp; \text{for $10 \le x &lt; 11$;}\\
       0.4   &amp; \text{for $11 \le x &lt; 15$;}\\
-      0.8   &amp; \text{for $15 \le x &lt; 17$;}\\
+      0.9   &amp; \text{for $15 \le x &lt; 17$;}\\
       1     &amp; \text{for $x \ge 17$,}
    \end{cases}
 \]</span>
 as shown in Fig. <a href="DistributionRandomVariables.html#fig:QuantileFnDiscrete">4.15</a> (left panel).</p>
-<p>The quantile function is found by solving <span class="math inline">\(F_X(x) \ge p\)</span> for <span class="math inline">\(0 &lt; p \le 1\)</span>.
+<p>The quantile function is found by finding the smallest <span class="math inline">\(x\)</span> such that <span class="math inline">\(F_X(x) \ge p\)</span>, for <span class="math inline">\(0 &lt; p \le 1\)</span>.
 This gives:
 <span class="math display">\[
   Q_X(p) =
   \begin{cases}
     10 &amp; \text{for $0 &lt; p \le 0.1$;}\\
     11 &amp; \text{for $0.1 &lt; p \le 0.4$;}\\
-    15 &amp; \text{for $0.4 &lt; p \le 0.8$;}\\
-    17 &amp; \text{for $0.8 &lt; p \le 1$.}
+    15 &amp; \text{for $0.4 &lt; p \le 0.9$;}\\
+    17 &amp; \text{for $0.9 &lt; p \le 1$.}
   \end{cases}
 \]</span>
 as shown in Fig. <a href="DistributionRandomVariables.html#fig:QuantileFnDiscrete">4.15</a>.
 For example, <span class="math inline">\(Q_X(0.02) = 10\)</span> and <span class="math inline">\(Q_X(0.3) = 11\)</span>.</p>
 <p>In addition, <span class="math inline">\(Q_X(0.4) = 11\)</span>, because <span class="math inline">\(11\)</span> is the <em>smallest</em> value such that <span class="math inline">\(F_X(x) \ge 0.4\)</span>.
-Also, while <span class="math inline">\(F_X(15) = 0.9\)</span>, <span class="math inline">\(11\)</span> is the infimum.
+Although <span class="math inline">\(F_X(x) \ge 0.4\)</span> also holds at <span class="math inline">\(x = 15\)</span> (where <span class="math inline">\(F_X(15) = 0.9\)</span>), the quantile function returns the <em>smallest</em> such value, which is <span class="math inline">\(11\)</span>.
 Similarly, <span class="math inline">\(Q_X(1) = 17\)</span>.</p>
 </div>
 <div class="figure" style="text-align: center">
@@ -1418,11 +1415,12 @@ FIGURE 4.15: Left: the distribution function of <span class="math inline">\(X\)<
 <p>For the discrete variable <span class="math inline">\(X\)</span> above, <span class="math inline">\(Q_X(1) = 17\)</span> because <span class="math inline">\(17\)</span> is the smallest value such that <span class="math inline">\(F_X(x)\)</span> reaches <span class="math inline">\(1\)</span>.
 For <span class="math inline">\(Q_X(0)\)</span>, we observe that while <span class="math inline">\(F_X(x) = 0\)</span> for all <span class="math inline">\(x &lt; 10\)</span>, the ‘first’ point to provide any probability is <span class="math inline">\(x = 10\)</span>, making it the most common choice for <span class="math inline">\(Q_X(0)\)</span>.</p>
 </div>
-<p>If the distribution has a clear end (like the random variable <span class="math inline">\(X\)</span> in Example <a href="DistributionRandomVariables.html#exm:QuantileFnDiscrete">4.27</a>, where no furtehr probability is added after <span class="math inline">\(X = 17\)</span>), <span class="math inline">\(Q(1)\)</span> is just that end point.
-If the distribution has a tail that goes on forever (like the random variable <span class="math inline">\(X\)</span> in Example <a href="DistributionRandomVariables.html#exm:QuantileFnContinuous">4.26</a>), <span class="math inline">\(Q(1)\)</span> is infinity.</p>
+<p>If the distribution has a clear end (like the random variable <span class="math inline">\(X\)</span> in Example <a href="DistributionRandomVariables.html#exm:QuantileFnDiscrete">4.26</a>, where no further probability is added after <span class="math inline">\(X = 17\)</span>), <span class="math inline">\(Q(1)\)</span> is just that end point.
+If the distribution has a tail that goes on forever (like the random variable <span class="math inline">\(X\)</span> in Example <a href="DistributionRandomVariables.html#exm:QuantileFnContinuous">4.25</a>), <span class="math inline">\(Q(1)\)</span> is infinity.
+These cases are compared in Table <a href="#tab:QuantileLimits"><strong>??</strong></a>.</p>
 <div class="inline-table"><table class="table" style="font-size: 10px; margin-left: auto; margin-right: auto;">
 <caption style="font-size: initial !important;">
-<span id="tab:unnamed-chunk-2">TABLE 4.3: </span>The limits of the quantile function <span class="math inline">\(Q_X(x)\)</span> as <span class="math inline">\(p\to 0\)</span> and <span class="math inline">\(p\to 1\)</span>.
+<span id="tab:unnamed-chunk-2">TABLE 4.3: </span>The limits of the quantile function <span class="math inline">\(Q_X(p)\)</span> as <span class="math inline">\(p\to 0\)</span> and <span class="math inline">\(p\to 1\)</span>.
 </caption>
 <thead><tr>
 <th style="text-align:left;font-weight: bold;">
@@ -1451,10 +1449,10 @@ Support
 <span class="math inline">\(Q(0)\)</span> calculation
 </td>
 <td style="text-align:center;">
-<span class="math inline">\(\inf\{ x\mid 1 - \exp(-2x)\ge 0\} = 0\)</span>
+<span class="math inline">\(\inf\{ x\mid F_X(x) &amp;gt; 0\} = 0\)</span>
 </td>
 <td style="text-align:center;">
-<span class="math inline">\(\min\{10, 11, 15, 17\} = 10\)</span>
+<span class="math inline">\(\inf\{ x\mid F_X(x) &amp;gt; 0\} = 10\)</span>
 </td>
 </tr>
 <tr>
@@ -1462,7 +1460,7 @@ Support
 <span class="math inline">\(Q(1)\)</span> calculation
 </td>
 <td style="text-align:center;">
-<span class="math inline">\(\inf\{ x\mid 1 - \exp(-2x) = 1\} = \infty\)</span>
+<span class="math inline">\(\inf\{ x\mid F_X(x) = 1\} = \infty\)</span>
 </td>
 <td style="text-align:center;">
 <span class="math inline">\(\inf\{x \mid F_X(x) = 1\} = 17\)</span>
@@ -1481,7 +1479,7 @@ Limit <span class="math inline">\(p\to 1\)</span>
 </tr>
 <tr>
 <td style="text-align:left;">
-Visually
+DF visually
 </td>
 <td style="text-align:center;">
 Smooth curve that
@@ -1505,11 +1503,11 @@ ends at a top landing
 <p>A mixed random variable has a distribution function <span class="math inline">\(F_X(x)\)</span> that contains both continuous slopes and discrete jumps.
 The quantile function <span class="math inline">\(Q_X(p)\)</span> still follows the definition in Eq. <a href="DistributionRandomVariables.html#eq:QuantileFunction">(4.4)</a>.</p>
 <div class="example">
-<p><span id="exm:QuantileFnMixed" class="example"><strong>Example 4.28  (Quantile function: mixed rv) </strong></span>Consider a random variable <span class="math inline">\(X\)</span> that represents a censored waiting time.
+<p><span id="exm:QuantileFnMixed" class="example"><strong>Example 4.27  (Quantile function: mixed rv) </strong></span>Consider a random variable <span class="math inline">\(X\)</span> that represents a waiting time.
 There is a <span class="math inline">\(50\)</span>% chance the event happens instantly (so that <span class="math inline">\(x = 0\)</span>), and a <span class="math inline">\(50\)</span>% chance it follows the continuous distribution
 <span class="math display">\[
   f_X(x) =
-    \exp(-x)  \qquad\text{for $x \ge 0$}.
+    \exp(-x)  \qquad\text{for $x &gt; 0$}.
 \]</span>
 The distribution function (Fig. <a href="DistributionRandomVariables.html#fig:XMixedPlots">4.16</a>, left panel) is:
 <span class="math display">\[
@@ -1550,14 +1548,15 @@ FIGURE 4.16: The distribution function (left) and quantile function (right) for 
 </h2>
 <p></p>
 <p>Generating random numbers from a specified distribution is fundamental to simulations of real-world scenarios.
-However, computers often will only have the capacity to generatie (pseudo-)random numbers between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, even though random numbers from other distributions are often more useful in computer modelling and simulation (for example, Sects. <a href="DiscreteDistributions.html#SimulationDiscrete">6.10</a> and <a href="ContinuousDistributions.html#SimulationContinuous">7.9</a>).
+However, computers often will only have the capacity to generate (pseudo-)random numbers between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, even though random numbers from other distributions are often more useful in computer modelling and simulation (for example, Sects. <a href="DiscreteDistributions.html#SimulationDiscrete">6.10</a> and <a href="ContinuousDistributions.html#SimulationContinuous">7.9</a>).
 For instance, generating heights of people at random may require the heights to have bell-shaped distribution, with an average value of (say) <span class="math inline">\(180\,\text{cm}\)</span>, with most heights between about <span class="math inline">\(175\,\text{cm}\)</span> and <span class="math inline">\(185\,\text{cm}\)</span>, but a few smaller than <span class="math inline">\(175\,\text{cm}\)</span> and a few larger than <span class="math inline">\(185\,\text{cm}\)</span>.</p>
 <p>Computer software can generally provide random numbers between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>, which correspond to the range of <span class="math inline">\(F_X(x)\)</span>, or equivalently the domain of <span class="math inline">\(Q_X(p)\)</span>, for any random variable <span class="math inline">\(X\)</span>.
-Suppose a random number <span class="math inline">\(p^*\)</span> is chosen between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>; then, the quantile function is used to find the corresponding value <span class="math inline">\(x^*\)</span>:
+Suppose a random number <span class="math inline">\(p^*\)</span> is chosen <em>uniformly</em> between <span class="math inline">\(0\)</span> and <span class="math inline">\(1\)</span>; then, the quantile function is used to find the corresponding value <span class="math inline">\(x^*\)</span>:
 <span class="math display">\[
    x^* = Q_X(p^*)
 \]</span>
 (see Fig. <a href="DistributionRandomVariables.html#fig:RNos">4.17</a>).
+This works because, if <span class="math inline">\(U\)</span> is a random number chosen uniformly on <span class="math inline">\((0, 1)\)</span>, then <span class="math inline">\(Q_X(U) \le x\)</span> exactly when <span class="math inline">\(U \le F_X(x)\)</span>, so <span class="math inline">\(\Pr\big(Q_X(U) \le x\big) = \Pr\big(U \le F_X(x)\big) = F_X(x)\)</span>: the generated values have distribution function <span class="math inline">\(F_X(x)\)</span>.
 By repeating this process with many different random values of <span class="math inline">\(p^*\)</span>, we naturally generate more <span class="math inline">\(x\)</span> values in regions where the distribution function is steep (high density) and fewer <span class="math inline">\(x\)</span> values where the distribution function is flat (low density).</p>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:RNos"></span>
@@ -1571,11 +1570,11 @@ FIGURE 4.17: Selecting a random number from some distribution, using the quantil
 <span><span class="co">#&gt;  [1] 0.2516103 0.5757754 0.0141046 0.8898474 0.5825408 0.4986948</span></span>
 <span><span class="co">#&gt;  [7] 0.8753130 0.3948804 0.3206488 0.2908654</span></span></code></pre></div>
 <div class="example">
-<p><span id="exm:RandomContinuous" class="example"><strong>Example 4.29  (Random numbers from a continuous distribution) </strong></span>Random numbers from the distribution
+<p><span id="exm:RandomContinuous" class="example"><strong>Example 4.28  (Random numbers from a continuous distribution) </strong></span>Random numbers from the distribution
 <span class="math display">\[
   f_X(x) = 2 \exp(-2x)\quad\text{for $x &gt; 0$},
 \]</span>
-as in Example <a href="DistributionRandomVariables.html#exm:QuantileFnContinuous">4.26</a>, can be generated using <strong>R</strong> using this idea:</p>
+as in Example <a href="DistributionRandomVariables.html#exm:QuantileFnContinuous">4.25</a>, can be generated using <strong>R</strong> using this idea:</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Create an R function for the quantile function</span></span>
 <span><span class="va">quantileFn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">{</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">}</span></span>
@@ -1597,12 +1596,12 @@ as in Example <a href="DistributionRandomVariables.html#exm:QuantileFnContinuou
 <h2>
 <span class="header-section-number">4.9</span> Statistical computing with probability functions<a class="anchor" aria-label="anchor" href="#RVsStatisticalComputing"><i class="fas fa-link"></i></a>
 </h2>
-<div id="discrete-random-variables-1" class="section level3" number="4.9.1">
+<div id="discrete-random-variables-2" class="section level3" number="4.9.1">
 <h3>
-<span class="header-section-number">4.9.1</span> Discrete random variables<a class="anchor" aria-label="anchor" href="#discrete-random-variables-1"><i class="fas fa-link"></i></a>
+<span class="header-section-number">4.9.1</span> Discrete random variables<a class="anchor" aria-label="anchor" href="#discrete-random-variables-2"><i class="fas fa-link"></i></a>
 </h3>
 <p></p>
-<p>In Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.21</a>, the random variable <span class="math inline">\(X\)</span> was stated to have the PMF
+<p>In Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.20</a>, the random variable <span class="math inline">\(X\)</span> was stated to have the PMF
 <span class="math display">\[
    f_X(x) =
    \begin{cases}
@@ -1630,14 +1629,14 @@ In <strong>R</strong>, define the values of <span class="math inline">\(X\)</sp
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <p>The DF can be found using the function <code><a href="https://rdrr.io/r/base/cumsum.html">cumsum()</a></code>, the <strong>cum</strong>ulative <strong>sum</strong>mation:</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="cn">F</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">x</span>, <span class="cn">F</span><span class="op">)</span></span>
-<span><span class="co">#&gt;    x   F</span></span>
+<code class="sourceCode R"><span><span class="va">FX</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html">cumsum</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">FX</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    x  FX</span></span>
 <span><span class="co">#&gt; 1 10 0.1</span></span>
 <span><span class="co">#&gt; 2 11 0.4</span></span>
 <span><span class="co">#&gt; 3 15 0.9</span></span>
 <span><span class="co">#&gt; 4 17 1.0</span></span></code></pre></div>
-<p>This agrees with the DF given earlier in Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.21</a>.
+<p>This agrees with the DF given earlier in Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.20</a>.
 </p>
 </div>
 <div id="continuous-random-variables-1" class="section level3" number="4.9.2">
@@ -1645,12 +1644,12 @@ In <strong>R</strong>, define the values of <span class="math inline">\(X\)</sp
 <span class="header-section-number">4.9.2</span> Continuous random variables<a class="anchor" aria-label="anchor" href="#continuous-random-variables-1"><i class="fas fa-link"></i></a>
 </h3>
 <p></p>
-<p>In Example <a href="DistributionRandomVariables.html#exm:ProbabilityDensityFunction">4.15</a>, the continuous random variable <span class="math inline">\(W\)</span> was given with the PDF
+<p>In Example <a href="DistributionRandomVariables.html#exm:ProbabilityDensityFunction">4.14</a>, the continuous random variable <span class="math inline">\(W\)</span> was given with the PDF
 <span class="math display">\[
    f_W(w) =
-      2w \qquad \text{for $0 &lt; w &lt; 1$}.\\
+      2w \qquad \text{for $0 &lt; w &lt; 1$}.
 \]</span>
-The PDF can be expressed in <strong>R</strong> as a function (note that the <code><a href="https://rdrr.io/r/stats/integrate.html">integrate()</a></code> function in <strong>R</strong>, used below, always denotes the random variable by <code>x</code>):</p>
+The PDF can be expressed in <strong>R</strong> as a function (the argument is called <code>x</code> for convenience; <code><a href="https://rdrr.io/r/stats/integrate.html">integrate()</a></code> and <code><a href="https://rdrr.io/r/graphics/curve.html">curve()</a></code> work with any argument name):</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fW</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span><span class="fl">2</span> <span class="op">*</span> <span class="va">x</span><span class="op">}</span></span></code></pre></div>
 <p>Then, the PDF can be plotted (Fig. <a href="DistributionRandomVariables.html#fig:RDistributions">4.18</a>, left panel) using:</p>
@@ -1669,18 +1668,18 @@ The PDF can be expressed in <strong>R</strong> as a function (note that the <cod
 <span>          lower <span class="op">=</span> <span class="fl">0</span>,         <span class="co"># Lower limit of integration</span></span>
 <span>          upper <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">$</span><span class="va">value</span>   <span class="co"># Upper limit of integration</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
-<p>Probabilities can be found similarly; for example, to find <span class="math inline">\(\Pr(0.2 &lt; X &lt; 0.6)\)</span>:</p>
+<p>Probabilities can be found similarly; for example, to find <span class="math inline">\(\Pr(0.2 &lt; W &lt; 0.6)\)</span>:</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span><span class="va">fW</span>, </span>
 <span>          lower <span class="op">=</span> <span class="fl">0.2</span>, </span>
 <span>          upper <span class="op">=</span> <span class="fl">0.6</span><span class="op">)</span><span class="op">$</span><span class="va">value</span></span>
 <span><span class="co">#&gt; [1] 0.32</span></span></code></pre></div>
-<p>The DF can also be defined (<code><a href="https://rdrr.io/r/base/Vectorize.html">Vectorize()</a></code> is an <strong>R</strong> construct to avoids writing loops):</p>
+<p>The DF can also be defined (<code><a href="https://rdrr.io/r/base/Vectorize.html">Vectorize()</a></code> is needed because <code><a href="https://rdrr.io/r/stats/integrate.html">integrate()</a></code> accepts only a single value for <code>upper</code>; it lets <code>FW()</code> accept a vector of values):</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">FW</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Vectorize.html">Vectorize</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
-<span>        <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span><span class="va">fW</span>,                  <span class="co"># Integrate f(x)... </span></span>
-<span>                  lower <span class="op">=</span> <span class="fl">0</span>,           <span class="co"># ... from 0 to x</span></span>
-<span>                  upper <span class="op">=</span> <span class="va">x</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">}</span><span class="op">)</span>   <span class="co"># Return the *value*</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">FW</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Vectorize.html">Vectorize</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">{</span></span>
+<span>        <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span><span class="va">fW</span>,                  <span class="co"># Integrate f_W(w)... </span></span>
+<span>                  lower <span class="op">=</span> <span class="fl">0</span>,           <span class="co"># ... from 0 to w</span></span>
+<span>                  upper <span class="op">=</span> <span class="va">w</span><span class="op">)</span><span class="op">$</span><span class="va">value</span><span class="op">}</span><span class="op">)</span>   <span class="co"># Return the *value*</span></span></code></pre></div>
 <p>The DF can be plotted also (Fig. <a href="DistributionRandomVariables.html#fig:RDistributions">4.18</a>, right panel):</p>
 <div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/curve.html">curve</a></span><span class="op">(</span><span class="va">FW</span>, </span>
@@ -1707,7 +1706,7 @@ FIGURE 4.18: The density function and distribution function for <span class="ma
 <span class="header-section-number">4.9.3</span> Empirical probability functions<a class="anchor" aria-label="anchor" href="#EmpiricalProbFunctions"><i class="fas fa-link"></i></a>
 </h3>
 <p>
-When random numbers are generated from a probability distribution, the resulting numbers are called a <em>sample</em>, and can be used as an <em>estimate</em> of the the probability function of the distribution.
+When random numbers are generated from a probability distribution, the resulting numbers are called a <em>sample</em>, and can be used as an <em>estimate</em> of the probability function of the distribution.
 The estimated probability function is called an <em>empirical probability function</em>.</p>
 <p>For a continuous distribution, a histogram of the simulated values estimates the probability density function.
 The histogram divides the range of the data into bins and counts the number of values in each bin; when scaled so that the total area equals <span class="math inline">\(1\)</span>, the histogram approximates the PDF.
@@ -1717,15 +1716,15 @@ The larger the number of simulated values, the closer the empirical probability 
 In <strong>R</strong>, <code>table(x) / length(x)</code> computes the relative frequencies, and <code><a href="https://rdrr.io/r/graphics/barplot.html">barplot()</a></code> displays them.</p>
 <p>For a mixed distribution, the empirical probability function combines both: a solid dot at <span class="math inline">\(x = 0\)</span> shows the simulated proportion of zeros (estimating the probability mass <span class="math inline">\(\Pr(X = 0)\)</span>), and a histogram of the positive values estimates the continuous component of the density.</p>
 <div class="example">
-<p><span id="exm:RandomContinuousEH" class="example"><strong>Example 4.30  (Empirical probability density) </strong></span>In Example <a href="DistributionRandomVariables.html#exm:RandomContinuous">4.29</a>, <span class="math inline">\(20\)</span> random numbers were generated from the continuous probability density function
+<p><span id="exm:RandomContinuousEH" class="example"><strong>Example 4.29  (Empirical probability density) </strong></span>In Example <a href="DistributionRandomVariables.html#exm:RandomContinuous">4.28</a>, <span class="math inline">\(20\)</span> random numbers were generated from the continuous probability density function
 <span class="math inline">\(f_X(x) = 2 \exp(-2x)\)</span> for <span class="math inline">\(x &gt; 0\)</span>.
 To generate and display <span class="math inline">\(n = 50\)</span> random numbers in <strong>R</strong>:</p>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rnos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
-<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">quantileFn</span><span class="op">(</span><span class="va">x</span><span class="op">)</span>      <span class="co"># Function as defined previously</span></span>
+<code class="sourceCode R"><span><span class="va">rnos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span></span>
+<span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">quantileFn</span><span class="op">(</span><span class="va">rnos</span><span class="op">)</span>   <span class="co"># Function as defined previously</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/hist.html">hist</a></span><span class="op">(</span><span class="va">x</span>,</span>
 <span>     freq   <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span>    <span class="co"># Ensures a scaled histogram</span></span></code></pre></div>
-<p>The empirical probability density function for increasing values of <span class="math inline">\(n\)</span> are show in Fig. <a href="DistributionRandomVariables.html#fig:EmpiricalPDFexp">4.19</a>.
+<p>The empirical probability density functions for increasing values of <span class="math inline">\(n\)</span> are shown in Fig. <a href="DistributionRandomVariables.html#fig:EmpiricalPDFexp">4.19</a>.
 The empirical probability function is closer to the actual probability density function as <span class="math inline">\(n\)</span> increases.</p>
 </div>
 <div class="figure" style="text-align: center">
@@ -1735,13 +1734,13 @@ FIGURE 4.19: Empirical probability density functions based on samples of size <s
 </p>
 </div>
 <div class="example">
-<p><span id="exm:RandomContinuousEH2" class="example"><strong>Example 4.31  (Empirical probability density) </strong></span>Consider generating random numbers from the discrete probability mass function
+<p><span id="exm:RandomContinuousEH2" class="example"><strong>Example 4.30  (Empirical probability mass function) </strong></span>Consider generating random numbers from the discrete probability mass function
 <span class="math display">\[
   p_X(x) = 0.6\cdot 0.4^x\quad\text{for $x = 0, 1, 2, \dots$}
 \]</span>
 The distribution function is
 <span class="math display">\[
-  F_X(x) = 1 - 0.4^{x + 1},
+  F_X(x) = 1 - 0.4^{x + 1}\quad\text{for $x = 0, 1, 2, \dots$},
 \]</span>
 so the quantile function is found by solving
 <span class="math display">\[
@@ -1752,18 +1751,18 @@ giving
   Q_X(p) =  \left\lceil
             \frac{\log(1 - p)}{\log 0.4} - 1
             \right\rceil
-            \quad\text{for $0 \le p \le 1$},
+            \quad\text{for $0 &lt; p &lt; 1$},
 \]</span>
 where <span class="math inline">\(\lceil x \rceil\)</span> is the <em>ceiling</em> function: the smallest integer not less than <span class="math inline">\(x\)</span> (e.g., <span class="math inline">\(\lceil\pi\rceil = 4\)</span> and <span class="math inline">\(\lceil-\pi\rceil = -3\)</span>).</p>
 <p>To generate and display <span class="math inline">\(n = 50\)</span> random numbers in <strong>R</strong>:</p>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">rnos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">rnos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html">runif</a></span><span class="op">(</span><span class="fl">50</span><span class="op">)</span></span>
 <span><span class="va">quanFn</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html">ceiling</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="va">p</span><span class="op">)</span><span class="op">/</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">0.4</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">)</span> </span>
 <span>  <span class="op">}</span></span>
 <span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu">quanFn</span><span class="op">(</span><span class="va">rnos</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html">barplot</a></span><span class="op">(</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html">table</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The empirical probability mass function for increasing values of <span class="math inline">\(n\)</span> are show in Fig. <a href="DistributionRandomVariables.html#fig:EmpiricalPMFgeom">4.20</a>.
+<p>The empirical probability mass functions for increasing values of <span class="math inline">\(n\)</span> are shown in Fig. <a href="DistributionRandomVariables.html#fig:EmpiricalPMFgeom">4.20</a>.
 The empirical probability function is closer to the actual probability mass function as <span class="math inline">\(n\)</span> increases.</p>
 </div>
 <div class="figure" style="text-align: center">
@@ -1818,7 +1817,7 @@ FIGURE 4.21: Two probability density functions
 </p>
 </div>
 <div class="exercise">
-<p><span id="exr:PDFfromGraph" class="exercise"><strong>Exercise 4.5  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability function shown in Fig. <a href="DistributionRandomVariables.html#fig:PDFoptionsA2">4.22</a>.
+<p><span id="exr:PDFfromGraph" class="exercise"><strong>Exercise 4.5  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability density function shown in Fig. <a href="DistributionRandomVariables.html#fig:PDFoptionsA2">4.22</a>.
 Which plot in Fig. <a href="DistributionRandomVariables.html#fig:CDFoptionsA2">4.23</a> is the corresponding distribution function?
 Why?</p>
 </div>
@@ -1888,7 +1887,7 @@ Show that your quantile function gives the correct values for <span class="math 
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:DFcontinuous" class="exercise"><strong>Exercise 4.9  </strong></span>Consider the continuous random variable <span class="math inline">\(X\)</span> with probability function
+<p><span id="exr:DFcontinuous" class="exercise"><strong>Exercise 4.9  </strong></span>Consider the continuous random variable <span class="math inline">\(Z\)</span> with probability density function
 <span class="math display">\[
    f_Z(z) = (2z + 1)/4 \qquad \text{for $1 &lt; z &lt; 2$}.
 \]</span></p>
@@ -1903,7 +1902,7 @@ Show that your quantile function gives the correct values for <span class="math 
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:DFcontinuous2" class="exercise"><strong>Exercise 4.10  </strong></span>Consider the continuous random variable <span class="math inline">\(Z\)</span> with probability function
+<p><span id="exr:DFcontinuous2" class="exercise"><strong>Exercise 4.10  </strong></span>Consider the continuous random variable <span class="math inline">\(Z\)</span> with probability density function
 <span class="math display">\[
    f_Z(z) = \alpha (3 - z) \qquad \text{for $-1 &lt; z &lt; 2$}.
 \]</span></p>
@@ -1960,7 +1959,7 @@ Show that your quantile function gives the correct values for <span class="math 
 <div class="exercise">
 <p><span id="exr:DFcontinuousHarderTwoParts2" class="exercise"><strong>Exercise 4.14  </strong></span>The random variable <span class="math inline">\(Z\)</span> is defined as shown in Fig. <a href="DistributionRandomVariables.html#fig:TwoParts">4.26</a> (right panel).</p>
 <ol style="list-style-type: decimal">
-<li>Determine the formula for the PDF for <span class="math inline">\(Z\)</span>.</li>
+<li>Find the value of <span class="math inline">\(a\)</span>, and hence determine the formula for the PDF for <span class="math inline">\(Z\)</span>.</li>
 <li>Determine and plot the DF for <span class="math inline">\(Z\)</span>.</li>
 <li>Determine and plot the survival function for <span class="math inline">\(Z\)</span>.</li>
 <li>Determine and plot the quantile function for <span class="math inline">\(Z\)</span>.</li>
@@ -1995,11 +1994,11 @@ FIGURE 4.26: The PDF for <span class="math inline">\(T\)</span> (left) and <span
 <ol style="list-style-type: decimal">
 <li>Plot the PDF.</li>
 <li>Determine the DF.</li>
-<li>Confirms that the DF is a valid DF.</li>
+<li>Confirm that the DF is a valid DF.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:ContinuousDifferent" class="exercise"><strong>Exercise 4.17  </strong></span>Consider the continuous radom variable <span class="math inline">\(X\)</span> with pdf
+<p><span id="exr:ContinuousDifferent" class="exercise"><strong>Exercise 4.17  </strong></span>Consider the continuous random variable <span class="math inline">\(X\)</span> with pdf
 <span class="math display">\[
   f_X(x) = \sin(x)\quad\text{for $0 &lt; x &lt; (\pi/2)$.}
 \]</span></p>
@@ -2010,7 +2009,7 @@ FIGURE 4.26: The PDF for <span class="math inline">\(T\)</span> (left) and <span
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:ContinuousDifferent2" class="exercise"><strong>Exercise 4.18  </strong></span>Consider the continuous radom variable <span class="math inline">\(Y\)</span> with pdf
+<p><span id="exr:ContinuousDifferent2" class="exercise"><strong>Exercise 4.18  </strong></span>Consider the continuous random variable <span class="math inline">\(Y\)</span> with pdf
 <span class="math display">\[
   f_Y(y) = \exp(-|y|)/2\quad\text{for $-\infty &lt; y &lt; \infty$.}
 \]</span></p>
@@ -2090,20 +2089,20 @@ FIGURE 4.26: The PDF for <span class="math inline">\(T\)</span> (left) and <span
 <div class="exercise">
 <p><span id="exr:PMFtrickier" class="exercise"><strong>Exercise 4.23  </strong></span>Consider the random variable <span class="math inline">\(Y\)</span> with the probability mass function
 <span class="math display">\[
-  f_Y(y)
+  p_Y(y)
   =
   y^\alpha \qquad \text{for $y = 2, 4$}.
 \]</span>
-Find the value(s) of <span class="math inline">\(\alpha\)</span> so that <span class="math inline">\(f_Y(y)\)</span> is a valid probability function.</p>
+Find the value(s) of <span class="math inline">\(\alpha\)</span> so that this represents a valid probability density function.</p>
 </div>
 <div class="exercise">
 <p><span id="exr:PMFtrickier2" class="exercise"><strong>Exercise 4.24  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability mass function
 <span class="math display">\[
-  f_X(x)
+  p_X(x)
   =
   x + 1 \qquad \text{for $x = b, b + 1, b + 2$}.
 \]</span>
-Find the value(s) of <span class="math inline">\(b\)</span> so that <span class="math inline">\(f_X(x)\)</span> is a valid probability function.</p>
+Find the value(s) of <span class="math inline">\(b\)</span> so that this represents a valid probability density function.</p>
 </div>
 <div class="exercise">
 <p><span id="exr:DFdiscreteBackwards" class="exercise"><strong>Exercise 4.25  </strong></span>Consider the discrete random variable <span class="math inline">\(W\)</span> with DF
@@ -2159,7 +2158,7 @@ Write down the PDF for this case.</li>
 </div>
 <div class="exercise">
 <p><span id="exr:TriangularHospital" class="exercise"><strong>Exercise 4.28  </strong></span>In a study modelling waiting times at a hospital <span class="citation">(<a href="references.html#ref-khadem2008evaluating">Khadem et al. 2008</a>)</span>, patients are classified into one of three categories: Red (critically ill or injured patients), Yellow (moderately ill or injured patients), or Green (injured or uninjured patients).</p>
-<p>For Yellow patients, the service time of doctors are modelled using a triangular distribution, with a minimum at <span class="math inline">\(3.5\,\text{mins}\)</span>, a maximum at <span class="math inline">\(30.5\,\text{mins}\)</span> and a mode at <span class="math inline">\(5\,\text{mins}\)</span>.</p>
+<p>For Yellow patients, the service time of doctors is modelled using a triangular distribution, with a minimum at <span class="math inline">\(3.5\,\text{mins}\)</span>, a maximum at <span class="math inline">\(30.5\,\text{mins}\)</span> and a mode at <span class="math inline">\(5\,\text{mins}\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Plot the PDF and DF.</li>
 <li>If <span class="math inline">\(S\)</span> is the service time, compute <span class="math inline">\(\Pr(S &gt; 20 \mid S &gt; 10)\)</span>.</li>
@@ -2176,8 +2175,8 @@ Plot <span class="math inline">\(S_X(x)\)</span> for this rainfall data for each
 Find the probability of this occurring from the plot above.</li>
 <li>Determine the median monthly rainfall in Charleville in June and December.</li>
 <li>Decide if the mean or the median is an appropriate measure of central tendency, giving reasons for your answer.</li>
-<li>Compare the probabilities of obtaining <span class="math inline">\(30\,\text{mm}\)</span>, <span class="math inline">\(50\,\text{mm}\)</span>, <span class="math inline">\(100\,\text{mm}\)</span> and <span class="math inline">\(150\,\text{mm}\)</span> of rain in the months of June and December.</li>
-<li>Write a one-or two-paragraph explanation of how to use diagrams like that presented here.
+<li>Compare the probabilities of obtaining at least <span class="math inline">\(30\,\text{mm}\)</span>, <span class="math inline">\(50\,\text{mm}\)</span>, <span class="math inline">\(100\,\text{mm}\)</span> and <span class="math inline">\(150\,\text{mm}\)</span> of rain in the months of June and December.</li>
+<li>Write a one- or two-paragraph explanation of how to use diagrams like that presented here.
 The explanation should be aimed at producers (that is, experts in farming, but not in statistics) and should be able to demonstrate the usefulness of such graphs in decision making.
 Your explanation should be clear and without jargon.
 Use diagrams if necessary.</li>
@@ -2347,23 +2346,23 @@ Deduce the distribution of <span class="math inline">\(Y\)</span>.</p>
 If the disease is uncommon, however, an alternative method is often more efficient.</p>
 <p>In the alternative method (called a <em>pooled test</em>), blood from <span class="math inline">\(n\)</span> individuals is combined, and one test is conducted.
 If the test returns a negative result, then none of the <span class="math inline">\(n\)</span> people have the disease; if the test returns a positive result, all <span class="math inline">\(n\)</span> individuals are then tested individually to identify which individual(s) have the disease.</p>
-<p>Suppose a disease occurs in an unknown proportion of people <span class="math inline">\(p\)</span> of people.
+<p>Suppose a disease occurs in an unknown proportion <span class="math inline">\(p\)</span> of people, independently from person to person.
 Let <span class="math inline">\(X\)</span> be the number of tests to be performed for a group of <span class="math inline">\(n\)</span> individuals using the <em>pooled test</em> approach.</p>
 <ol style="list-style-type: decimal">
-<li>Determine the sample space for <span class="math inline">\(X\)</span>.</li>
+<li>Determine the range of <span class="math inline">\(X\)</span>.</li>
 <li>Deduce the probability distribution of the random variable <span class="math inline">\(X\)</span>.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:CardDistance" class="exercise"><strong>Exercise 4.33  </strong></span>In a deck of cards, consider an <strong>Ace</strong> as high, and all picture cards (i.e., <strong>Jacks</strong>, <strong>Queens</strong>, <strong>Kings</strong>, <strong>Aces</strong>) as worth ten points.
+<p><span id="exr:CardDistance" class="exercise"><strong>Exercise 4.33  </strong></span>In a standard deck of cards, consider <strong>Jacks</strong>, <strong>Queens</strong>, <strong>Kings</strong> and <strong>Aces</strong> to each be worth ten points.
 All other cards are worth their face value (i.e., an <strong>8</strong> is worth eight points.)</p>
-<p>Deduce the probability distribution of the absolute difference between the value of two cards drawn at random from a well-shuffled deck of <span class="math inline">\(52\)</span> cards.</p>
+<p>Deduce the probability distribution of the absolute difference between the value of two cards drawn at random, without replacement, from a well-shuffled deck of <span class="math inline">\(52\)</span> cards.</p>
 </div>
 <div class="exercise">
 <p><span id="exr:BenfordsLaw" class="exercise"><strong>Exercise 4.34  </strong></span>The leading digits of natural data that span many orders of magnitude (e.g., lengths of rivers; populations of countries) often follow <em>Benford’s law</em>.
-Numbers are said to satisfy <em>Benford’s law</em> if the <em>leading digit</em>, say <span class="math inline">\(d\)</span> (for <span class="math inline">\(d\in \{1, \dots, 9\}\)</span>) has the probability mass function
+Numbers are said to satisfy <em>Benford’s law</em> if the <em>leading digit</em> <span class="math inline">\(D\)</span> has the probability mass function
 <span class="math display">\[
-   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right).
+   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right)\quad\text{for $d = 1, 2, \dots, 9$}.
 \]</span></p>
 <ol style="list-style-type: decimal">
 <li>Plot the probability mass function of <span class="math inline">\(D\)</span>.</li>
@@ -2389,8 +2388,8 @@ for some constant <span class="math inline">\(k\)</span>.</p>
 <span class="math display">\[
    F_X(x) =
    \begin{cases}
-        0          &amp; \text{for $x &lt; 0$};\\
-        \exp(-1/x) &amp; \text{$x \ge 0$}.
+        0          &amp; \text{for $x \le 0$};\\
+        \exp(-1/x) &amp; \text{for $x &gt; 0$}.
    \end{cases}
 \]</span></p>
 <ol style="list-style-type: decimal">
@@ -2405,7 +2404,7 @@ for some constant <span class="math inline">\(k\)</span>.</p>
   f_T(t) =
   \begin{cases}
     a &amp; \text{for $t = 0$}; \\
-    \frac{2}{3} - (t - 1)^2 &amp; \text{for $0 &lt; t &lt; 2$}.
+    \frac{1}{2}t(2 - t) &amp; \text{for $0 &lt; t &lt; 2$}.
   \end{cases}
 \]</span></p>
 <ol style="list-style-type: decimal">
@@ -2419,14 +2418,16 @@ for some constant <span class="math inline">\(k\)</span>.</p>
 <p><span id="exr:TotalFour" class="exercise"><strong>Exercise 4.38  </strong></span>Consider rolling a fair, six-sided die.</p>
 <ol style="list-style-type: decimal">
 <li>Find the probability mass function for the number of rolls required to roll a total of <em>at least</em> four.</li>
-<li>Find the probability mass function for the number of rolls required to roll a total of <em>exactly</em> four.</li>
+<li>The running total may skip over four (for example, rolling a <span class="math inline">\(3\)</span> then a <span class="math inline">\(2\)</span>).
+Find the probability that the running total is <em>ever</em> exactly four.
+Then find the probability mass function of the number of rolls needed for the running total to equal four, <em>given</em> that it does.</li>
 </ol>
 </div>
 <div class="exercise">
 <p><span id="exr:Densityab" class="exercise"><strong>Exercise 4.39  </strong></span>Consider the PDF <span class="math inline">\(f_X(x) = (a + bx)^2\)</span> defined over <span class="math inline">\(-1 &lt; x &lt; 1\)</span>.</p>
 <ol style="list-style-type: decimal">
-<li>Find the relationship between <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> that is required for <span class="math inline">\(f_X(x)\)</span> to be. a valid PDF.</li>
-<li>Find the PDF if <span class="math inline">\(f_X(x) = 4\)</span>.</li>
+<li>Find the relationship between <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> that is required for <span class="math inline">\(f_X(x)\)</span> to be a valid PDF.</li>
+<li>Find the PDF if <span class="math inline">\(f_X(1) = 4\)</span>.</li>
 <li>Find the distribution function of <span class="math inline">\(X\)</span>.</li>
 <li>Determine the quantile function.
 Confirm this is correct for <span class="math inline">\(Q_X(0)\)</span> and <span class="math inline">\(Q_X(1)\)</span>.</li>
@@ -2434,29 +2435,30 @@ Confirm this is correct for <span class="math inline">\(Q_X(0)\)</span> and <spa
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:Qmanual" class="exercise"><strong>Exercise 4.40  </strong></span>Using the discrete random variable <span class="math inline">\(X\)</span> from Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.21</a>:</p>
+<p><span id="exr:Qmanual" class="exercise"><strong>Exercise 4.40  </strong></span>Using the discrete random variable <span class="math inline">\(X\)</span> from Example <a href="DistributionRandomVariables.html#exm:DistributionFnReverseDiscrete">4.20</a>:</p>
 <ol style="list-style-type: decimal">
 <li>Calculate <span class="math inline">\(Q(0.05)\)</span> manually.</li>
 <li>Calculate <span class="math inline">\(Q(0.4)\)</span> manually.</li>
 <li>Calculate <span class="math inline">\(Q(0.41)\)</span> manually.</li>
-<li>Then, use the <code><a href="https://rdrr.io/r/stats/quantile.html">quantile()</a></code> function in <strong>R</strong> to verify.</li>
-<li>Why does <span class="math inline">\(Q(0.4)\)</span> and <span class="math inline">\(Q(0.41)\)</span> give different results?</li>
+<li>Verify your answers in <strong>R</strong> using <code>quantile(rep(c(10, 11, 15, 17), times = c(1, 3, 5, 1)), probs = c(0.05, 0.4, 0.41), type = 1)</code>, and explain why this works.</li>
+<li>Why do <span class="math inline">\(Q_X(0.4)\)</span> and <span class="math inline">\(Q_X(0.41)\)</span> give different results?</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:Qrandom" class="exercise"><strong>Exercise 4.41  </strong></span>Consider the mixed variable <span class="math inline">\(Y\)</span> where <span class="math inline">\(\Pr(Y = 0) = 0.2\)</span>.</p>
+<p><span id="exr:Qrandom" class="exercise"><strong>Exercise 4.41  </strong></span>Consider the mixed random variable <span class="math inline">\(Y\)</span> with <span class="math inline">\(\Pr(Y = 0) = 0.2\)</span> and, for <span class="math inline">\(y &gt; 0\)</span>, density <span class="math inline">\(f_Y(y) = 0.8\exp(-y)\)</span>.</p>
 <ol style="list-style-type: decimal">
-<li>If you were to generate <span class="math inline">\(1\,000\)</span> random observations from this distribution using the <code>QY_mixed(runif(1000))</code> method, approximately how many of those observations would be exactly <span class="math inline">\(0\)</span>?</li>
-<li>Run the simulation in <strong>R</strong> and use <code>sum(sim_data == 0)</code> to see how close you get to your prediction.</li>
+<li>Find the quantile function <span class="math inline">\(Q_Y(p)\)</span>, and write an <strong>R</strong> function <code>QY_mixed()</code> to compute it.</li>
+<li>If <span class="math inline">\(1\,000\)</span> random observations are generated from this distribution using <code>QY_mixed(runif(1000))</code>, approximately how many of those observations would be exactly <span class="math inline">\(0\)</span>?</li>
+<li>Generate the observations in <strong>R</strong>, and use <code>sum(sim_data == 0)</code> to see how close you get to your prediction.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:unlabeled-div-4" class="exercise"><strong>Exercise 4.42  </strong></span>Consider the PDF <span class="math inline">\(f_X(x) = 2x\)</span> for <span class="math inline">\(0 &lt; x &lt; 1\)</span>.</p>
+<p><span id="exr:QuantilePredict" class="exercise"><strong>Exercise 4.42  </strong></span>Consider the PDF <span class="math inline">\(f_X(x) = 2x\)</span> for <span class="math inline">\(0 &lt; x &lt; 1\)</span>.</p>
 <ol style="list-style-type: decimal">
-<li>Predict whether <span class="math inline">\(Q(0.5)\)</span> will be greater than, less than, or equal to <span class="math inline">\(0.5\)</span>.</li>
-<li>Look at the PDF plot.
-Is there more ‘area’ (probability) on the left side or the right side of the midpoint <span class="math inline">\(x = 0.5\)</span>?</li>
-<li>Use your <code><a href="https://rdrr.io/r/stats/uniroot.html">uniroot()</a></code> function or the mathematical inverse <span class="math inline">\(Q(p) = \sqrt{p}\)</span> to find the exact value.</li>
+<li>Predict whether <span class="math inline">\(Q_X(0.5)\)</span> will be greater than, less than, or equal to <span class="math inline">\(0.5\)</span>.</li>
+<li>Plot the PDF.
+Is there more area (probability) to the left or to the right of <span class="math inline">\(x = 0.5\)</span>?</li>
+<li>Find the quantile function <span class="math inline">\(Q_X(p)\)</span>, and hence find the exact value of <span class="math inline">\(Q_X(0.5)\)</span>.</li>
 </ol>
 </div>
 </div>
@@ -2493,9 +2495,10 @@ Is there more ‘area’ (probability) on the left side or the right side of the
 <a class="nav-link" href="#DistributionFunction"><span class="header-section-number">4.5</span> Distribution functions</a><ul class="nav navbar-nav">
 <li><a class="nav-link" href="#DFGeneralIdeas"><span class="header-section-number">4.5.1</span> General ideas</a></li>
 <li><a class="nav-link" href="#discrete-random-variables"><span class="header-section-number">4.5.2</span> Discrete random variables</a></li>
-<li><a class="nav-link" href="#continuous-random-variables"><span class="header-section-number">4.5.3</span> Continuous random variables</a></li>
-<li><a class="nav-link" href="#mixed-random-variables"><span class="header-section-number">4.5.4</span> Mixed random variables</a></li>
-<li><a class="nav-link" href="#PFfromDF"><span class="header-section-number">4.5.5</span> Recovering the PF from the DF</a></li>
+<li><a class="nav-link" href="#discrete-random-variables-1"><span class="header-section-number">4.5.3</span> Discrete random variables</a></li>
+<li><a class="nav-link" href="#continuous-random-variables"><span class="header-section-number">4.5.4</span> Continuous random variables</a></li>
+<li><a class="nav-link" href="#mixed-random-variables"><span class="header-section-number">4.5.5</span> Mixed random variables</a></li>
+<li><a class="nav-link" href="#PFfromDF"><span class="header-section-number">4.5.6</span> Recovering the PF from the DF</a></li>
 </ul>
 </li>
 <li><a class="nav-link" href="#SurvivalFunction"><span class="header-section-number">4.6</span> Survival functions</a></li>
@@ -2503,7 +2506,7 @@ Is there more ‘area’ (probability) on the left side or the right side of the
 <li><a class="nav-link" href="#RandomNumbers"><span class="header-section-number">4.8</span> Generating random numbers</a></li>
 <li>
 <a class="nav-link" href="#RVsStatisticalComputing"><span class="header-section-number">4.9</span> Statistical computing with probability functions</a><ul class="nav navbar-nav">
-<li><a class="nav-link" href="#discrete-random-variables-1"><span class="header-section-number">4.9.1</span> Discrete random variables</a></li>
+<li><a class="nav-link" href="#discrete-random-variables-2"><span class="header-section-number">4.9.1</span> Discrete random variables</a></li>
 <li><a class="nav-link" href="#continuous-random-variables-1"><span class="header-section-number">4.9.2</span> Continuous random variables</a></li>
 <li><a class="nav-link" href="#EmpiricalProbFunctions"><span class="header-section-number">4.9.3</span> Empirical probability functions</a></li>
 </ul>
@@ -2526,7 +2529,7 @@ Is there more ‘area’ (probability) on the left side or the right side of the
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>The Theory of Statistical Distributions</strong>" was written by Peter K. Dunn and Taryn Axelsen. It was last built on Last updated: 2026-11-30.</p>
+    <p>"<strong>The Theory of Statistical Distributions</strong>" was written by Peter K. Dunn and Taryn Axelsen. It was last built on Last updated: 2026-12-01.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">
