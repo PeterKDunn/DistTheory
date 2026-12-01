@@ -21,7 +21,7 @@
 <script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="libs/plotly-binding-4.12.1/plotly.js"></script><script src="libs/typedarray-0.1/typedarray.min.js"></script><link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
 <script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script><link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
 <script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script><script src="libs/rglWebGL-binding-1.3.36/rglWebGL.js"></script><link href="libs/rglwidgetClass-1.3.36/rgl.css" rel="stylesheet">
-<script src="libs/rglwidgetClass-1.3.36/rglClass.src.js"></script><script src="libs/rglwidgetClass-1.3.36/utils.src.js"></script><script src="libs/rglwidgetClass-1.3.36/buffer.src.js"></script><script src="libs/rglwidgetClass-1.3.36/subscenes.src.js"></script><script src="libs/rglwidgetClass-1.3.36/shaders.src.js"></script><script src="libs/rglwidgetClass-1.3.36/shadersrc.src.js"></script><script src="libs/rglwidgetClass-1.3.36/textures.src.js"></script><script src="libs/rglwidgetClass-1.3.36/projection.src.js"></script><script src="libs/rglwidgetClass-1.3.36/mouse.src.js"></script><script src="libs/rglwidgetClass-1.3.36/init.src.js"></script><script src="libs/rglwidgetClass-1.3.36/pieces.src.js"></script><script src="libs/rglwidgetClass-1.3.36/draw.src.js"></script><script src="libs/rglwidgetClass-1.3.36/controls.src.js"></script><script src="libs/rglwidgetClass-1.3.36/selection.src.js"></script><script src="libs/rglwidgetClass-1.3.36/rglTimer.src.js"></script><script src="libs/rglwidgetClass-1.3.36/pretty.src.js"></script><script src="libs/rglwidgetClass-1.3.36/axes.src.js"></script><script src="libs/rglwidgetClass-1.3.36/animation.src.js"></script><script src="libs/CanvasMatrix4-1.3.36/CanvasMatrix.src.js"></script><link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="libs/rglwidgetClass-1.3.36/rglClass.min.js"></script><script src="libs/CanvasMatrix4-1.3.36/CanvasMatrix.min.js"></script><link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <link rel="shortcut icon" href="icons/iconmonstr-chart-1-240.png">
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -149,6 +149,8 @@
 <li>understand the concept and definition of mathematical expectation.</li>
 <li>compute the expectations of a random variable, functions of a random variable and linear functions of a random variable.</li>
 <li>compute the variance and other higher moments of a random variable.</li>
+<li>compute and interpret the skewness and kurtosis of a distribution.</li>
+<li>state and apply Jensen’s inequality.</li>
 <li>derive the moment generating function of a random variable and linear functions of a random variable.</li>
 <li>find the moments of a random variable from the moment generating function.</li>
 <li>state and use Tchebysheff’s inequality.</li>
@@ -162,14 +164,14 @@
 Because random variables are <em>random</em>, knowing the outcome on any one realisation of the random process is not possible.
 Instead, we talk about what might be <em>expected</em> to happen, or what might happen <em>on average</em>.</p>
 <p>This is the idea of <em>mathematical expectation</em>.
-In more usual terms, the mathematical expression of a random variable is the <em>mean</em>.
+In more usual terms, the mathematical expectation of a random variable is its <em>mean</em>.
 Mathematical expectation goes far beyond just computing means, but since this idea is easily understood, we begin here.</p>
 </div>
 <div id="ExpectedValue" class="section level2" number="5.2">
 <h2>
 <span class="header-section-number">5.2</span> Expected values<a class="anchor" aria-label="anchor" href="#ExpectedValue"><i class="fas fa-link"></i></a>
 </h2>
-<p>The <em>expected values</em> of a random variables is a numerical expression of the average value that a random variable can take.
+<p>The <em>expected value</em> of a random variable is a numerical expression of the long-run average value of the random variable.
 The definition looks different in detail for discrete, continuous and mixed random variables, but the intention is the same.</p>
 <div class="definition">
 <p><span id="def:Expectation" class="definition"><strong>Definition 5.1  (Expectation) </strong></span>The <em>expectation</em> or <em>expected value</em> (or <em>mean</em>) of a random variable <span class="math inline">\(X\)</span> is written <span class="math inline">\(\operatorname{E}[X]\)</span> (or <span class="math inline">\(\mu\)</span>, or <span class="math inline">\(\mu_X\)</span> to distinguish between random variables).</p>
@@ -186,13 +188,13 @@ For a <em>continuous</em> random variable <span class="math inline">\(X\)</span
 <p>For a <em>mixed</em> random variable <span class="math inline">\(X\)</span>, the expected value is
 <span class="math display">\[
    \operatorname{E}[X] =
-     \sum_{x_i\in D} x_i \cdot p_X(X = x_i) + \int_S x \cdot f_X(x) \, dx,
+     \sum_{x_i\in \mathcal{R}_X^d} x_i \cdot p_X(x_i) + \int_{\mathcal{R}_X^c} x \cdot f_X(x) \, dx,
 \]</span>
-where <span class="math inline">\(D\)</span> is the set of discrete mass points (with probability mass function <span class="math inline">\(p_X(x)\)</span>) and <span class="math inline">\(S\)</span> is the set of continuous intervals (with probability density function <span class="math inline">\(f_X(x)\)</span>).</p>
+where <span class="math inline">\(\mathcal{R}_X^d\)</span> is the set of discrete mass points (with probability mass function <span class="math inline">\(p_X(x)\)</span>) and <span class="math inline">\(\mathcal{R}_X^c\)</span> is the continuous part of the range (with probability density function <span class="math inline">\(f_X(x)\)</span>), as in Def. <a href="DistributionRandomVariables.html#def:UnivariateMixedPF">4.9</a>.</p>
 </div>
 <div class="importantBox important">
 <p><span class="math inline">\(\operatorname{E}[X]\)</span> is finite if, and only if, <span class="math inline">\(\operatorname{E}[\,|X|\,] &lt; \infty\)</span>.</p>
-<p>If <span class="math inline">\(X\ge 0\)</span> (or <span class="math inline">\(X\le 0\)</span>) and <span class="math inline">\(\operatorname{E}[X] = \infty\)</span>, the expectation is <em>infinite</em> (Example <a href="ChapExpectation.html#exm:InfiniteMean">5.7</a>).</p>
+<p>If <span class="math inline">\(X\ge 0\)</span> and the sum or integral defining <span class="math inline">\(\operatorname{E}[X]\)</span> diverges, then <span class="math inline">\(\operatorname{E}[X] = \infty\)</span>: the expectation exists but is <em>infinite</em> (Example <a href="ChapExpectation.html#exm:InfiniteMean">5.7</a>); similarly, <span class="math inline">\(\operatorname{E}[X] = -\infty\)</span> if <span class="math inline">\(X \le 0\)</span>.</p>
 <p>More generally, <span class="math inline">\(\operatorname{E}[X]\)</span> exists (and is possibly infinite) provided <span class="math inline">\(\operatorname{E}[X^+]\)</span> and <span class="math inline">\(\operatorname{E}[X^-]\)</span> are not <em>both</em> infinite (where <span class="math inline">\(X^+ = \max(X, 0)\)</span> and <span class="math inline">\(X^- = \max(-X, 0)\)</span>; both are non-negative).
 If both are infinite, then <span class="math inline">\(\operatorname{E}[X] = \operatorname{E}[X^+] - \operatorname{E}[X^-]\)</span> <em>does not exist</em> (Example <a href="ChapExpectation.html#exm:ExpectationDoesNotExist">5.5</a>).</p>
 </div>
@@ -285,7 +287,8 @@ First, check if the expected value exists:
   = \sum_{n=1}^\infty \frac{2^n}{n} \cdot \frac{1}{2^n}
   = \sum_{n=1}^\infty \frac{1}{n} = \infty.
 \]</span>
-Thus, <span class="math inline">\(\operatorname{E}[\, |X|\, ]\)</span> is infinite and so <span class="math inline">\(\operatorname{E}[X]\)</span> <em>does not exist</em>.
+Thus, <span class="math inline">\(\operatorname{E}[\, |X|\, ]\)</span> is infinite.
+In fact, both <span class="math inline">\(\operatorname{E}[X^+] = \sum_{n \text{ odd}} 1/n\)</span> and <span class="math inline">\(\operatorname{E}[X^-] = \sum_{n \text{ even}} 1/n\)</span> are infinite, so <span class="math inline">\(\operatorname{E}[X]\)</span> <em>does not exist</em>.
 Now, consider naively summing the series
 <span class="math display" id="eq:NotTheMean">\[\begin{equation}
   \operatorname{E}[X]
@@ -369,16 +372,16 @@ For example, Eq. <a href="ChapExpectation.html#eq:NotTheMean">(5.1)</a> could b
 Alternatively, Eq. <a href="ChapExpectation.html#eq:NotTheMean">(5.1)</a> could be written to take one positive outcome for every two negative outcomes:
 <span class="math display">\[\begin{align*}
   \sum_{n=1}^\infty x_n\,p_X(x_n)
-  &amp;= \Big[(x_1\cdot p_X(x_1) + x_2\cdot p_X(x_2) ) + x_4\cdot p_X(x_4\Big] \\
+  &amp;= \Big[(x_1\cdot p_X(x_1) + x_2\cdot p_X(x_2) ) + x_4\cdot p_X(x_4)\Big] \\
   &amp;\qquad + \Big[(x_3\cdot p_X(x_3) + x_6\cdot p_X(x_6) ) + x_8\cdot p_X(x_8)\Big] + \cdots\\
   &amp;= \Big[1              - \tfrac{1}{2} - \tfrac{1}{4}\Big]
     +  \Big[\tfrac{1}{3} - \tfrac{1}{6} - \tfrac{1}{8}\Big] + \cdots \\
   &amp;= \tfrac{1}{2} \log 2.
 \end{align*}\]</span>
 So, depending on how the terms are organised, a different value for the sum seems possible.
-The proof for these sums is not straightforward, but can be demonstrated in <strong>R</strong>:</p>
+Proving these sums is not straightforward, but they can be illustrated numerically in <strong>R</strong>:</p>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">log2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">logTwo</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Original order: 1 - 1/2 + 1/3 - 1/4 + ... -&gt; log(2)</span></span>
 <span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">1</span><span class="op">:</span><span class="fl">200000</span></span>
@@ -391,11 +394,11 @@ The proof for these sums is not straightforward, but can be demonstrated in <str
 <span><span class="co">## Rearrangement 2: one positive term, then two negative</span></span>
 <span><span class="va">r2_sum</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">2</span> <span class="op">*</span> <span class="va">k</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">4</span> <span class="op">*</span> <span class="va">k</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">4</span> <span class="op">*</span> <span class="va">k</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Original     -&gt;"</span>, <span class="va">orig_sum</span>, <span class="st">" (target: log 2      ="</span>, <span class="va">log2</span>,       <span class="st">")\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Original     -&gt;"</span>, <span class="va">orig_sum</span>, <span class="st">" (target: log 2      ="</span>, <span class="va">logTwo</span>,       <span class="st">")\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Original     -&gt; 0.6931447  (target: log 2      = 0.6931472 )</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"2 pos, 1 neg -&gt;"</span>, <span class="va">r1_sum</span>,   <span class="st">" (target: 1.5 * log2 ="</span>, <span class="fl">1.5</span> <span class="op">*</span> <span class="va">log2</span>, <span class="st">")\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"2 pos, 1 neg -&gt;"</span>, <span class="va">r1_sum</span>,   <span class="st">" (target: 1.5 * log2 ="</span>, <span class="fl">1.5</span> <span class="op">*</span> <span class="va">logTwo</span>, <span class="st">")\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 2 pos, 1 neg -&gt; 1.039718  (target: 1.5 * log2 = 1.039721 )</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"1 pos, 2 neg -&gt;"</span>, <span class="va">r2_sum</span>,   <span class="st">" (target: 0.5 * log2 ="</span>, <span class="fl">0.5</span> <span class="op">*</span> <span class="va">log2</span>, <span class="st">")\n"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"1 pos, 2 neg -&gt;"</span>, <span class="va">r2_sum</span>,   <span class="st">" (target: 0.5 * log2 ="</span>, <span class="fl">0.5</span> <span class="op">*</span> <span class="va">logTwo</span>, <span class="st">")\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; 1 pos, 2 neg -&gt; 0.3465723  (target: 0.5 * log2 = 0.3465736 )</span></span></code></pre></div>
 <div class="example">
 <p><span id="exm:ExpectationDoesNotExist2" class="example"><strong>Example 5.6  (Expectation does not exist) </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with probability density function
@@ -411,8 +414,8 @@ The proof for these sums is not straightforward, but can be demonstrated in <str
 This is a valid density (check!), but the expected value <span class="math inline">\(\operatorname{E}[X]\)</span> does not exist.
 See that
 <span class="math display">\[\begin{align*}
-  \operatorname{E}[X^+] &amp;= \int_1^\infty x   \cdot \frac{1}{3x^2}\, dx = \frac{1}{3} \int\frac{1}{x}\, dx = \infty;\\
-  \operatorname{E}[X^-] &amp;= \int_1^\infty |x| \cdot \frac{2}{3x^2}\, dx = \frac{2}{3} \int\frac{1}{x}\, dx = \infty.
+  \operatorname{E}[X^+] &amp;= \int_1^\infty x   \cdot \frac{1}{3x^2}\, dx = \frac{1}{3} \int_1^\infty\frac{1}{x}\, dx = \infty;\\
+    \operatorname{E}[X^-] &amp;= \int_{-\infty}^{-1} |x| \cdot \frac{2}{3x^2}\, dx = \frac{2}{3} \int_1^\infty\frac{1}{x}\, dx = \infty.
 \end{align*}\]</span>
 Thus, both tails diverge, so <span class="math inline">\(\operatorname{E}[X] = \operatorname{E}[X^+] - \operatorname{E}[X^-] = \infty - \infty\)</span>, which is <em>undefined</em>.
 Thus, <span class="math inline">\(\operatorname{E}[X]\)</span> does not exist.</p>
@@ -425,7 +428,7 @@ Thus, <span class="math inline">\(\operatorname{E}[X]\)</span> does not exist.</
 as in Fig. <a href="ChapExpectation.html#fig:NoMean">5.1</a>.
 The expected value of <span class="math inline">\(Z\)</span> is
 <span class="math display">\[
-   \operatorname{E}[Z] = \int_1^{\infty} z \frac{1}{z^2}\, dz = \int_1^\infty \frac{1}{z} = \left[\log z \right]_1^\infty.
+   \operatorname{E}[Z] = \int_1^\infty \frac{1}{z}\, dz = \left[\log z \right]_1^\infty = \left[\log z \right]_1^\infty.
 \]</span>
 However, <span class="math inline">\(\displaystyle\lim_{z\to\infty}\, \log z = \infty\)</span>.
 Hence, <span class="math inline">\(\operatorname{E}[Z]\)</span> exists and is <em>infinite</em>: <span class="math inline">\(\operatorname{E}[Z] = \infty\)</span>.</p>
@@ -481,11 +484,11 @@ The concept of mathematical expectation applies more widely than just to a rando
 <p><span id="thm:ExpectationFunction" class="theorem"><strong>Theorem 5.1  (Expectation for a function of a random variable) </strong></span>The <em>expected value</em> of some function <span class="math inline">\(g(\cdot)\)</span> of a random variable <span class="math inline">\(X\)</span> is written <span class="math inline">\(\operatorname{E}[ g(X)]\)</span>.</p>
 <p>For a <em>discrete</em> random variable <span class="math inline">\(X\)</span> with probability mass function <span class="math inline">\(p_X(x)\)</span>, the expected value of <span class="math inline">\(g(X)\)</span> is
 <span class="math display">\[
-   \operatorname{E}\big[g(X)\big] = \sum_{x\in \mathcal{R}_X} g(x)\cdot p_X(x).
+   \operatorname{E}\big[g(X)\big] = \sum_{x\in \mathcal{R}_X^d} g(x)\cdot p_X(x).
 \]</span>
 For a <em>continuous</em> random variable <span class="math inline">\(X\)</span> with probability density function <span class="math inline">\(f_X(x)\)</span>, the expected value of <span class="math inline">\(g(X)\)</span> is
 <span class="math display">\[
-   \operatorname{E}\big[g(X)\big] = \int_{-\infty}^\infty g(x)\cdot f_X(x)\,dx.
+   \operatorname{E}\big[g(X)\big] = \int_{\mathcal{R}_X^c} g(x)\cdot f_X(x)\,dx.
 \]</span>
 For a <em>mixed</em> random variable <span class="math inline">\(X\)</span> with probability mass function <span class="math inline">\(p_X(x)\)</span> and probability density function <span class="math inline">\(f_X(x)\)</span>, the expected value of <span class="math inline">\(g(X)\)</span> is
 <span class="math display">\[
@@ -495,7 +498,7 @@ For a <em>mixed</em> random variable <span class="math inline">\(X\)</span> wit
    +
    \int_{-\infty}^{\infty} g(x)\, f_X(x)\,dx,
 \]</span>
-where <span class="math inline">\(\mathcal{R}_X\)</span> is the set of values having positive probability mass.</p>
+where <span class="math inline">\(\mathcal{R}_X^d\)</span> and <span class="math inline">\(\mathcal{R}_X^c\)</span> are the discrete and continuous parts of the range.</p>
 <div class="proof">
 <p><span id="unlabeled-div-4" class="proof"><em>Proof</em>. </span>The proof must be delayed until later (Example <a href="ChapterTransformations.html#exm:LOTUSProof">9.13</a>).</p>
 </div>
@@ -528,12 +531,12 @@ The expected value of <span class="math inline">\(Y = \sqrt{X}\)</span>, where <
    \operatorname{E}[Y] = \operatorname{E}[ g(X) ]
    &amp;= \int_{-\infty}^\infty g(x)\cdot f_X(x) \, dx\\
    &amp;= \int_1^3 \sqrt{x}\times \frac{x}{4}\, dx\\
-   &amp;= \frac{9\sqrt{3} - 1}{10}\approx 1.458...
+   &amp;= \frac{9\sqrt{3} - 1}{10}\approx 1.459.
 \end{align*}\]</span>
 The expected value of <span class="math inline">\(Y = \sqrt{X}\)</span> is <span class="math inline">\(\operatorname{E}[Y] = (9\sqrt{3} - 1)/10\)</span>.</p>
 </div>
 <div class="example">
-<p><span id="exm:ExpectationMixedFnX" class="example"><strong>Example 5.10  (Expectation for a function of a mixed variable) </strong></span>Consider the mixed random variable <span class="math inline">\(W\)</span> with probability density function shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
+<p><span id="exm:ExpectationMixedFnX" class="example"><strong>Example 5.10  (Expectation for a function of a mixed variable) </strong></span>Consider the mixed random variable <span class="math inline">\(W\)</span> with probability function shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
 The expected value of <span class="math inline">\(Z = 1 - W\)</span> is
 <span class="math display">\[\begin{align*}
   \operatorname{E}[Z]
@@ -570,7 +573,7 @@ Using Theorem <a href="ChapExpectation.html#thm:ExpectationLinear">5.2</a> with
 \]</span></p>
 </div>
 <div class="example">
-<p><span id="exm:ExpectationMixedFnXLinear" class="example"><strong>Example 5.12  (Expectation for a function of a mixed variable) </strong></span>Consider the mixed random variable <span class="math inline">\(W\)</span> with probability density function shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
+<p><span id="exm:ExpectationMixedFnXLinear" class="example"><strong>Example 5.12  (Expectation for a function of a mixed variable) </strong></span>Consider the mixed random variable <span class="math inline">\(W\)</span> with probability function shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
 The expected value of <span class="math inline">\(Z = 1 - W\)</span>, which is a linear transformation, was shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedFnX">5.10</a> to be <span class="math inline">\(3/4\)</span>.
 Since <span class="math inline">\(Z\)</span> is a linear transformation, we could also proceed:
 <span class="math display">\[
@@ -580,7 +583,7 @@ Since <span class="math inline">\(Z\)</span> is a linear transformation, we cou
   = 1 - \tfrac{1}{4}
   = \tfrac{3}{4}
 \]</span>
-using <span class="math inline">\(\operatorname{E}[W] = 1/2\)</span> from Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
+using <span class="math inline">\(\operatorname{E}[W] = 1/4\)</span> from Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
 The answer is, of course, the same answer found in Example <a href="ChapExpectation.html#exm:ExpectationMixedFnX">5.10</a>.</p>
 </div>
 <p>An important result that follows is <em>Jensen’s inequality</em>, which applies for convex and concave functions which we first define.</p>
@@ -633,16 +636,16 @@ If <span class="math inline">\(g(\cdot)\)</span> is <em>strictly</em> convex, eq
 Since <span class="math inline">\(g(\cdot)\)</span> is convex, the value of <span class="math inline">\(g(x)\)</span> lies <em>above</em> every tangent line (see Fig. <a href="ChapExpectation.html#fig:ConvexConcave">5.2</a>, left panel) at every point <span class="math inline">\(x_0\in I\)</span>.
 Assume the tangent line at <span class="math inline">\(x = x_0\)</span> has a slope <span class="math inline">\(b\)</span>; then this implies that
 <span class="math display">\[
-  g(x) &gt; g(x_0) + b(x - x_0).
+  g(x) \ge g(x_0) + b(x - x_0).
 \]</span>
 If we set <span class="math inline">\(x_0 = \mu = \operatorname{E}[X]\)</span>, then
 <span class="math display">\[
-  g(x) &gt; g(\mu) + g'(\mu)(x - \mu) \quad \text{for all } x.
+  g(x) \ge g(\mu) + g'(\mu)(x - \mu) \quad \text{for all $x \in I$}.
 \]</span>
 Taking expectations of both sides,
 <span class="math display">\[\begin{align*}
     \operatorname{E}[g(X)]
-  &amp;&gt; g(\mu) + g'(\mu)\operatorname{E}[X - \mu]\\
+  &amp;\ge g(\mu) + g'(\mu)\operatorname{E}[X - \mu]\\
   &amp;= g(\mu) + g'(\mu) \times 0\\
   &amp;= g(\operatorname{E}[X]).
 \end{align*}\]</span></p>
@@ -668,8 +671,7 @@ Apart from the mean, the most important description of a random variable is the 
 The most important measure of variability is the <em>variance</em>.</p>
 <p>The <em>variance</em> of a random variable is a measure of the variability of a random variable.
 (More correct is to say ‘the variance of the <em>distribution</em> of the random variable’ rather than ‘variance of a random variable’, but this language is commonly used.)
-A small variance means the observations are nearly the same (i.e., small variation); a large variance means they are quite different.
-The <em>variance</em> can be expressed as a function of a random variable.</p>
+A small variance means the observations are nearly the same (i.e., small variation); a large variance means they are quite different.</p>
 <div class="definition">
 <p><span id="def:Variance" class="definition"><strong>Definition 5.3  (Variance) </strong></span>The <em>variance</em> of a random variable <span class="math inline">\(X\)</span> (or, of the distribution of <span class="math inline">\(X\)</span>) is
 <span class="math display">\[
@@ -694,12 +696,12 @@ In theoretical work, however, the variance is easier to work with than standard 
 <p><span id="exm:VarianceDice" class="example"><strong>Example 5.15  (Variance for a die toss) </strong></span>Suppose a fair die is tossed, and <span class="math inline">\(X\)</span> denotes the number of points showing.
 Then <span class="math inline">\(\Pr(X = x) =  1/6\)</span> for <span class="math inline">\(x = 1, 2, 3, 4, 5, 6\)</span> and
 <span class="math display">\[
-   \mu = \operatorname{E}[X] = \sum_S x\cdot p_X(x) = (1 + 2 + 3 + 4 + 5 + 6 )/6 = 7/2.
+   \mu = \operatorname{E}[X] = \sum_{x = 1}^6 x\cdot p_X(x) = (1 + 2 + 3 + 4 + 5 + 6 )/6 = 7/2.
 \]</span>
 The variance of <span class="math inline">\(X\)</span> is then
 <span class="math display">\[\begin{align*}
    \sigma^2
-   &amp;= \operatorname{var}[X] = \sum (X - \mu)^2 p_X(x)\\
+   &amp;= \operatorname{var}[X] = \sum_{x = 1}^6 (x - \mu)^2 p_X(x)\\
    &amp;= \tfrac{1}{6}\left[ \left(1 - \tfrac{7}{2}\right)^2 + \left(2 - \tfrac{7}{2}\right)^2 + \dots + \left(6 - \tfrac{7}{2}\right)^2 \right] = \tfrac{70}{24}.
 \end{align*}\]</span>
 The standard deviation is then <span class="math inline">\(\sigma = \sqrt{70/24} \approx 1.71\)</span>.</p>
@@ -708,8 +710,9 @@ The standard deviation is then <span class="math inline">\(\sigma = \sqrt{70/24}
 <div class="theorem">
 <p><span id="thm:VarianceComputational" class="theorem"><strong>Theorem 5.4  (Computational formula for variance) </strong></span>For any random variable <span class="math inline">\(X\)</span>,
 <span class="math display">\[
-   \operatorname{var}[X] = \operatorname{E}[X^2] - \operatorname{E}[X]^2.
+   \operatorname{var}[X] = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2.
 \]</span></p>
+<p>Note that <span class="math inline">\(\operatorname{E}[X^2]\)</span> (the expected value of <span class="math inline">\(X^2\)</span>) and <span class="math inline">\(\big(\operatorname{E}[X]\big)^2\)</span> (the square of the expected value of <span class="math inline">\(X\)</span>) are different quantities; since <span class="math inline">\(\operatorname{var}[X] \ge 0\)</span>, <span class="math inline">\(\operatorname{E}[X^2] \ge \big(\operatorname{E}[X]\big)^2\)</span>.</p>
 <div class="proof">
 <p><span id="unlabeled-div-7" class="proof"><em>Proof</em>. </span>Let <span class="math inline">\(\operatorname{E}[X] = \mu\)</span>, then (using the properties of expectation in Theorem <a href="ChapExpectation.html#thm:ExpectationLinear">5.2</a>):
 <span class="math display">\[\begin{align*}
@@ -720,7 +723,7 @@ The standard deviation is then <span class="math inline">\(\sigma = \sqrt{70/24}
    &amp;= \operatorname{E}[X^2] - 2\mu\operatorname{E}[X] + \mu^2\\
    &amp;= \operatorname{E}[X^2] - 2\mu^2 + \mu^2 \\
    &amp;= \operatorname{E}[X^2] - \mu^2 \\
-   &amp;= \operatorname{E}[X^2] - \operatorname{E}[X]^2.
+   &amp;= \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2.
 \end{align*}\]</span></p>
 </div>
 </div>
@@ -729,7 +732,7 @@ The standard deviation is then <span class="math inline">\(\sigma = \sqrt{70/24}
 <p><span id="exm:VarianceDice2" class="example"><strong>Example 5.16  (Variance for a die toss) </strong></span>Consider Example <a href="ChapExpectation.html#exm:VarianceDice">5.15</a> again.
 Then
 <span class="math display">\[\begin{align*}
-  \operatorname{E}[X^2] = \sum_S x^2 \cdot p_X(x)
+  \operatorname{E}[X^2] = \sum_{x = 1}^6 x^2 \cdot p_X(x)
   &amp;= \tfrac{1}{6}(1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2)\\
   &amp;= 91/6,
 \end{align*}\]</span>
@@ -749,7 +752,7 @@ To use the computational formula, also find
 <span class="math display">\[
    \operatorname{E}[X^2] = \tfrac{6}{5},
 \]</span>
-and so <span class="math inline">\(\operatorname{var}[X] = \operatorname{E}[X^2] - \operatorname{E}[X]^2 = 1/5\)</span>.</p>
+and so <span class="math inline">\(\operatorname{var}[X] = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2 = 1/5\)</span>.</p>
 <p>Using the definition,
 <span class="math display">\[\begin{align*}
    \operatorname{var}[X]
@@ -760,9 +763,9 @@ and so <span class="math inline">\(\operatorname{var}[X] = \operatorname{E}[X^2]
 Both methods give the same answer, and both methods require initial computation of <span class="math inline">\(\operatorname{E}[X]\)</span>.</p>
 </div>
 <div class="example">
-<p><span id="exm:ExpectationMixedVarX" class="example"><strong>Example 5.18  (Variance for a mixed variable) </strong></span>Consider the mixed random variable <span class="math inline">\(W\)</span> with probability density function shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
+<p><span id="exm:ExpectationMixedVarX" class="example"><strong>Example 5.18  (Variance for a mixed variable) </strong></span>Consider the mixed random variable <span class="math inline">\(W\)</span> with probability function shown in Example <a href="ChapExpectation.html#exm:ExpectationMixedX">5.3</a>.
 The expected value of <span class="math inline">\(W\)</span> is <span class="math inline">\(\operatorname{E}[W] = 1/4\)</span>.
-The variance of <span class="math inline">\(W\)</span> is then <span class="math inline">\(\operatorname{var}[W] = \operatorname{E}[W^2] - \operatorname{E}[W]^2\)</span>, and so
+The variance of <span class="math inline">\(W\)</span> is then <span class="math inline">\(\operatorname{var}[W] = \operatorname{E}[W^2] - \big(\operatorname{E}[W]\big)^2\)</span>, and so
 <span class="math display">\[\begin{align*}
    \operatorname{E}[W^2]
    &amp;= \overbrace{\sum_{w = 0} w^2\,p_W(w)}^{\text{Discrete component}}
@@ -779,11 +782,11 @@ Therefore
 \]</span></p>
 </div>
 <p>The variance represents the expected value of the squared distance of the values of the random variable from the mean.
-The variance is never negative, and is only zero when all the values of the random variable are identical (that is, there is <em>no</em> variation in the values of <span class="math inline">\(X\)</span>).</p>
+The variance is never negative, and is zero only when <span class="math inline">\(X\)</span> is degenerate; that is, <span class="math inline">\(\Pr(X = c) = 1\)</span> for some constant <span class="math inline">\(c\)</span> (there is <em>no</em> variation in the values of <span class="math inline">\(X\)</span>)..</p>
 <p>If most of the probability lies near the mean, the dispersion will be small; if the probability is spread out over a considerable range the dispersion will be large.</p>
 <div class="example">
-<p><span id="exm:InfiniteVar" class="example"><strong>Example 5.19  (Variance does not exist) </strong></span>In Example <a href="ChapExpectation.html#exm:InfiniteMean">5.7</a>, <span class="math inline">\(\operatorname{E}[X]\)</span> did not exist
-For that reason, the variance also does not exist.</p>
+<p><span id="exm:InfiniteVar" class="example"><strong>Example 5.19  (Variance does not exist) </strong></span>In Example <a href="ChapExpectation.html#exm:InfiniteMean">5.7</a>, <span class="math inline">\(\operatorname{E}[Z] = \infty\)</span>.
+Since <span class="math inline">\(\operatorname{var}[Z] = \operatorname{E}\big[(Z - \mu)^2\big]\)</span> requires a finite mean <span class="math inline">\(\mu\)</span>, the variance does not exist.</p>
 </div>
 <div class="theorem">
 <p><span id="thm:VarianceLinear" class="theorem"><strong>Theorem 5.5  (Variance properties) </strong></span>For any random variable <span class="math inline">\(X\)</span> and constants <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>,
@@ -804,7 +807,7 @@ For that reason, the variance also does not exist.</p>
 <p>The special case <span class="math inline">\(a = 0\)</span> is instructive: <span class="math inline">\(\operatorname{var}[b] = 0\)</span> when <span class="math inline">\(b\)</span> is constant.
 In other words, a constant has <em>zero</em> variation, as expected.</p>
 <div class="example">
-<p><span id="exm:VarancenFunctionY" class="example"><strong>Example 5.20  (Variance of a function of a random variable) </strong></span>Consider the random variable <span class="math inline">\(Y = 4 - 2X\)</span> where <span class="math inline">\(\operatorname{E}[X] = 1\)</span> and <span class="math inline">\(\operatorname{var}[X] = 3\)</span>.
+<p><span id="exm:VarianceFunctionY" class="example"><strong>Example 5.20  (Variance of a function of a random variable) </strong></span>Consider the random variable <span class="math inline">\(Y = 4 - 2X\)</span> where <span class="math inline">\(\operatorname{E}[X] = 1\)</span> and <span class="math inline">\(\operatorname{var}[X] = 3\)</span>.
 Then:
 <span class="math display">\[\begin{align*}
   \operatorname{E}[Y]
@@ -821,7 +824,7 @@ Then:
 </h2>
 <p>Tchebysheff’s inequality applies to any probability distribution, and is sometimes useful in theoretical work or to provide bounds on probabilities.</p>
 <div class="theorem">
-<p><span id="thm:Tchebysheff" class="theorem"><strong>Theorem 5.6  (Tchebysheff's theorem) </strong></span>Let <span class="math inline">\(X\)</span> be a random variable with finite mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>.
+<p><span id="thm:Tchebysheff" class="theorem"><strong>Theorem 5.6  (Tchebysheff's inequa;ity) </strong></span>Let <span class="math inline">\(X\)</span> be a random variable with finite mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>.
 Then for any positive <span class="math inline">\(k\)</span>,
 <span class="math display" id="eq:Tchebysheff">\[\begin{equation}
    \Pr\big(|X - \mu| \geq k\sigma \big)\leq \frac{1}{k^2}
@@ -833,36 +836,36 @@ or, equivalently
 \end{equation}\]</span></p>
 <div class="proof">
 <p><span id="unlabeled-div-9" class="proof"><em>Proof</em>. </span>The proof for the continuous case only is given.
-Let <span class="math inline">\(X\)</span> be continuous with PDF <span class="math inline">\(f(x)\)</span>.
+Let <span class="math inline">\(X\)</span> be continuous with PDF <span class="math inline">\(f_X(x)\)</span>.
 For some <span class="math inline">\(c &gt; 0\)</span>, then
 <span class="math display">\[\begin{align*}
      \sigma^2
-     &amp; = \int^\infty_{-\infty} (x - \mu )^2 f(x)\,dx\\
-     &amp; = \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f(x)\, dx +
-         \int^{\mu + \sqrt{c}}_{\mu-\sqrt{c}}(x - \mu )^2 f(x)\,dx +
-         \int^\infty_{\mu + \sqrt{c}}(x - \mu)^2 f(x)\,dx\\
-     &amp; \geq \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f(x)\,dx +
-       \int^\infty_{\mu + \sqrt{c}}(x - \mu )^2 f(x)\,dx,
+     &amp; = \int^\infty_{-\infty} (x - \mu )^2 f_X(x)\,dx\\
+     &amp; = \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f_X(x)\, dx +
+         \int^{\mu + \sqrt{c}}_{\mu-\sqrt{c}}(x - \mu )^2 f_X(x)\,dx +
+         \int^\infty_{\mu + \sqrt{c}}(x - \mu)^2 f_X(x)\,dx\\
+     &amp; \geq \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f_X(x)\,dx +
+       \int^\infty_{\mu + \sqrt{c}}(x - \mu )^2 f_X(x)\,dx,
 \end{align*}\]</span>
 since the second integral is non-negative.
 Now <span class="math inline">\((x - \mu )^2 \geq c\)</span> if <span class="math inline">\(x \leq \mu -\sqrt{c}\)</span> or <span class="math inline">\(x\geq \mu + \sqrt{c}\)</span>.
 So in both the remaining integrals above, replace <span class="math inline">\((x - \mu )^2\)</span> by <span class="math inline">\(c\)</span> without altering the direction of the inequality:
 <span class="math display">\[\begin{align*}
   \sigma^2
-  &amp;\geq  c \int^{\mu -\sqrt{c}}_{-\infty} f(x)\,dx + c\int^\infty_{\mu + \sqrt{c}}f(x)\,dx\\
+  &amp;\geq  c \int^{\mu -\sqrt{c}}_{-\infty} f_X(x)\,dx + c\int^\infty_{\mu + \sqrt{c}}f_X(x)\,dx\\
   &amp;=  c\,\Pr(X \leq \mu - \sqrt{c}\,) + c\,\Pr(X \geq \mu + \sqrt{c}\,)\\
   &amp;=  c\,\Pr(|X - \mu| \geq \sqrt{c}\,).
 \end{align*}\]</span>
 Putting <span class="math inline">\(\sqrt{c} = k\sigma\)</span>, Eq. <a href="ChapExpectation.html#eq:Tchebysheff">(5.2)</a> is obtained.</p>
 </div>
 </div>
-<p>With the probability function or PDF of a random variable <span class="math inline">\(X\)</span>, then <span class="math inline">\(\operatorname{E}[X]\)</span> and <span class="math inline">\(\operatorname{var}[X]\)</span> can be found, but the converse is not true.
+<p>Given the probability function of a random variable <span class="math inline">\(X\)</span>, <span class="math inline">\(\operatorname{E}[X]\)</span> and <span class="math inline">\(\operatorname{var}[X]\)</span> can be found (when they exist), but the converse is not true.
 That is, from a knowledge of <span class="math inline">\(\operatorname{E}[X]\)</span> and <span class="math inline">\(\operatorname{var}[X]\)</span> we cannot reconstruct the probability distribution of <span class="math inline">\(X\)</span> and hence cannot compute probabilities such as <span class="math inline">\(\Pr(|X - \mu| \geq k\sigma)\)</span>.
 Nonetheless, using Tchebysheff’s inequality we can find a useful <em>bound</em> to either the probability outside or inside of <span class="math inline">\(\mu \pm k\sigma\)</span>.</p>
 <div class="example">
 <p><span id="exm:Tchebysheffmarks" class="example"><strong>Example 5.21  (Tchebysheff inequality) </strong></span>Suppose students’ exam marks <span class="math inline">\(X\)</span> have mean <span class="math inline">\(70\)</span> and standard deviation <span class="math inline">\(10\)</span>.
 Tchebysheff’s inequality can be used to bound the probability that a student’s mark differs from the mean by <em>at least</em> <span class="math inline">\(20\)</span> marks.</p>
-<p>Since <span class="math inline">\(|X - \mu| \ge 20\)</span> and
+<p>Here <span class="math inline">\(k\sigma = 20\)</span>, so that
 <span class="math display">\[
   k = 20/10 = 2,
 \]</span>
@@ -899,7 +902,7 @@ The mean is a special case of a ‘raw moment’, and the variance is a special 
 <p><span id="def:RawMoments" class="definition"><strong>Definition 5.5  (Raw moments) </strong></span>The <em><span class="math inline">\(r\)</span>th raw moment</em>, or <em><span class="math inline">\(r\)</span>th moment about the origin</em>, of a random variable <span class="math inline">\(X\)</span> (where <span class="math inline">\(r\)</span> is a positive integer) is denoted <span class="math inline">\(\mu'_r\)</span> and defined as <span class="math inline">\(\mu'_r = \operatorname{E}[X^r]\)</span>.</p>
 <p>For a discrete random variable <span class="math inline">\(X\)</span>, the <span class="math inline">\(r\)</span>th moment about the origin is
 <span class="math display">\[
-  \mu'_r = \operatorname{E}[X^r] = \sum_X x^r\cdot p_X(x).
+  \mu'_r = \operatorname{E}[X^r] = \sum_{x\in\mathcal{R}_X} x^r\cdot p_X(x).
 \]</span>
 For a continuous random variable <span class="math inline">\(X\)</span>, the <span class="math inline">\(r\)</span>th moment about the origin is
 <span class="math display">\[
@@ -921,8 +924,9 @@ For a continuous random variable <span class="math inline">\(X\)</span>, the <s
 <ul>
 <li>the mean <span class="math inline">\(\mu'_1 = \mu\)</span> is the <em>first raw moment</em>;</li>
 <li>
-<span class="math inline">\(\mu'_2 = \operatorname{E}[X^2]\)</span> is the <em>second raw moment</em>; and</li>
-<li>the variance <span class="math inline">\(\mu_2 = \sigma^2\)</span> is the <em>second central moment</em>.</li>
+<span class="math inline">\(\mu'_2 = \operatorname{E}[X^2]\)</span> is the <em>second raw moment</em>;</li>
+<li>the variance <span class="math inline">\(\mu_2 = \sigma^2\)</span> is the <em>second central moment</em>; and</li>
+<li>the first central moment is always <span class="math inline">\(\mu_1 = \operatorname{E}[X - \mu] = 0\)</span>.</li>
 </ul>
 </div>
 <div id="Skewness" class="section level3" number="5.6.2">
@@ -931,9 +935,9 @@ For a continuous random variable <span class="math inline">\(X\)</span>, the <s
 </h3>
 <p>
 Higher moments also exist that describe other features of a random variable beyond the mean and variance.
-The third central moment is related to <em>skewness</em>, a measure the asymmetry of a distribution.</p>
+The third central moment is related to <em>skewness</em>, a measure of the asymmetry of a distribution.</p>
 <div class="definition">
-<p><span id="def:Symmetry" class="definition"><strong>Definition 5.7  (Symmetry) </strong></span>The distribution of <span class="math inline">\(X\)</span> is said to be <em>symmetric</em> if, for all <span class="math inline">\(x\in \mathcal{R}_X\)</span>,</p>
+<p><span id="def:Symmetry" class="definition"><strong>Definition 5.7  (Symmetry) </strong></span>The distribution of <span class="math inline">\(X\)</span> is said to be <em>symmetric</em> if, for all real <span class="math inline">\(x\)</span>,</p>
 <ul>
 <li>
 <span class="math inline">\(p_X(\mu + x) = p_X(\mu - x)\)</span> for a discrete random variable <span class="math inline">\(X\)</span> with PMF <span class="math inline">\(p_X(x)\)</span>, or</li>
@@ -942,11 +946,11 @@ The third central moment is related to <em>skewness</em>, a measure the asymmetr
 </ul>
 <p>where <span class="math inline">\(\mu = \operatorname{E}[X]\)</span> is the mean of <span class="math inline">\(X\)</span>.</p>
 </div>
-<p>For a symmetric distribution, the odd central moments are zero (Exercise <a href="ChapExpectation.html#exr:SkewDiscreteCentralMomentsZero">5.19</a>).
+<p>For a symmetric distribution, the odd central moments are zero, provided they exist (Exercise <a href="ChapExpectation.html#exr:SkewDiscreteCentralMomentsZero">5.19</a>).
 This suggests that the odd central moments (such as the third central moment) can be used to measure the <em>asymmetry</em> of a distribution.</p>
 <p>However, rather than using the third central moment explicitly, by applying Def. <a href="ChapExpectation.html#def:CentralMoments">5.6</a>, finding the appropriate expected value of a <em>normalised</em> version of the random variable (i.e., with mean zero and variance one) is preferred.
 That is, the definition of skewness finds the appropriate expected value of <span class="math inline">\((X - \mu)/\sigma\)</span> rather than of <span class="math inline">\(X\)</span> directly.
-This means that the value of the skewness for the random variable <span class="math inline">\(X\)</span> is unaffected by a linear transformation of the type <span class="math inline">\(Y = aX + b\)</span> (for constants <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span>).</p>
+This means that the value of the skewness for the random variable <span class="math inline">\(X\)</span> is unaffected by a linear transformation of the type <span class="math inline">\(Y = aX + b\)</span> (for constants <span class="math inline">\(a &gt; 0\)</span> and <span class="math inline">\(b\)</span>); if <span class="math inline">\(a &lt; 0\)</span>, only the sign of the skewness changes.</p>
 <div class="definition">
 <p><span id="def:Skewness" class="definition"><strong>Definition 5.8  (Skewness) </strong></span>The <em>skewness</em> of the distribution of a random variable <span class="math inline">\(X\)</span> with mean <span class="math inline">\(\operatorname{E}[X] = \mu\)</span> and variance <span class="math inline">\(\operatorname{var}[X] = \sigma^2\)</span> is defined as
 <span class="math display" id="eq:Skewness">\[\begin{align}
@@ -957,10 +961,10 @@ This means that the value of the skewness for the random variable <span class="
   \tag{5.3}
 \end{align}\]</span></p>
 </div>
-<p>If <span class="math inline">\(\gamma_1 &gt; 0\)</span> we say the distribution is positively (or right) skewed, and it is ‘stretched’ in the positive (negative) direction.
+<p>If <span class="math inline">\(\gamma_1 &gt; 0\)</span> we say the distribution is positively (or right) skewed, and it is ‘stretched’ in the positive direction (the right tail is longer).
 Similarly, if <span class="math inline">\(\gamma_1 &lt; 0\)</span> we say the distribution is negatively (or left) skewed.
-The distribution is symmetric if <span class="math inline">\(\gamma_1 = 0\)</span>.
-For a symmetric distribution, the mean is also a median of the distribution, as these results show.</p>
+A symmetric distribution has <span class="math inline">\(\gamma_1 = 0\)</span> (provided the third moment exists), but <span class="math inline">\(\gamma_1 = 0\)</span> does <em>not</em> imply that the distribution is symmetric.
+For a symmetric distribution, the mean (if it exists) is also a median of the distribution.</p>
 <div class="example">
 <p><span id="exm:SkewnessPlots" class="example"><strong>Example 5.22  (Skewness) </strong></span>Figure <a href="ChapExpectation.html#fig:SkewnessPlots">5.3</a> shows examples of right-skewed (left panels), symmetric (centre panels) and left-skewed (right panels) distributions, for both a continuous random variable (top panels) and a discrete random variable (bottom panels).</p>
 <p>(The top distributions are all beta distributions; the bottom distributions are all binomial distributions.)</p>
@@ -972,7 +976,7 @@ FIGURE 5.3: Examples of right-skewed (left panels), symmetric (centre panels) an
 </p>
 </div>
 <div class="example">
-<p><span id="exm:SkewnessCont" class="example"><strong>Example 5.23  (Skewness) </strong></span>Consider the random variable <span class="math inline">\(X\)</span> in Example <a href="ChapExpectation.html#exm:VarianceComputational">5.17</a>, where <span class="math inline">\(f_X(x) = x(2 - x)\)</span> for <span class="math inline">\(0 &lt; x &lt; 2\)</span>.
+<p><span id="exm:SkewnessCont" class="example"><strong>Example 5.23  (Skewness) </strong></span>Consider the random variable <span class="math inline">\(X\)</span> in Example <a href="ChapExpectation.html#exm:VarianceComputational">5.17</a>, where <span class="math inline">\(f_X(x) = 3x(2 - x)/4\)</span> for <span class="math inline">\(0 &lt; x &lt; 2\)</span>.
 From that example, <span class="math inline">\(\operatorname{E}[X] = \mu'_1 = 1\)</span> and <span class="math inline">\(\operatorname{E}[X^2] = \mu'_2 = 6/5\)</span>.
 Then,
 <span class="math display">\[
@@ -1004,11 +1008,11 @@ Then
 Likewise,
 <span class="math display">\[\begin{align*}
    \mu_2
-   &amp;= \operatorname{E}\big[(y - 6.3)^2 \big]
+   &amp;= \operatorname{E}\big[(Y - 6.3)^2 \big]
     = (5 - 6.3)^2\times 0.2 + (6 - 6.3)^2\times 0.3 + (7 - 6.3)^2\times 0.5
     = 0.61;\quad{\text{and}}\\
    \mu_3
-   &amp;= \operatorname{E}\big[(y - 6.3)^3  \big]
+   &amp;= \operatorname{E}\big[(Y - 6.3)^3  \big]
     = (5 - 6.3)^3\times 0.2 + (6 - 6.3)^3\times 0.3 + (7 - 6.3)^3\times 0.5
     = -0.276.
 \end{align*}\]</span>
@@ -1040,34 +1044,36 @@ The <em>excess kurtosis</em> of the distribution of a random variable is defined
 <span class="math display">\[\begin{equation*}
      \gamma_2 = \frac{\mu_4}{\mu^2_2} - 3.
 \end{equation*}\]</span>
-The <em>excess kurtosis</em> definition defines the excess kurtosis compared to a bell-shaped (normal distribution), which has an excess kurtosis of zero.</p>
+Subtracting <span class="math inline">\(3\)</span> compares the kurtosis to that of the bell-shaped normal distribution (whose kurtosis is <span class="math inline">\(3\)</span>), which has an excess kurtosis of zero.</p>
 </div>
 <div class="importantBox important">
-<p>Excess kurtosis is so commonly used that is often referred to as ‘kurtosis’.</p>
+<p>Excess kurtosis is so commonly used that it is often referred to as ‘kurtosis’.</p>
 </div>
-<p>One way to understand kurtosis (from <span class="citation">Moors (<a href="references.html#ref-moors1986meaning">1986</a>)</span>) is to first define <span class="math inline">\(Z = (X - \mu)/\sigma\)</span>; then the kurtosis is, from Def. <a href="ChapExpectation.html#def:Kurtosis">5.9</a>, <span class="math inline">\(\operatorname{E}[Z^4]\)</span>, and <span class="math inline">\(\operatorname{E}[Z] = 0\)</span> and <span class="math inline">\(\operatorname{var}[X] = 1\)</span>.
-Also observe that since <span class="math inline">\(\operatorname{var}[X] =  \operatorname{E}[X^2] - \operatorname{E}[X]^2\)</span> (the definition of variance), we can write
+<p>One way to understand kurtosis (from <span class="citation">Moors (<a href="references.html#ref-moors1986meaning">1986</a>)</span>) is to first define <span class="math inline">\(Z = (X - \mu)/\sigma\)</span>; then the kurtosis is, from Def. <a href="ChapExpectation.html#def:Kurtosis">5.9</a>, <span class="math inline">\(\operatorname{E}[Z^4]\)</span>, and <span class="math inline">\(\operatorname{E}[Z] = 0\)</span> and <span class="math inline">\(\operatorname{var}[Z] = 1\)</span>.
+Also observe that since <span class="math inline">\(\operatorname{var}[X] =  \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2\)</span> (Theorem <a href="ChapExpectation.html#thm:VarianceComputational">5.4</a>), we can write
 <span class="math display" id="eq:VarianceRearranged">\[\begin{equation}
-   \operatorname{E}[X^2] = \operatorname{var}[X] + \operatorname{E}[X]^2.
+   \operatorname{E}[X^2] = \operatorname{var}[X] + \big(\operatorname{E}[X]\big)^2.
    \tag{5.4}
 \end{equation}\]</span>
-Then, the kurtosis is
+Then, applying Eq. <a href="ChapExpectation.html#eq:VarianceRearranged">(5.4)</a> twice, the kurtosis is
 <span class="math display">\[\begin{align*}
   \operatorname{E}[Z^4]
-  &amp;= \operatorname{var}[Z^2] + \operatorname{E}[Z^2]^2\quad\text{(using Eq.~(\ref{eq:VarianceRearranged}))}\\
+  &amp;= \operatorname{var}[Z^2] + \big(\operatorname{E}[Z^2]\big)^2\\\
   &amp;= \operatorname{var}[Z^2] +
-     \left[ \operatorname{var}[Z] + \operatorname{E}[Z]^2\right]^2\quad\text{(using Eq.~(\ref{eq:VarianceRearranged}) again)}\\
+     \left[ \operatorname{var}[Z] + \big(\operatorname{E}[Z]\big)^2\right]^2\\
   &amp;= \operatorname{var}[Z^2] + (1 + 0)^2 \\
   &amp;= \operatorname{var}[Z^2] + 1.
-\end{align*}\]</span>
+\end{align*}\]</span>orname{var}[Z^2] + 1.
+\end{align*}
 Thus, the kurtosis is related to the variance of <span class="math inline">\(Z^2\)</span> (not <span class="math inline">\(Z\)</span>) about the mean.
+Since <span class="math inline">\(\operatorname{var}[Z^2] \ge 0\)</span>, the kurtosis is always at least <span class="math inline">\(1\)</span>, so the excess kurtosis is always at least <span class="math inline">\(-2\)</span>.
 That is, kurtosis emphasises the probability function in the extremes of the random variable.</p>
-<p>Large values of kurtosis corresponds to greater proportion of the distribution in the tails.
+<p>Large values of kurtosis correspond to a greater proportion of the distribution in the tails.
 Then (see Fig. <a href="ChapExpectation.html#fig:KurtosisPlots">5.5</a>):</p>
 <ul>
 <li>distributions with <em>negative</em> excess kurtosis are called <em>platykurtic</em>.
-These distribution have fewer, or less extreme, observations in the tail compared to the normal distribution (‘thinner tails’).
-Examples include the Bernoulli distribution (Sect. <a href="DiscreteDistributions.html#BernoulliDistribution">6.3</a>).</li>
+These distributions have fewer, or less extreme, observations in the tail compared to the normal distribution (‘thinner tails’).
+Examples include the uniform distribution, and the Bernoulli distribution with <span class="math inline">\(p = 0.5\)</span> (Sect. <a href="DiscreteDistributions.html#BernoulliDistribution">6.3</a>).</li>
 <li>distributions with <em>positive</em> excess kurtosis are called <em>leptokurtic</em>.
 These distribution have more, or more extreme, observations in the tail compared to the normal distribution (‘fatter tails’).
 Examples include the exponential distribution (Sect. <a href="ContinuousDistributions.html#ExponentialDistribution">7.4</a>) and Poisson distributions (Sect. <a href="DiscreteDistributions.html#PoissonDistribution">6.5</a>).</li>
@@ -1076,15 +1082,15 @@ The normal distribution (Sect. <a href="ContinuousDistributions.html#Normal">7.
 </ul>
 <div class="figure">
 <span style="display:block;" id="fig:KurtosisPlots"></span>
-<img src="05-Expectation_files/figure-html/KurtosisPlots-1.png" alt="Kurtosis for three distributions plotted from $x = -3$ to $x = +3$; all plots have mean of\ $0$, variance of\ $1$ and are symmetric. The grey line shows the middle distribution as a reference, with $\gamma_1 = 0$ (zero excess kurtosis)." width="100%"><p class="caption">
-FIGURE 5.5: Kurtosis for three distributions plotted from <span class="math inline">\(x = -3\)</span> to <span class="math inline">\(x = +3\)</span>; all plots have mean of <span class="math inline">\(0\)</span>, variance of <span class="math inline">\(1\)</span> and are symmetric. The grey line shows the middle distribution as a reference, with <span class="math inline">\(\gamma_1 = 0\)</span> (zero excess kurtosis).
+<img src="05-Expectation_files/figure-html/KurtosisPlots-1.png" alt="Kurtosis for three distributions plotted from $x = -3$ to $x = +3$; all plots have mean of\ $0$, variance of\ $1$ and are symmetric. The grey line shows the middle distribution as a reference, with $\gamma_2 = 0$ (zero excess kurtosis)." width="100%"><p class="caption">
+FIGURE 5.5: Kurtosis for three distributions plotted from <span class="math inline">\(x = -3\)</span> to <span class="math inline">\(x = +3\)</span>; all plots have mean of <span class="math inline">\(0\)</span>, variance of <span class="math inline">\(1\)</span> and are symmetric. The grey line shows the middle distribution as a reference, with <span class="math inline">\(\gamma_2 = 0\)</span> (zero excess kurtosis).
 </p>
 </div>
 <div class="example">
 <p><span id="exm:SkewWind" class="example"><strong>Example 5.25  (Uses of skewness and kurtosis) </strong></span><span class="citation">Monypenny and Middleton (<a href="references.html#ref-monypenny1998analysiswinds">1998b</a>)</span> and <span class="citation">Monypenny and Middleton (<a href="references.html#ref-monypenny1998analysisgust">1998a</a>)</span> use the skewness and kurtosis to analyse wind gusts at Sydney airport.</p>
 </div>
 <div class="example">
-<p><span id="exm:SkewPricing" class="example"><strong>Example 5.26  (Uses of skewness and kurtosis) </strong></span><span class="citation">Galagedera et al. (<a href="references.html#ref-galagedera2002conditional">2002</a>)</span> used higher moments in a capital analysis pricing model for Australian stock returns.</p>
+<p><span id="exm:SkewPricing" class="example"><strong>Example 5.26  (Uses of skewness and kurtosis) </strong></span><span class="citation">Galagedera et al. (<a href="references.html#ref-galagedera2002conditional">2002</a>)</span> used higher moments in a capital asset pricing model for Australian stock returns.</p>
 </div>
 <div class="example">
 <p><span id="exm:SkewDiscrete" class="example"><strong>Example 5.27  (Skewness and kurtosis) </strong></span>Consider the discrete random variable <span class="math inline">\(U\)</span> from Example <a href="ChapExpectation.html#exm:ExpectationDiscrete">5.1</a>.
@@ -1101,10 +1107,10 @@ The raw moments are
 for the <span class="math inline">\(r\)</span>th raw moment.
 Then,
 <span class="math display">\[\begin{align*}
-   \operatorname{E}[X]   &amp;= \mu'_1 = \frac{2}{5}[ (-1)^1 + 1 ] = 0;\\
-   \operatorname{E}[X^2] &amp;= \mu'_2 = \frac{2}{5}[ (-1)^2 + 1 ] = 4/5;\\
-   \operatorname{E}[X^3] &amp;= \mu'_3 = \frac{2}{5}[ (-1)^3 + 1 ] = 0;\\
-   \operatorname{E}[X^4] &amp;= \mu'_4 = \frac{2}{5}[ (-1)^4 + 1 ] = 4/5.
+   \operatorname{E}[U]   &amp;= \mu'_1 = \frac{2}{5}[ (-1)^1 + 1 ] = 0;\\
+   \operatorname{E}[U^2] &amp;= \mu'_2 = \frac{2}{5}[ (-1)^2 + 1 ] = 4/5;\\
+   \operatorname{E}[U^3] &amp;= \mu'_3 = \frac{2}{5}[ (-1)^3 + 1 ] = 0;\\
+   \operatorname{E}[U^4] &amp;= \mu'_4 = \frac{2}{5}[ (-1)^4 + 1 ] = 4/5.
 \end{align*}\]</span>
 Since <span class="math inline">\(\operatorname{E}[U] = 0\)</span>, then the <span class="math inline">\(r\)</span>th central and raw moments are the same: <span class="math inline">\(\mu'_r = \mu_r\)</span>.
 Notice that once the initial computations to find <span class="math inline">\(\mu'_r\)</span> are complete, the evaluation of any raw moment is simple.</p>
@@ -1132,7 +1138,7 @@ so the distribution is platykurtic.</p>
 <span class="header-section-number">5.7.1</span> Introduction<a class="anchor" aria-label="anchor" href="#MGFIntroduction"><i class="fas fa-link"></i></a>
 </h3>
 <p>By themselves, the mean, variance, skewness and kurtosis do not completely describe a distribution; many different distributions can be found having a given mean, variance, skewness and kurtosis.
-However, in general, <em>all</em> the moments of a distribution together define the distribution.
+However, <em>all</em> the moments of a distribution together usually define the distribution (and always do when the MGF exists).
 This leads to the idea of a <em>moment generating function</em>.</p>
 <p>Suppose I asked you to draw the probability density function of a random variable <span class="math inline">\(X\)</span>, with <span class="math inline">\(\operatorname{E}[X] = 2\)</span>.
 Any of the six distributions in Fig. <a href="ChapExpectation.html#fig:SixDistributions">5.6</a> meet this (first moment) criterion, so this information is not sufficient to uniquely define a distribution.</p>
@@ -1147,8 +1153,8 @@ However, computing all (or even many) moments of a distribution is usually very 
 For this reason, the <em>moment generating function</em> (or MGF) is now introduced, a function that encapsulates <em>all</em> the moments of a distribution.</p>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:SixDistributions"></span>
-<img src="05-Expectation_files/figure-html/SixDistributions-1.png" alt="Six distributions, all with mean\ $1$. All distributions apart from the bottom right have variance\ $1$. The top four distributions are symmetric (i.e., $\gamma_1 = 0$); the top two distributions have zero excess kurtosis (i.e., $\gamma_2=0$)." width="90%"><p class="caption">
-FIGURE 5.6: Six distributions, all with mean <span class="math inline">\(1\)</span>. All distributions apart from the bottom right have variance <span class="math inline">\(1\)</span>. The top four distributions are symmetric (i.e., <span class="math inline">\(\gamma_1 = 0\)</span>); the top two distributions have zero excess kurtosis (i.e., <span class="math inline">\(\gamma_2=0\)</span>).
+<img src="05-Expectation_files/figure-html/SixDistributions-1.png" alt="Six distributions, all with mean\ $2$. All distributions apart from the bottom right have variance\ $1$. The top four distributions are symmetric (i.e., $\gamma_1 = 0$); the top two distributions have zero excess kurtosis (i.e., $\gamma_2=0$)." width="90%"><p class="caption">
+FIGURE 5.6: Six distributions, all with mean <span class="math inline">\(2\)</span>. All distributions apart from the bottom right have variance <span class="math inline">\(1\)</span>. The top four distributions are symmetric (i.e., <span class="math inline">\(\gamma_1 = 0\)</span>); the top two distributions have zero excess kurtosis (i.e., <span class="math inline">\(\gamma_2=0\)</span>).
 </p>
 </div>
 </div>
@@ -1163,11 +1169,11 @@ As the name suggests, this function can be used to generate <em>any</em> moment 
 Other uses of the moment generating function are seen later (see Sect. <a href="ChapterTransformations.html#TransformationMoments">9.4</a>).</p>
 <div class="definition">
 <p><span id="def:MGF" class="definition"><strong>Definition 5.10  (Moment generating function (MGF)) </strong></span>The <em>moment generating function</em> (or MGF)
-<span class="math inline">\(M_X(t)\)</span> of the random variable <span class="math inline">\(X\)</span> defined over a range <span class="math inline">\(\mathcal{R}_X\)</span> is denoted <span class="math inline">\(M_X(t)\)</span>, and defined as
+<span class="math inline">\(M_X(t)\)</span> of the random variable <span class="math inline">\(X\)</span> is defined as
 <span class="math display">\[
    M_X(t) = \operatorname{E}\big[\exp(tX)\big],
 \]</span>
-provided the expectation exists for values of <span class="math inline">\(t\)</span> in some interval that includes <span class="math inline">\(t = 0\)</span>.</p>
+provided the expectation exists for all <span class="math inline">\(t\)</span> in some open interval <span class="math inline">\((-h, h)\)</span> with <span class="math inline">\(h &gt; 0\)</span>.</p>
 <p>When <span class="math inline">\(X\)</span> is a discrete random variable,
 <span class="math display">\[
   M_X(t)  = \operatorname{E}\big[\exp(tX)\big] = \sum_{x\in \mathcal{R}_X} \exp(tx)\, p_X(x).
@@ -1182,15 +1188,15 @@ When <span class="math inline">\(X\)</span> is a mixed random variable with pro
   =
   \operatorname{E}\big[\exp(tX)\big]
   =
-  \sum_{x\in \mathcal{R}_X} \exp(tx)\, p_X(x)
+  \sum_{x\in \mathcal{R}_X^d} \exp(tx)\, p_X(x)
   +
-  \int_{-\infty}^{\infty} \exp(tx)\, f_X(x)\, dx,
+  \int_{\mathcal{R}_X^c} \exp(tx)\, f_X(x)\, dx,
 \]</span>
-where <span class="math inline">\(\mathcal{R}_X\)</span> is the set of values having positive probability mass.</p>
+wherewhere <span class="math inline">\(\mathcal{R}_X^d\)</span> and <span class="math inline">\(\mathcal{R}_X^c\)</span> are the discrete and continuous parts of the range.</p>
 </div>
 <p>The MGF may not converge to a finite value for all values of <span class="math inline">\(t\)</span>, so may not be defined everywhere.
 Note that the MGF always exists for <span class="math inline">\(t = 0\)</span>; in fact <span class="math inline">\(M_X(0) = 1\)</span>.</p>
-<p>Provided the MGF is defined for some values of <span class="math inline">\(t\)</span> <em>other</em> than zero, it <em>uniquely</em> defines a probability distribution, and we can use it to easily generate the moments of the distribution, as described in Theorem <a href="ChapExpectation.html#thm:Moments">5.7</a>.</p>
+<p>Provided the MGF is defined in an open interval around <span class="math inline">\(t = 0\)</span>, it <em>uniquely</em> defines a probability distribution, and we can use it to easily generate the moments of the distribution, as described in Theorem <a href="ChapExpectation.html#thm:Moments">5.7</a>.</p>
 <div class="linkBox link">
 <p>Moment generating functions are related to Laplace transformations.</p>
 </div>
@@ -1208,10 +1214,10 @@ The MGF is
    &amp;= (1 - t)^{-1}
 \end{align*}\]</span>
 provided <span class="math inline">\(t - 1 &lt; 0\)</span>; that is, for <span class="math inline">\(t &lt; 1\)</span> (which includes <span class="math inline">\(t = 0\)</span>).
-If <span class="math inline">\(t &gt; 1\)</span>, the integral does not converge.
+If <span class="math inline">\(t \ge 1\)</span>, the integral does not converge.
 For example, if <span class="math inline">\(t = 2\)</span>,
 <span class="math display">\[
-   M_X(t) = \int_0^\infty \exp(x)\, dx
+   M_X(2) = \int_0^\infty \exp(x)\, dx
 \]</span>
 which does not converge.</p>
 </div>
@@ -1236,11 +1242,11 @@ The moment generating function is
   \operatorname{E}[\exp(tX)]
   = \int_{-\infty}^{\infty} \exp(tx)\frac{1}{\pi(1 + x^2)}\,dx.
 \]</span>
-This integrand does not converge unless <span class="math inline">\(t = 0\)</span>.</p>
+This integral does not converge unless <span class="math inline">\(t = 0\)</span>.</p>
 <p>For example, consider <span class="math inline">\(t &gt; 0\)</span>: as <span class="math inline">\(x\to\infty\)</span>, we see <span class="math inline">\(\exp(tx)\to\infty\)</span>, while <span class="math inline">\(1/(1 + x^2)\to 0\)</span> quite slowly; the integrand diverges (see Fig. <a href="ChapExpectation.html#fig:MGFdiverges">5.7</a> (left panel) for an example when <span class="math inline">\(t = 1\)</span>).</p>
 <p>Now consider <span class="math inline">\(t &lt; 0\)</span>: as <span class="math inline">\(x\to-\infty\)</span>, we see <span class="math inline">\(\exp(tx)\to\infty\)</span>, while <span class="math inline">\(1/(1 + x^2)\to 0\)</span> quite slowly; the integrand again diverges (see Fig. <a href="ChapExpectation.html#fig:MGFdiverges">5.7</a> (right panel) for an example when <span class="math inline">\(t = -1\)</span>).</p>
 <p>The integral only converges for <span class="math inline">\(t = 0\)</span>.
-The definition for the MGF states that the MGF exists ‘provided the expectation exists for values of <span class="math inline">\(t\)</span> in some interval that includes <span class="math inline">\(t = 0\)</span>’.
+The definition for the MGF states that the MGF exists ‘provided the expectation exists for all <span class="math inline">\(t\)</span> in some open interval <span class="math inline">\((-h, h)\)</span> with <span class="math inline">\(h &gt; 0\)</span>’.
 This is not the case: the integral exists <em>only</em> for <span class="math inline">\(t = 0\)</span>.
 The MGF does not exist for the Cauchy distribution.</p>
 </div>
@@ -1261,7 +1267,8 @@ FIGURE 5.7: The MGF cannot be computed, as the integrand diverges for <span clas
      &amp; = {\sum_x} \left(1 + xt + \frac{x^2t^2}{2!} + \dots\right) p_X(x)\\
      &amp; = 1 + \mu'_1t + \mu'_2 \frac{t^2}{2!} +\mu'_3 \frac{t^3}{3!} + \dots
 \end{align*}\]</span>
-Then, the <span class="math inline">\(r\)</span>th moment of a distribution about the origin is seen to be the coefficient of <span class="math inline">\(t^r/r!\)</span> in the series expansion of <span class="math inline">\(M_X(t)\)</span>:
+So the <span class="math inline">\(r\)</span>th moment of a distribution about the origin is the coefficient of <span class="math inline">\(t^r/r!\)</span> in the series expansion of <span class="math inline">\(M_X(t)\)</span>.
+Alternatively, differentiating the MGF gives
 <span class="math display">\[\begin{align*}
      \frac{d M_X(t)}{dt}
      &amp; = \sum_x x\,\exp(xt) p_X(x)\\
@@ -1282,18 +1289,18 @@ In general, for each positive integer <span class="math inline">\(r\)</span>,
 <span class="math display">\[\begin{equation}
   \left.\frac{d^r M_X(t)}{dt^r}\right|_{t = 0} = \operatorname{E}[X^r].
 \end{equation}\]</span>
-(Sometimes, <span class="math inline">\(d^r M_X(t)/dt^r\)</span> evaluated at <span class="math inline">\(t = 0\)</span> is written as <span class="math inline">\(M^{(r)}(0)\)</span> for brevity.)
+(Sometimes, <span class="math inline">\(d^r M_X(t)/dt^r\)</span> evaluated at <span class="math inline">\(t = 0\)</span> is written as <span class="math inline">\(M_X^{(r)}(0)\)</span> for brevity.)
 This result is summarised in the following theorem.</p>
 <div class="theorem">
 <p><span id="thm:Moments" class="theorem"><strong>Theorem 5.7  (Moments) </strong></span>The <span class="math inline">\(r\)</span>th moment <span class="math inline">\(\mu'_r\)</span> of the distribution of the random variable <span class="math inline">\(X\)</span> about the origin is given by either</p>
 <ol style="list-style-type: decimal">
 <li>the coefficient of <span class="math inline">\(t^r/r!,  r = 1, 2, 3,\dots\)</span> in the power series expansion of <span class="math inline">\(M_X(t)\)</span>; or</li>
 <li>
-<span class="math inline">\(\displaystyle \mu'_r = \left.\frac{d^rM(t)}{dt^r}\right|_{t = 0}\)</span> where <span class="math inline">\(M_X(t)\)</span> is the MGF of <span class="math inline">\(X\)</span>.</li>
+<span class="math inline">\(\displaystyle \mu'_r = \left.\frac{d^rM_X(t)}{dt^r}\right|_{t = 0}\)</span> where <span class="math inline">\(M_X(t)\)</span> is the MGF of <span class="math inline">\(X\)</span>.</li>
 </ol>
 </div>
 <div class="example">
-<p><span id="exm:MeanVarMGF" class="example"><strong>Example 5.31  (Mean and variance from a MGF) </strong></span>Continuing Example <a href="ChapExpectation.html#exm:MGF">5.28</a>, the mean and variance of <span class="math inline">\(X\)</span> can be found from the MGF.
+<p><span id="exm:MeanVarMGF" class="example"><strong>Example 5.31  (Mean and variance from an MGF) </strong></span>Continuing Example <a href="ChapExpectation.html#exm:MGF">5.28</a>, the mean and variance of <span class="math inline">\(X\)</span> can be found from the MGF.
 To find the mean, first find
 <span class="math display">\[
    \frac{d}{dt}M_X(t) = (1 - t)^{-2}.
@@ -1311,9 +1318,9 @@ The variance is therefore <span class="math inline">\(\operatorname{var}[X] = 2 
 \]</span></p>
 </div>
 </div>
-<div id="some-useful-results" class="section level3" number="5.7.4">
+<div id="MGFSomeUsefulResults" class="section level3" number="5.7.4">
 <h3>
-<span class="header-section-number">5.7.4</span> Some useful results<a class="anchor" aria-label="anchor" href="#some-useful-results"><i class="fas fa-link"></i></a>
+<span class="header-section-number">5.7.4</span> Some useful results<a class="anchor" aria-label="anchor" href="#MGFSomeUsefulResults"><i class="fas fa-link"></i></a>
 </h3>
 <p>The moment generating function can be used to derive the distribution of a function of a random variable (see Sect. <a href="ChapterTransformations.html#TransformationMoments">9.4</a>).
 The following theorems are valuable for this task.</p>
@@ -1321,21 +1328,25 @@ The following theorems are valuable for this task.</p>
 <p><span id="thm:MGFLinear" class="theorem"><strong>Theorem 5.8  (MGF of linear combinations) </strong></span>If the random variable <span class="math inline">\(X\)</span> has MGF <span class="math inline">\(M_X(t)\)</span> and <span class="math inline">\(Y = aX + b\)</span> where <span class="math inline">\(a\)</span> and <span class="math inline">\(b\)</span> are constants, then the MGF of <span class="math inline">\(Y\)</span> is
 <span class="math display">\[
    M_Y(t) = \operatorname{E}\big[\exp\{t(aX + b)\}\big] = \exp(bt) M_X(at).
-\]</span></p>
+\]</span>
+::::{.proof}
+The proof requires results for independent random variables, and is given later (Sect. <a href="ChapBivariate.html#BivariateIndependentRVs">10.7</a>).</p>
 </div>
+<p>:::</p>
 <div class="theorem">
-<p><span id="thm:MGFIndependent" class="theorem"><strong>Theorem 5.9  (MGF of independent rvs) </strong></span>If <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, <span class="math inline">\(\dots\)</span>, <span class="math inline">\(X_n\)</span> are <span class="math inline">\(n\)</span> independent random variables, where <span class="math inline">\(X_i\)</span> has MGF <span class="math inline">\(M_{X_i}(t)\)</span>, then the MGF of <span class="math inline">\(Y = X_1 + X_2 + \cdots X_n\)</span> is
+<p><span id="thm:MGFIndependent" class="theorem"><strong>Theorem 5.9  (MGF of independent rvs) </strong></span>If <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, <span class="math inline">\(\dots\)</span>, <span class="math inline">\(X_n\)</span> are <span class="math inline">\(n\)</span> independent random variables, where <span class="math inline">\(X_i\)</span> has MGF <span class="math inline">\(M_{X_i}(t)\)</span>, then the MGF of <span class="math inline">\(Y = X_1 + X_2 + \cdots + X_n\)</span> is
 <span class="math display">\[
    M_Y(t) = \prod_{i = 1}^n M_{X_i}(t).
 \]</span></p>
 <div class="proof">
-<p><span id="unlabeled-div-10" class="proof"><em>Proof</em>. </span>The proofs are left as an exercise.</p>
+<p><span id="unlabeled-div-10" class="proof"><em>Proof</em>. </span>The proof of Theorem <a href="ChapExpectation.html#thm:MGFLinear">5.8</a> follows directly from the definition of the MGF; the proof of this theorem requires independence (Sect. <a href="ChapBivariate.html#BivariateIndependentRVs">10.7</a>).</p>
 </div>
 </div>
 <p>Note that in the special case when all the random variables are independently and identically distributed in Theorem <a href="ChapExpectation.html#thm:MGFIndependent">5.9</a>, we have
 <span class="math display">\[
-   M_Y(t) = [M_{X_i}(t)]^n.
-\]</span></p>
+   M_Y(t) = [M_X(t)]^n
+\]</span>
+where <span class="math inline">\(M_X(t)\)</span> is the common MGF of the <span class="math inline">\(X_i\)</span>.</p>
 <div class="example">
 <p><span id="exm:MGFLinearCombinations" class="example"><strong>Example 5.32  (MGF of linear combinations) </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with probability mass function
 <span class="math display">\[
@@ -1351,7 +1362,7 @@ The MGF of <span class="math inline">\(X\)</span> is
    + \left(\frac{\exp(t)}{3}\right)^3 + \dots\right\} \\
    &amp;= \frac{2\exp(t)}{3 - \exp(t)}
 \end{align*}\]</span>
-where <span class="math inline">\(\sum_{y = 1}^\infty a^y = a/(1 - a)\)</span> for <span class="math inline">\(a &lt; 1\)</span> has been used (App. <a href="UsefulSeries.html#UsefulSeries">B</a>); here <span class="math inline">\(a = \exp(t)/3\)</span>.</p>
+where <span class="math inline">\(\sum_{y = 1}^\infty a^y = a/(1 - a)\)</span> for <span class="math inline">\(|a| &lt; 1\)</span> has been used (App. <a href="UsefulSeries.html#UsefulSeries">B</a>); here <span class="math inline">\(a = \exp(t)/3\)</span>, so the MGF exists for <span class="math inline">\(t &lt; \log 3\)</span>.</p>
 <p>Next consider finding the MGF of <span class="math inline">\(Y = (X - 2)/3\)</span>.
 From Theorem <a href="ChapExpectation.html#thm:MGFLinear">5.8</a> with <span class="math inline">\(a = 1/3\)</span> and <span class="math inline">\(b = -2/3\)</span>,
 <span class="math display">\[
@@ -1374,13 +1385,13 @@ In practice, rather than identify <span class="math inline">\(a\)</span> and <
 <h3>
 <span class="header-section-number">5.7.5</span> Recovering the distribution from the MGF<a class="anchor" aria-label="anchor" href="#DistributionFromMGF"><i class="fas fa-link"></i></a>
 </h3>
-<p>The MGF (if it exists) completely determines the distribution of a random variable hence, given a MGF, deducing the probability function should be possible.
+<p>The MGF (if it exists) completely determines the distribution of a random variable; hence, given an MGF, deducing the probability function should be possible.
 For some distributions, the PDF cannot be written in closed form (so the PDF can <em>only</em> be evaluated numerically; for example, see Sect. <a href="ChapterMixedDistributions.html#TweedieModels">8.3</a>), but the MGF is relatively simple to write down.</p>
 <p>For a <em>discrete</em> random variable <span class="math inline">\(X\)</span>, the MGF is defined as
 <span class="math display" id="eq:MGFtoPDFdiscrete">\[\begin{equation}
    M_X(t)
    = \operatorname{E}[\exp(tX)]
-   = \sum_X \exp(tx) p_X(x)
+   = \sum_{x\in\mathcal{R}_X} \exp(tx)\, p_X(x)
    \tag{5.5}
 \end{equation}\]</span>
 for <span class="math inline">\(X\)</span> discrete with PMF <span class="math inline">\(p_X(x)\)</span>.
@@ -1396,7 +1407,7 @@ and so the probability function <span class="math inline">\(p_X(x)\)</span> of 
    M_D(t) = \frac{1}{3} \exp(2t) + \frac{1}{6}\exp(3t) + \frac{1}{12}\exp(6t)
    + \frac{5}{12}\exp(7t).
 \]</span>
-Then, by the definition of the MGF in the discrete case given above, the coefficient of <span class="math inline">\(t\)</span> in the exponential indicates values of <span class="math inline">\(D\)</span>, and the coefficient indicates the probability of that value of <span class="math inline">\(Y\)</span>:
+Then, by the definition of the MGF in the discrete case given above, the coefficient of <span class="math inline">\(t\)</span> in each exponential indicates a value of <span class="math inline">\(D\)</span>, and the coefficient multiplying that exponential is the probability of that value of <span class="math inline">\(D\)</span>:
 <span class="math display">\[\begin{align*}
    M_D(t)
    &amp;= \overbrace{\frac{1}{3} \exp(2t)}^{D = 2} + \overbrace{\frac{1}{6}\exp(3t)}^{D = 3} +
@@ -1431,7 +1442,7 @@ This is the sum of a geometric series (Eq. <a href="UsefulSeries.html#eq:SumGeo
    a + ar + ar^2 + \ldots + ar^{n - 1}
    \rightarrow \frac{a}{1 - r} \text{ as $n  \rightarrow  \infty$},
 \]</span>
-where <span class="math inline">\(a = \exp(t)/3\)</span> and <span class="math inline">\(r = 2\exp(t)/3\)</span>.
+where <span class="math inline">\(a = \exp(t)/3\)</span> and <span class="math inline">\(r = 2\exp(t)/3\)</span> (the series converges for <span class="math inline">\(r &lt; 1\)</span>; that is, for <span class="math inline">\(t &lt; \log(3/2)\)</span>).
 Hence the MGF can be expressed as
 <span class="math display">\[
    \frac{1}{3}\exp(t) +
@@ -1446,7 +1457,7 @@ so that the probability function can be deduced as
 \end{align*}\]</span>
 or, in general,
 <span class="math display">\[
-   p_x(x) = \frac{1}{3}\left( \frac{2}{3}\right)^{x - 1}\quad\text{for $x = 1, 2, 3, \dots$}.
+   p_X(x) = \frac{1}{3}\left( \frac{2}{3}\right)^{x - 1}\quad\text{for $x = 1, 2, 3, \dots$}.
 \]</span>
 (Later, this will be identified as a <a href="DiscreteDistributions.html#GeometricDistribution">geometric distribution</a>.)</p>
 </div>
@@ -1458,7 +1469,7 @@ or, in general,
 <h2>
 <span class="header-section-number">5.8</span> MGF-like functions*<a class="anchor" aria-label="anchor" href="#CGFCharacteristicFunctions"><i class="fas fa-link"></i></a>
 </h2>
-<p>The moment generating function is one member of a family of transformation that encode information about a distribution.
+<p>The moment generating function is one member of a family of transformations that encode information about a distribution.
 Two closely related transforms are the <em>cumulant generating function</em> and the <em>characteristic function</em>.
 Each has properties that make it preferable to the MGF in certain situations.</p>
 <div id="CumulantGeneratingFunction" class="section level3" number="5.8.1">
@@ -1474,7 +1485,7 @@ The <em>cumulant generating function</em> is closely related to the MGF.</p>
 \]</span>
 Since <span class="math inline">\(M_X(0) = 1\)</span>, then <span class="math inline">\(K_X(0) = 0\)</span>.</p>
 </div>
-<p>The CGF can be used to generate the <em>cumulants</em> of a distributions, which are the coefficients in the Maclaurin series for <span class="math inline">\(K_X(t)\)</span>:
+<p>The CGF can be used to generate the <em>cumulants</em> of a distribution, which are the coefficients in the Maclaurin series for <span class="math inline">\(K_X(t)\)</span>:
 <span class="math display">\[
   K_X(t) = \sum_{r=1}^{\infty} \kappa_r \frac{t^r}{r!}.
 \]</span>
@@ -1482,9 +1493,9 @@ The <span class="math inline">\(r\)</span>-th cumulant is
 <span class="math display">\[
   \kappa_r = K_X^{(r)}(0) = \left.\frac{d^r}{dt^r} K_X(t)\right|_{t=0}
 \]</span>
-The first four cumulants have direct interpretations (where <span class="math inline">\(\mu_r = E[(X - \mu)^r]\)</span> denotes the <span class="math inline">\(r\)</span>-th central moment):</p>
+The first four cumulants have direct interpretations (where <span class="math inline">\(\mu_r = \operatorname{E}[(X - \mu)^r]\)</span> denotes the <span class="math inline">\(r\)</span>-th central moment):</p>
 <ul>
-<li>The first cumulant <span class="math inline">\(\kappa_1\)</span>, is <span class="math inline">\(\mu_1' = \operatorname{E}[X]\)</span> (the mean).</li>
+<li>The first cumulant, <span class="math inline">\(\kappa_1\)</span>, is <span class="math inline">\(\mu_1' = \operatorname{E}[X]\)</span> (the mean).</li>
 <li>The second cumulant, <span class="math inline">\(\kappa_2\)</span>, is <span class="math inline">\(\mu_2' - (\mu_1')^2 = \operatorname{var}[X]\)</span> (the variance).</li>
 <li>The third cumulant, <span class="math inline">\(\kappa_3\)</span>, is <span class="math inline">\(\mu_3\)</span> (the third central moment) (related to skewness).</li>
 <li>The fourth cumulant, <span class="math inline">\(\kappa_4\)</span>, is <span class="math inline">\(\mu_4 - 3\mu_2^2\)</span> (the fourth central moment minus <span class="math inline">\(3\sigma^4\)</span>), related to excess kurtosis.</li>
@@ -1501,7 +1512,7 @@ If <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)<
 This follows from <span class="math inline">\(K_{X + Y}(t) = K_X(t) + K_Y(t)\)</span> (which itself follows from <span class="math inline">\(M_{X + Y}(t) = M_X(t)\cdot M_Y(t)\)</span> for independent random variables <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>).</p>
 <p>This additivity is the reason cumulants are often more convenient than moments when working with sums of independent random variables; adding moments requires the binomial theorem and rapidly becomes algebraically messy, while adding cumulants is trivial.</p>
 <div class="example">
-<p><span id="exm:PoissonCumulants" class="example"><strong>Example 5.35  (Cumulants) </strong></span>Supose the random variable <span class="math inline">\(X\)</span> has the probability mass function
+<p><span id="exm:PoissonCumulants" class="example"><strong>Example 5.35  (Cumulants) </strong></span>Suppose the random variable <span class="math inline">\(X\)</span> has the probability mass function
 <span class="math display">\[
   p_X(x) = \frac{\exp(-\lambda)\lambda^x}{x!}\quad\text{for $x = 0, 1, 2, \dots$}.
 \]</span>
@@ -1513,7 +1524,7 @@ The MGF is
   &amp;= \exp(-\lambda) \exp(\lambda \exp t)\\
   &amp;= \exp(\lambda(\exp t - 1))
 \end{align*}\]</span>
-where Eq.~<a href="UsefulSeries.html#eq:Exponential">(B.8)</a> has been used.
+where Eq. <a href="UsefulSeries.html#eq:Exponential">(B.8)</a> has been used.
 Thus,
 <span class="math display">\[
   K_X(t) = \log M_X(t) = \lambda(\exp t - 1).
@@ -1549,10 +1560,10 @@ For a discrete random variable <span class="math inline">\(X\)</span>:
 <span class="math display">\[
   \varphi_X(t) = \sum_x \exp(itx) p_X(x).
 \]</span>
-The characteristic function is sometimes preferred over the MGF and CGF because it <em>always exists</em>, (i.e., <span class="math inline">\(\varphi_X(t)\)</span> is well-defined and bounded for every distribution), and it is <em>unique</em> for every distribution (i.e., if <span class="math inline">\(\varphi_X(t) = \varphi_Y(t)\)</span> for all <span class="math inline">\(t \in \mathbb{R}\)</span>, then
+The characteristic function is sometimes preferred over the MGF and CGF because it <em>always exists</em> (i.e., <span class="math inline">\(\varphi_X(t)\)</span> is well-defined and bounded for every distribution), and it is <em>unique</em> for every distribution (i.e., if <span class="math inline">\(\varphi_X(t) = \varphi_Y(t)\)</span> for all <span class="math inline">\(t \in \mathbb{R}\)</span>, then
 <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have the same distribution).
 The uniqueness property is the analogue of the uniqueness theorem for MGFs, but holds without any moment restrictions.</p>
-<p>When the MGF exists in a neighbourhood of zero, the characteristic function is obtained by formally substituting <span class="math inline">\(t \to -it\)</span>:
+<p>When the MGF exists in a neighbourhood of zero, the characteristic function is obtained by formally substituting <span class="math inline">\(t \to it\)</span>:
 <span class="math display">\[
   \varphi_X(t) = M_X(it).
 \]</span>
@@ -1569,7 +1580,7 @@ Compare with the MGF <span class="math inline">\(M_X(t) = \exp[\lambda(\exp t - 
 <p>The characteristic function always exists and is unique for every distribution.
 As a result, the characteristic function can be used to recover the PDF for a continuous random variable (also see Sect. <a href="ChapExpectation.html#DistributionFromMGF">5.7.5</a> for recovering the PMF for a discrete random variable).</p>
 <p>Suppose the continuous random variable <span class="math inline">\(X\)</span> has the characteristic function <span class="math inline">\(\varphi_X(t)\)</span>.
-Then the probability density function is (see <span class="citation">Abramowitz and Stegun (<a href="references.html#ref-abramowitz1964handbook">1964</a>)</span>, 26.1.10)
+If, in addition, <span class="math inline">\(\int_{-\infty}^{\infty} |\varphi_X(t)|\,dt &lt; \infty\)</span>, then the probability density function is (see <span class="citation">Abramowitz and Stegun (<a href="references.html#ref-abramowitz1964handbook">1964</a>)</span>, 26.1.10)
 <span class="math display" id="eq:MGFtoPDFcontinuous">\[\begin{equation}
    f_X(x) =
    \frac{1}{2\pi} \int_{-\infty}^{\infty} \varphi_X(t) \exp(-itx)\, dt,
@@ -1578,55 +1589,50 @@ Then the probability density function is (see <span class="citation">Abramowitz 
 where <span class="math inline">\(i = \sqrt{-1}\)</span>.
 While Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> recovers the probability density function in theory, often the integrals produced are difficult to evaluate.</p>
 <div class="example">
-<p><span id="exm:DistFromMGFContinuous" class="example"><strong>Example 5.37  (Distribution from the MGF) </strong></span>In Example <a href="ChapExpectation.html#exm:MGF">5.28</a>, an MGF was found for a distribution:
+<p><span id="exm:DistFromMGFContinuous" class="example"><strong>Example 5.37  (Distribution from the characteristic function) </strong></span>Suppose the random variable <span class="math inline">\(X\)</span> has the MGF
 <span class="math display">\[
-  M_X(t) = \frac{1}{1 - t}.
+  M_X(t) = \frac{1}{1 - t^2}\quad\text{for $-1 &lt; t &lt; 1$}.
 \]</span>
 The characteristic function is
 <span class="math display">\[
-  \varphi_X(t) = \frac{1}{1 - it}.
+  \varphi_X(t) = M_X(it) = \frac{1}{1 - (it)^2} = \frac{1}{1 + t^2}.
 \]</span>
-Using Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a>, the density function can be recovered as
+Since <span class="math inline">\(\int_{-\infty}^{\infty} |\varphi_X(t)|\,dt = \int_{-\infty}^{\infty} \frac{1}{1 + t^2}\,dt = \pi\)</span> is finite, Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> can be used:
 <span class="math display">\[\begin{align*}
   f_X(x)
-  &amp;= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{1}{1 - it} \exp(-itx)\, dt,\\
-  &amp;= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{1 + it}{1 + t^2} \left( \cos(tx) - i\sin(tx) \right) \, dt
+  &amp;= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{\exp(-itx)}{1 + t^2}\, dt\\
+  &amp;= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{\cos(tx)}{1 + t^2}\, dt
+   - \frac{i}{2\pi} \int_{-\infty}^{\infty} \frac{\sin(tx)}{1 + t^2}\, dt.
 \end{align*}\]</span>
-multiplying the top and bottom of the fraction by the complex conjugate <span class="math inline">\(1 + it\)</span>.
-By symmetry, the imaginary parts must integrate to zero.
-Then, since <span class="math inline">\(f_X(x)\)</span> is real, take the real parts:
-<span class="math display">\[\begin{align*}
-  f_X(x)
-  &amp;= \frac{1}{2\pi} \int_{-\infty}^{\infty}  \frac{\cos(tx) + t\sin(tx)}{1 + t^2} \, dt.
-\end{align*}\]</span>
-This is not an easy integral to complete without using complex analysis; using tabulated integral results (Sect. <a href="UsefulIntegrals.html#CFIntegrals">C.5</a>), we obtain
+The second integrand is an odd function of <span class="math inline">\(t\)</span>, so the second integral is zero.
+Using tabulated integral results (Sect. <a href="UsefulIntegrals.html#CFIntegrals">C.5</a>), <span class="math inline">\(\int_{-\infty}^{\infty} \cos(tx)/(1 + t^2)\, dt = \pi\exp(-|x|)\)</span>, so
 <span class="math display">\[
-  f_X(x) = \exp(-x),
+  f_X(x) = \frac{1}{2}\exp(-|x|)\quad\text{for $x\in\mathbb{R}$}.
 \]</span>
-the original density function in Example <a href="ChapExpectation.html#exm:MGF">5.28</a>.</p>
+(This is the density in Exercise <a href="DistributionRandomVariables.html#exr:ContinuousDifferent2">4.18</a>; computing the MGF of this density directly confirms the result.)</p>
 </div>
 <p>In practice, using Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> can become tedious or intractable for producing a closed form expression for the PDF.
 However, Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> has been used in practice to compute numerical values of the probability density function.
-For example, <span class="citation">Dunn and Smyth (<a href="references.html#ref-mypapers:Dunn:fourier">2008</a>)</span> used Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> to evaluate the PDF for the <em>Tweedie distributions</em> <span class="citation">(<a href="references.html#ref-mypapers:DunnSmyth:IWSM:2001">Dunn and Smyth 2001</a>)</span>, which includes the compound Poisson–gamma distributions as a special case (Sect. <a href="ChapterMixedDistributions.html#TweedieModels">8.3</a>).
-The Tweedie distributions (in general) have no closed for the PDF, but they do have a simple MGF.
+For example, <span class="citation">Dunn and Smyth (<a href="references.html#ref-mypapers:Dunn:fourier">2008</a>)</span> used Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> to evaluate the PDF for the <em>Tweedie distributions</em> <span class="citation">(<a href="references.html#ref-mypapers:DunnSmyth:IWSM:2001">Dunn and Smyth 2001</a>)</span>, which include the compound Poisson–gamma distributions as a special case (Sect. <a href="ChapterMixedDistributions.html#TweedieModels">8.3</a>).
+The Tweedie distributions (in general) have no closed form for the PDF, but they do have a simple MGF.
 </p>
-<p>The MGF, when it exists, is most useful when and moments are the main interest.
+<p>The MGF, when it exists, is most useful when moments are the main interest.
 The CGF is most useful when working with cumulants, or sums of independent random variables.
-The characteristic function is useful when dealing with heavy-tailed distributions (as it always exist).</p>
+The characteristic function is useful when dealing with heavy-tailed distributions (as it always exists).</p>
 </div>
 </div>
 <div id="ExpectationNumerical" class="section level2" number="5.9">
 <h2>
 <span class="header-section-number">5.9</span> Numerical approaches<a class="anchor" aria-label="anchor" href="#ExpectationNumerical"><i class="fas fa-link"></i></a>
 </h2>
-<p>Some distributions cannot be written in closed form (i.e., a neat function of standard mathematical functions), which makes (for example) evaluation of probability and computation of means difficult.
+<p>For some distributions, the integrals needed to compute probabilities, means or normalising constants cannot be written in closed form (i.e., in terms of standard mathematical functions).
 In these cases, numerical methods, such as numerical integration, may be needed.</p>
 <p>Consider the random variable <span class="math inline">\(X\)</span> with density function
 <span class="math display">\[
   f_X(x) = \frac{c}{\sqrt{x}}\exp( -x - \sqrt{2x}\,)\quad \text{for $x &gt; 0$}.
 \]</span>
 for some normalising constant <span class="math inline">\(c\)</span>.
-This density function has no closed form, and the value of <span class="math inline">\(c\)</span> cannot be found via integration.
+Finding <span class="math inline">\(c\)</span> requires <span class="math inline">\(\int_0^\infty x^{-1/2}\exp(-x - \sqrt{2x}\,)\,dx\)</span>, which cannot be evaluated in terms of elementary functions.
 However, the value of <span class="math inline">\(c\)</span> could be found using numerical integration in <strong>R</strong> using <code><a href="https://rdrr.io/r/stats/integrate.html">integrate()</a></code>:</p>
 <div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">### Define the function, without the constant term</span></span>
@@ -1653,14 +1659,14 @@ However, the value of <span class="math inline">\(c\)</span> could be found usi
 <p>That is, <span class="math inline">\(c = 1.0784\dots\)</span>.
 The distribution function can be found:</p>
 <div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="cn">F</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">{</span></span>
-<span>  <span class="cn">F</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html">array</a></span><span class="op">(</span>dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">FX</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">{</span></span>
+<span>  <span class="va">FX</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html">array</a></span><span class="op">(</span>dim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">)</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
-<span>    <span class="cn">F</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span> <span class="va">f</span>, </span>
+<span>    <span class="va">FX</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/integrate.html">integrate</a></span><span class="op">(</span> <span class="va">f</span>, </span>
 <span>                       lower <span class="op">=</span> <span class="fl">0</span>,</span>
 <span>                       upper <span class="op">=</span> <span class="va">x</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">)</span><span class="op">$</span><span class="va">value</span></span>
 <span>  <span class="op">}</span></span>
-<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="cn">F</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html">return</a></span><span class="op">(</span><span class="va">FX</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>So now the density and the distribution function can be plotted (Fig. <a href="ChapExpectation.html#fig:plotOddFnFig">5.8</a>):</p>
 <div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
@@ -1681,7 +1687,7 @@ The distribution function can be found:</p>
 <span>      main <span class="op">=</span> <span class="st">"Density function"</span>,</span>
 <span>      xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html">expression</a></span><span class="op">(</span><span class="fu">italic</span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>      ylab <span class="op">=</span> <span class="st">"Density fn."</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/curve.html">curve</a></span><span class="op">(</span><span class="cn">F</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/curve.html">curve</a></span><span class="op">(</span><span class="va">FX</span>,</span>
 <span>      from <span class="op">=</span> <span class="fl">0.00001</span>, to <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>      type <span class="op">=</span> <span class="st">"l"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>,</span>
 <span>      las <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">3</span>,</span>
@@ -1819,31 +1825,34 @@ for a constant <span class="math inline">\(c\)</span>.</p>
 <p>An ecologist records fish biomass <span class="math inline">\(X\)</span> at sampling sites.
 Suppose <span class="math inline">\(\Pr(X = 0) = 0.6\)</span> and
 <span class="math display">\[
-  f_X(x \mid X &gt; 0) = exp(-x)\quad\text{for $x &gt; 0$)}.
+  f_X(x \mid X &gt; 0) = \exp(-x)\quad\text{for $x &gt; 0$)}.
 \]</span></p>
 <ol style="list-style-type: decimal">
 <li>Find the expected biomass.</li>
-<li>Find the variance of the the biomass.</li>
+<li>Find the variance of the biomass.</li>
 <li>Find the MGF of <span class="math inline">\(X\)</span>.</li>
 <li>Compute the mean and variance of <span class="math inline">\(X\)</span> from the MGF.</li>
 </ol>
 </div>
 <div class="exercise">
 <p><span id="exr:ExpectedMixedRainfall" class="exercise"><strong>Exercise 5.8  </strong></span></p>
-<!-- labmda = 1/20 -->
-<p>Suppose the true daily rainfall <span class="math inline">\(X\)</span> follows a distribution with probability function <span class="math inline">\(f_X(x) = \exp( -x/20)/20\)</span>.
-A rainfall gauge records
+<!-- lambda = 1/20 -->
+<p>Suppose the true daily rainfall <span class="math inline">\(X\)</span> (in mm) has the probability density function <span class="math inline">\(f_X(x) = \exp( -x/20)/20\)</span> for <span class="math inline">\(x &gt; 0\)</span>.
+A rain gauge cannot detect less than <span class="math inline">\(0.1\,\text{mm}\)</span> of rain, and overflows when more than <span class="math inline">\(70\,\text{mm}\)</span> falls, so the gauge records
 <span class="math display">\[
   R =
   \begin{cases}
-    0  &amp; \text{for $X &lt; 0.1$}\\
-    X  &amp; \text{for $0.1 \le X\le 70$}\\
+    0  &amp; \text{for $X &lt; 0.1$};\\
+    X  &amp; \text{for $0.1 \le X\le 70$};\\
     70 &amp; \text{for $X&gt;70$}.
   \end{cases}
-\]</span></p>
+\]</span>
+The recorded rainfall <span class="math inline">\(R\)</span> is a mixed random variable with <em>two</em> point masses, at <span class="math inline">\(r = 0\)</span> and at <span class="math inline">\(r = 70\)</span>.
+(This extends the mixed random variables in Sect. <a href="DistributionRandomVariables.html#RVsMixed">4.3.3</a>, which have a single point mass at zero; the same ideas apply, summing over both point masses.)</p>
 <ol style="list-style-type: decimal">
+<li>Find <span class="math inline">\(\Pr(R = 0)\)</span> and <span class="math inline">\(\Pr(R = 70)\)</span>.</li>
 <li>Find the expected value of <span class="math inline">\(R\)</span>.</li>
-<li>Find the variance of <span class="math inline">\(R\)</span>.</li>
+<li>Find the variance of <span class="math inline">\(R\)</span>.</li>
 <li>Find the MGF of <span class="math inline">\(X\)</span>, and write down the expression for evaluating the MGF of <span class="math inline">\(R\)</span>.</li>
 </ol>
 </div>
@@ -1860,7 +1869,7 @@ A rainfall gauge records
 <div class="exercise">
 <p><span id="exr:C3DiscreteB2" class="exercise"><strong>Exercise 5.10  </strong></span>The MGF of the discrete random variable <span class="math inline">\(W\)</span> is
 <span class="math display">\[
-   M_W(t) = \frac{p}{1 - (1 - p)\,\exp(w)}\quad\text{for $t &lt; -\log(1 - p)$}.
+   M_W(t) = \frac{p}{1 - (1 - p)\,\exp(t)}\quad\text{for $t &lt; -\log(1 - p)$}.
 \]</span></p>
 <ol style="list-style-type: decimal">
 <li>Compute the mean and variance of <span class="math inline">\(W\)</span>.</li>
@@ -1888,7 +1897,7 @@ Find the mean and variance of <span class="math inline">\(G\)</span>.</p>
 <div class="exercise">
 <p><span id="exr:C3Moments2" class="exercise"><strong>Exercise 5.13  </strong></span>Suppose that the PDF of <span class="math inline">\(X\)</span> is
 <span class="math display">\[
-   f_X(x) = 1/x^2 \qquad \text{for $1 &lt; x &lt; \infty$}.
+   f_X(x) = 3/x^4 \qquad \text{for $x &gt; 1$}.
 \]</span></p>
 <ol style="list-style-type: decimal">
 <li>Find the <span class="math inline">\(r\)</span>th <em>raw</em> moment of <span class="math inline">\(X\)</span>.</li>
@@ -1902,7 +1911,7 @@ Find the mean and variance of <span class="math inline">\(G\)</span>.</p>
 <div class="exercise">
 <p><span id="exr:MGFcont1" class="exercise"><strong>Exercise 5.14  </strong></span>Find the MGF for the continuous random variable <span class="math inline">\(Y\)</span> with probability density function
 <span class="math display">\[
-  f_X(x) = 1/2\quad\text{for $3 &lt; x &lt; 5$}.
+  f_Y(y) = 1/2\quad\text{for $3 &lt; y &lt; 5$}.
 \]</span></p>
 </div>
 <div class="exercise">
@@ -1914,17 +1923,17 @@ Find the mean and variance of <span class="math inline">\(G\)</span>.</p>
 <div class="exercise">
 <p><span id="exr:C3NoMean" class="exercise"><strong>Exercise 5.16  </strong></span>Consider the PDF
 <span class="math display">\[
-  f_Y(y) = \frac{2}{y^2}\qquad y\ge 2.
+  f_Y(y) = \frac{2}{y^2}\qquad \text{for $y\ge 2$}.
 \]</span></p>
 <ol style="list-style-type: decimal">
-<li>Show that the mean of the distribution is not defined.</li>
+<li>Show that <span class="math inline">\(\operatorname{E}[Y] = \infty\)</span>.</li>
 <li>Show that the variance does not exist.</li>
 <li>Plot the probability density function over a suitable range.</li>
 <li>Plot the distribution function over a suitable range.</li>
 <li>Determine the median of the distribution.</li>
 <li>Determine the interquartile range of the distribution.
 (The interquartile range is a measure of spread, and is calculated as the difference between the third quartile and the first quartile.
-The first quartile is the value below which <span class="math inline">\(25\)</span>% of the data lie; the third quartile is the value below which <span class="math inline">\(75\)</span>% of the data lie.
+The first quartile is the value below which <span class="math inline">\(25\)</span>% of the distribution lies; the third quartile is the value below which <span class="math inline">\(75\)</span>% of the distribution lies.
 The median is the second quartile.)</li>
 <li>Find <span class="math inline">\(\Pr(Y &gt; 4 \mid Y &gt; 3)\)</span>.</li>
 </ol>
@@ -1940,7 +1949,7 @@ The median is the second quartile.)</li>
 <li>Compute the distribution function for <span class="math inline">\(X\)</span>.
 Again, use <strong>R</strong> to draw the function.</li>
 <li>Show that the mean of the Cauchy distribution is not defined.</li>
-<li>Find the variance and the mode of the Cauchy distribution.</li>
+<li>Explain why the variance of the Cauchy distribution does not exist, and find the mode.</li>
 </ol>
 </div>
 <div class="exercise">
@@ -1955,8 +1964,12 @@ Again, use <strong>R</strong> to draw the function.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:SkewDiscreteCentralMomentsZero" class="exercise"><strong>Exercise 5.19  </strong></span>Prove that for a continuous random variable <span class="math inline">\(X\)</span> which has a distribution that is symmetric about <span class="math inline">\(0\)</span> then <span class="math inline">\(M_X(t) = M_{-X}(t)\)</span>.
-Hence prove that for such a random variable, all odd moments about the origin are zero.</p>
+<p><span id="exr:SkewDiscreteCentralMomentsZero" class="exercise"><strong>Exercise 5.19  </strong></span>Suppose the distribution of <span class="math inline">\(X\)</span> is symmetric about its mean <span class="math inline">\(\mu\)</span> (Def. <a href="ChapExpectation.html#def:Symmetry">5.7</a>), and that its moments exist.</p>
+<ol style="list-style-type: decimal">
+<li>Show that <span class="math inline">\(Y = X - \mu\)</span> and <span class="math inline">\(-Y\)</span> have the same distribution.</li>
+<li>Hence show that all odd central moments of <span class="math inline">\(X\)</span> are zero.</li>
+<li>Show that, if the MGF of <span class="math inline">\(Y\)</span> exists, then <span class="math inline">\(M_Y(t) = M_Y(-t)\)</span>, and use this to prove the result in Part 2 again.</li>
+</ol>
 </div>
 <!-- :::{.exercise} -->
 <!-- INFINITE MEAN? -->
@@ -1976,8 +1989,9 @@ Hence prove that for such a random variable, all odd moments about the origin ar
 \]</span>
 for some real value <span class="math inline">\(a\)</span>.</p>
 <ol style="list-style-type: decimal">
-<li>Find the possible values for <span class="math inline">\(a\)</span> such that <span class="math inline">\(f_X(x)\)</span> is a valid probability function.</li>
-<li>If <span class="math inline">\(\operatorname{E}[X] = 4/3\)</span>, find the values of <span class="math inline">\(a\)</span> such that <span class="math inline">\(f_X(x)\)</span> is a valid probability function.</li>
+<li>Find the possible values for <span class="math inline">\(a\)</span> such that <span class="math inline">\(f_X(x)\)</span> is a valid probability density function.</li>
+<li>If <span class="math inline">\(\operatorname{E}[X] = 4/3\)</span>, find the value of <span class="math inline">\(a\)</span>
+</li>
 </ol>
 </div>
 <div class="exercise">
@@ -1987,7 +2001,7 @@ for some real value <span class="math inline">\(a\)</span>.</p>
 \]</span>
 for some real value <span class="math inline">\(a\)</span>.</p>
 <ol style="list-style-type: decimal">
-<li>Find the possible values for <span class="math inline">\(a\)</span> such that <span class="math inline">\(f_X(x)\)</span> is a valid probability function.</li>
+<li>Find the possible values for <span class="math inline">\(a\)</span> such that <span class="math inline">\(f_X(x)\)</span> is a valid probability density function.</li>
 <li>If <span class="math inline">\(\operatorname{E}[X] &gt; 1/2\)</span>, find the values of <span class="math inline">\(a\)</span> such that <span class="math inline">\(f_X(x)\)</span> is a valid probability function.</li>
 </ol>
 </div>
@@ -1995,7 +2009,7 @@ for some real value <span class="math inline">\(a\)</span>.</p>
 <p><span id="exr:TriangularHospitalExp" class="exercise"><strong>Exercise 5.22  </strong></span>(This exercise follows from Exercise <a href="DistributionRandomVariables.html#exr:TriangularHospital">4.28</a>.)
 In a study modelling waiting times at a hospital <span class="citation">(<a href="references.html#ref-khadem2008evaluating">Khadem et al. 2008</a>)</span>, patients are classified into one of three categories:
 Red (critically ill or injured patients), Yellow (moderately ill or injured patients), or Green (injured or uninjured patients).</p>
-<p>For Yellow patients, the service time of doctors are modelled using a triangular distribution, with a minimum at <span class="math inline">\(3.5\,\text{mins}\)</span>, a maximum at <span class="math inline">\(30.5\,\text{mins}\)</span> and a mode at <span class="math inline">\(5\,\text{mins}\)</span>.</p>
+<p>For Yellow patients, the service time of doctors is modelled using a triangular distribution, with a minimum at <span class="math inline">\(3.5\,\text{mins}\)</span>, a maximum at <span class="math inline">\(30.5\,\text{mins}\)</span> and a mode at <span class="math inline">\(5\,\text{mins}\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Compute the mean of the service times.</li>
 <li>Compute the variance of the service times.</li>
@@ -2021,7 +2035,7 @@ Unlike the MGF, the characteristic function is <em>always</em> defined, so is so
 <ol style="list-style-type: decimal">
 <li>Write down the first three terms and general term of the expansion of <span class="math inline">\((1 - a)^{-1}\)</span>.</li>
 <li>Write down the first three terms and general term of the expansion of <span class="math inline">\(\operatorname{E}\left[(1 - tX)^{-1}\right]\)</span>.</li>
-<li>Suppose <span class="math inline">\(\mathcal{R}_X(t) = \operatorname{E}\left [(1 - tX)^{-1} \right]\)</span>, called the geometric generating function of <span class="math inline">\(X\)</span>.
+<li>Suppose <span class="math inline">\(G_X(t) = \operatorname{E}\left [(1 - tX)^{-1} \right]\)</span>, called the geometric generating function of <span class="math inline">\(X\)</span>.
 Suppose the random variable <span class="math inline">\(Y\)</span> has a uniform distribution on <span class="math inline">\((0, 1)\)</span>; i.e., <span class="math inline">\(f_Y(y) = 1\)</span> for <span class="math inline">\(0 &lt; y &lt; 1\)</span>.
 Determine the geometric generating function of <span class="math inline">\(Y\)</span> from the definition of the expected value.
 Your answer will involve a term <span class="math inline">\(\log(1 - t)\)</span>.</li>
@@ -2053,25 +2067,25 @@ Solve for <span class="math inline">\(c\)</span> and <span class="math inline"
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:FindBits" class="exercise"><strong>Exercise 5.28  </strong></span>Suppose the random variable <span class="math inline">\(Y\)</span> is defined as
+<p><span id="exr:FindBits" class="exercise"><strong>Exercise 5.28  </strong></span>Suppose the random variable <span class="math inline">\(Y\)</span> has the probability density function
 <span class="math display">\[
-   f_Y(y) = \exp(-y^2)  \qquad \text{for $0 &lt; y &lt; k$}.
+   f_Y(y) = c\exp(-y^2)  \qquad \text{for $0 &lt; y &lt; k$},
 \]</span>
 and <span class="math inline">\(\operatorname{E}[Y] = 1/2\)</span>.
-What is the value of <span class="math inline">\(k\)</span>?</p>
+Using a computer, find the values of <span class="math inline">\(c\)</span> and <span class="math inline">\(k\)</span>.</p>
 </div>
 <div class="exercise">
-<p><span id="exr:FindBits2" class="exercise"><strong>Exercise 5.29  </strong></span>Suppose the random variable <span class="math inline">\(X\)</span> is defined as
+<p><span id="exr:FindBits2" class="exercise"><strong>Exercise 5.29  </strong></span>Suppose the random variable <span class="math inline">\(X\)</span> has the probability density function
 <span class="math display">\[
-   f_X(x) = x^r   \qquad \text{for $0 &lt; x &lt; 5$}.
+   f_X(x) = \frac{(r + 1)\,x^r}{5^{r + 1}}   \qquad \text{for $0 &lt; x &lt; 5$},
 \]</span>
-and <span class="math inline">\(\operatorname{E}[X] = 625\)</span>.
+where <span class="math inline">\(r &gt; -1\)</span>, and <span class="math inline">\(\operatorname{E}[X] = 4\)</span>.
 What is the value of <span class="math inline">\(r\)</span>?</p>
 </div>
 <div class="exercise">
-<p><span id="exr:BenfordsLawMean" class="exercise"><strong>Exercise 5.30  </strong></span>Benford’s law (also see Exercise <a href="DistributionRandomVariables.html#exr:BenfordsLaw">4.34</a>) describes the distribution of the leading digits of numbers that span many orders of magnitudes (e.g., lengths of rivers) as
+<p><span id="exr:BenfordsLawMean" class="exercise"><strong>Exercise 5.30  </strong></span>Benford’s law (also see Exercise <a href="DistributionRandomVariables.html#exr:BenfordsLaw">4.34</a>) describes the distribution of the leading digits of numbers that span many orders of magnitude (e.g., lengths of rivers) as
 <span class="math display">\[
-   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right) \quad\text{for $d\in\{1, 2, \dots 9\}$},
+   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right) \quad\text{for $d\in\{1, 2, \dots, 9\}$},
 \]</span>
 Find the mean of <span class="math inline">\(D\)</span> (i.e., the mean leading digit).</p>
 </div>
@@ -2079,9 +2093,9 @@ Find the mean of <span class="math inline">\(D\)</span> (i.e., the mean leading
 <p><span id="exr:vonMises" class="exercise"><strong>Exercise 5.31  </strong></span>The <em>von Mises</em> distribution is used to model angular data.
 The probability function is
 <span class="math display">\[
-  p_Y(y) = k \exp\{ \lambda\cos(y - \mu) \}
+  f_Y(y) = k \exp\{ \lambda\cos(y - \mu) \}
 \]</span>
-for <span class="math inline">\(0\le y &lt; 2\pi\)</span>, <span class="math inline">\(0 \le \mu &lt; 2\pi\)</span> where <span class="math inline">\(\mu\)</span> is the mean, and with <span class="math inline">\(\lambda &gt; 0\)</span>.</p>
+for <span class="math inline">\(0\le y &lt; 2\pi\)</span>, <span class="math inline">\(0 \le \mu &lt; 2\pi\)</span> where <span class="math inline">\(\mu\)</span> is the mean directionb, and with <span class="math inline">\(\lambda &gt; 0\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Show that the constant <span class="math inline">\(k\)</span> is a function of <span class="math inline">\(\lambda\)</span> only.</li>
 <li>Find the median of the distribution.</li>
@@ -2093,14 +2107,14 @@ Use <strong>R</strong> to plot the distribution function for <span class="math i
 <div class="exercise">
 <p><span id="exr:inverseGaussian" class="exercise"><strong>Exercise 5.32  </strong></span>The <em>inverse Gaussian</em> distribution has the PDF
 <span class="math display">\[
-   P_Y(y) = \frac{1}{\sqrt{2\pi y^3\phi}} \exp\left\{ -\frac{1}{2\phi} \frac{(y - \mu)^2}{y\mu^2}\right\}
+   f_Y(y) = \frac{1}{\sqrt{2\pi y^3\phi}} \exp\left\{ -\frac{1}{2\phi} \frac{(y - \mu)^2}{y\mu^2}\right\}
 \]</span>
 for <span class="math inline">\(y &gt; 0\)</span>, <span class="math inline">\(\mu &gt; 0\)</span> and <span class="math inline">\(\phi &gt; 0\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Plot the distribution for <span class="math inline">\(\mu = 1\)</span> for various values of <span class="math inline">\(\phi\)</span>; comment.</li>
 <li>The MGF is
 <span class="math display">\[
-M_Y(t) = \exp\left\{ \frac{\lambda}{\mu} \left( 1 - \sqrt{1 - \frac{2\mu^2 t}{\lambda}} \right) \right\}.
+M_Y(t) = \exp\left\{ \frac{1}{\phi\mu} \left( 1 - \sqrt{1 - 2\mu^2\phi\, t} \right) \right\}.
 \]</span>
 Use the MGF to deduce the mean and variance of the inverse Gaussian distribution.</li>
 </ol>
@@ -2125,7 +2139,7 @@ Use the MGF to deduce the mean and variance of the inverse Gaussian distribution
       1 - \left(\frac{k}{x}\right)^\alpha &amp; \text{for $x &gt; k$}
    \end{cases}
 \]</span>
-for <span class="math inline">\(\alpha &gt; 0\)</span> and parameter <span class="math inline">\(k\)</span>,</p>
+for <span class="math inline">\(\alpha &gt; 0\)</span> and parameter <span class="math inline">\(k\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>What values of <span class="math inline">\(k\)</span> are possible?</li>
 <li>Find the density function for the Pareto distribution.</li>
@@ -2146,8 +2160,8 @@ For a set of probability functions <span class="math inline">\(p^{(i)}_X(x)\)</s
    f_X(x) = \sum_{i = 1}^n w_i p^{(i)}_X(x).
 \]</span></p>
 <ol style="list-style-type: decimal">
-<li>Compute the distribution function for <span class="math inline">\(p_X(x)\)</span>.</li>
-<li>Compute the mean and variance of <span class="math inline">\(f_X(x)\)</span>.</li>
+<li>Compute the distribution function for <span class="math inline">\(X\)</span>.</li>
+<li>Compute the mean and variance of <span class="math inline">\(X\)</span>.</li>
 <li>Consider the case where <span class="math inline">\(p^{(i)}_X(x)\)</span> has a normal distribution for <span class="math inline">\(i = 1, 2, 3\)</span>, where the means are <span class="math inline">\(-1\)</span>, <span class="math inline">\(2\)</span>, and <span class="math inline">\(4\)</span> respectively, and the variances are <span class="math inline">\(1\)</span>, <span class="math inline">\(1\)</span> and <span class="math inline">\(4\)</span> respectively.
 Plot the probability density function of <span class="math inline">\(f_X(x)\)</span> for various instructive values of the weights.</li>
 <li>Suppose heights of female adults have a normal distribution with mean <span class="math inline">\(163\,\text{cm}\)</span> and a standard deviation of <span class="math inline">\(5\,\text{cm}\)</span>, and adult males have heights with a mean of <span class="math inline">\(175\,\text{cm}\)</span> with standard deviation of <span class="math inline">\(7\,\text{cm}\)</span>, and constitute <span class="math inline">\(48\)</span>% of the population <span class="citation">(<a href="references.html#ref-data:ABS1995:MeasureUp">Australian Bureau of Statistics 1995</a>)</span>.
@@ -2173,7 +2187,7 @@ for <span class="math inline">\(K &gt; 2\)</span>.</p>
 <div class="exercise">
 <p><span id="exr:ExpectedGeometricShifted" class="exercise"><strong>Exercise 5.37  </strong></span>The random variable <span class="math inline">\(V\)</span> has the PMF
 <span class="math display">\[
-   f_V(v) = (1 - p)^{v - 1} p\quad\text{for $v = 1, 2, \dots$}.
+   p_V(v) = (1 - p)^{v - 1} p\quad\text{for $v = 1, 2, \dots$, where $0 &lt; p &lt; 1$}.
 \]</span></p>
 <ol style="list-style-type: decimal">
 <li>Show that this is a valid PMF.</li>
@@ -2183,59 +2197,24 @@ for <span class="math inline">\(K &gt; 2\)</span>.</p>
 </div>
 <div class="exercise">
 <p><span id="exr:TwoDiceAreRolled" class="exercise"><strong>Exercise 5.38  </strong></span>Two dice are rolled.
-Deduce the PMF for the absolute difference between the two numbers that appear uppermost.</p>
+Deduce the PMF for the absolute difference between the two numbers that appear uppermost, and find its mean and variance.</p>
 </div>
 <div class="exercise">
-<p><span id="exr:ExpectedPoisson" class="exercise"><strong>Exercise 5.39  </strong></span>The random variable <span class="math inline">\(Y\)</span> has the PMF
-<span class="math display">\[
-   p_Y(y) = \frac{\exp(-\lambda)\lambda^y}{y!}\quad\text{for $y = 0, 1, 2, \dots$},
-\]</span>
-where <span class="math inline">\(\lambda &gt; 0\)</span>.
-Find the MGF of <span class="math inline">\(Y\)</span>, and hence show that <span class="math inline">\(\operatorname{E}[Y] = \operatorname{var}[Y]\)</span>.</p>
-</div>
-<div class="exercise">
-<p><span id="exr:InvertMGFcontinuous" class="exercise"><strong>Exercise 5.40  </strong></span>In practice, some distributions cannot be written in closed form, but can be given by writing their moment generating function.
-To evaluate the density then requires an infinite summation or an infinite integral.
-Given a moment generating function <span class="math inline">\(M(t)\)</span>, the probability density function can be reconstructed numerically from
-the integral using the <em>inversion formula</em> in Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a>.</p>
-<p>The evaluation of the integral generally requires advanced numerical techniques.
-In this question, we just consider the exponential distribution as a simple example to demonstrate the use of the inversion formula.</p>
-<ol style="list-style-type: decimal">
-<li>Write down the expression in Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> in the case of the <em>exponential distribution</em>, for which <span class="math inline">\(M_X(t) = \lambda/(\lambda - t)\)</span> for <span class="math inline">\(t &lt; \lambda\)</span>.</li>
-<li>Only the real part of the integral is needed.
-Extract the real parts of this expression, and simplify the integrand.
-(The integrand is the expression to be integrated.)</li>
-<li>Plot the integrand from the last part from <span class="math inline">\(t = -50\)</span> to <span class="math inline">\(t = 2\)</span> in the case <span class="math inline">\(\lambda = 2\)</span> and <span class="math inline">\(x = 1\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:ExpectedXeX" class="exercise"><strong>Exercise 5.41  </strong></span>The density function for the random variable <span class="math inline">\(X\)</span> is given as
-<span class="math display">\[
-   f(x) =  x \exp(-x) \quad\text{for $x &gt; 0$}.
-\]</span></p>
-<ol style="list-style-type: decimal">
-<li>Determine the moment generating function (MGF) of <span class="math inline">\(X\)</span>.</li>
-<li>Use the MGF to verify that <span class="math inline">\(\operatorname{E}[X] = \operatorname{var}[X]\)</span>.</li>
-<li>Suppose that <span class="math inline">\(Y = 1 - X\)</span>.
-Determine <span class="math inline">\(\operatorname{E}[Y]\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:GumbelOslo" class="exercise"><strong>Exercise 5.42  </strong></span>The <em>Gumbel distribution</em> has the cumulative distribution function
+<p><span id="exr:GumbelOslo" class="exercise"><strong>Exercise 5.39  </strong></span>The <em>Gumbel distribution</em> has the cumulative distribution function
 <span class="math display" id="eq:Gumbel">\[\begin{equation}
-   F(x; \mu, \beta) = \exp\left[ -\exp\left( -\frac{x - \mu}{\sigma}\right)\right]
+   F(x; \mu, \sigma) = \exp\left[ -\exp\left( -\frac{x - \mu}{\sigma}\right)\right]
    \tag{5.8}
 \end{equation}\]</span>
-(for <span class="math inline">\(\mu &gt; 0\)</span> and <span class="math inline">\(\sigma &gt; 0\)</span>) and is often used to model extremes values (such as the distribution of the maximum river height).</p>
+(for <span class="math inline">\(-\infty &lt; \mu &lt; \infty\)</span> and <span class="math inline">\(\sigma &gt; 0\)</span>) and is often used to model extreme values (such as the distribution of the maximum river height).</p>
 <ol style="list-style-type: decimal">
-<li>Deduce the probability function for the Gumbel distribution.</li>
+<li>Deduce the probability density function for the Gumbel distribution.</li>
 <li>Plot the Gumbel distribution for a variety of parameters.</li>
 <li>The maximum daily precipitation (in mm) in Oslo, Norway, is well-modelled using a Gumbel distribution with <span class="math inline">\(\mu = 2.6\,\text{mm}\)</span> and <span class="math inline">\(\sigma = 1.86\,\text{mm}\)</span>.
 Draw this distribution, and explain what it means.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:Continuous2" class="exercise"><strong>Exercise 5.43  </strong></span>The density function for the random variable <span class="math inline">\(X\)</span> is given as
+<p><span id="exr:Continuous2" class="exercise"><strong>Exercise 5.40  </strong></span>The density function for the random variable <span class="math inline">\(X\)</span> is given as
 <span class="math display">\[
    f(x) =  x \exp(-x) \quad\text{for $x &gt; 0$}.
 \]</span></p>
@@ -2245,27 +2224,26 @@ Draw this distribution, and explain what it means.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:PooledTest2" class="exercise"><strong>Exercise 5.44  </strong></span>(This exercise follows from Ex. <a href="DistributionRandomVariables.html#exr:PooledTest">4.32</a>.)
+<p><span id="exr:PooledTest2" class="exercise"><strong>Exercise 5.41  </strong></span>(This exercise follows from Ex. <a href="DistributionRandomVariables.html#exr:PooledTest">4.32</a>.)
 To detect disease in a population through a blood test, usually every individual is tested.
 If the disease is uncommon, however, an alternative method is often more efficient.</p>
 <p>In the alternative method (called a <em>pooled test</em>), blood from <span class="math inline">\(n\)</span> individuals is combined, and one test is conducted.
 If the test returns a negative result, then none of the <span class="math inline">\(n\)</span> people have the disease; if the test returns a positive result, all <span class="math inline">\(n\)</span> individuals are then tested individually to identify which individual(s) have the disease.</p>
-<p>Suppose a disease occurs in an unknown proportion of people <span class="math inline">\(p\)</span> of people.
+<p>Suppose a disease occurs in an unknown proportion <span class="math inline">\(p\)</span> of people, independently from person to person.
 Let <span class="math inline">\(X\)</span> be the number of tests to be performed for a group of <span class="math inline">\(n\)</span> individuals.</p>
 <ol style="list-style-type: decimal">
 <li>What is the expected number of tests needed in a group of <span class="math inline">\(n\)</span> people using the pooled method?</li>
 <li>What is the variance of the number of tests needed in a group of <span class="math inline">\(n\)</span> people using the pooled method?</li>
-<li>Explain what happens to the mean and variance as <span class="math inline">\(p \to 1\)</span> and as <span class="math inline">\(p \to 0\)</span>, and how these results make sense <em>in the context of the question</em>
-</li>
+<li>Explain what happens to the mean and variance as <span class="math inline">\(p \to 1\)</span> and as <span class="math inline">\(p \to 0\)</span>, and how these results make sense <em>in the context of the question</em>.</li>
 <li>If pooling was <em>not</em> used with a group of <span class="math inline">\(n\)</span> people, the number of tests would be <span class="math inline">\(n\)</span>: one for each person.
 Deduce an expression for the value of <span class="math inline">\(p\)</span> for which the expected number of tests using the pooled approach <em>exceeds</em> the non-pooled approach.</li>
 <li>Produce a well-labelled plot showing the expected number of tests that are <em>saved</em> by using the pooled method when <span class="math inline">\(p = 0.1\)</span> for values of <span class="math inline">\(n\)</span> from <span class="math inline">\(2\)</span> to <span class="math inline">\(10\)</span>, and comment on what this shows practically.</li>
-<li>Suppose a test costs $<span class="math inline">\(15\)</span>.
+<li>Suppose a test costs $15.
 What is the expected cost-saving for using the pooled-testing method with <span class="math inline">\(n = 4\)</span> and <span class="math inline">\(p = 0.1\)</span>, if <span class="math inline">\(200\)</span> people must be tested?</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:RunningTotal" class="exercise"><strong>Exercise 5.45  </strong></span>Consider rolling a fair, six-sided die.
+<p><span id="exr:RunningTotal" class="exercise"><strong>Exercise 5.42  </strong></span>Consider rolling a fair, six-sided die.
 The ‘running total’ is the total of all the numbers rolled on the die.</p>
 <ol style="list-style-type: decimal">
 <li>Find the probability mass function for <span class="math inline">\(R\)</span>, the number of rolls needed to obtain a running total of <span class="math inline">\(3\)</span> or more.</li>
@@ -2273,7 +2251,7 @@ The ‘running total’ is the total of all the numbers rolled on the die.</p>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:MeanAbsDev" class="exercise"><strong>Exercise 5.46  </strong></span>Besides the variance, an alternative measure of variation is the <em>mean absolute deviation</em> (MAD), defined as <span class="math inline">\(\operatorname{E}[\,|X - \mu|\,]\)</span>.</p>
+<p><span id="exr:MeanAbsDev" class="exercise"><strong>Exercise 5.43  </strong></span>Besides the variance, an alternative measure of variation is the <em>mean absolute deviation</em> (MAD), defined as <span class="math inline">\(\operatorname{E}[\,|X - \mu|\,]\)</span>.</p>
 <p>Consider the fair die described in Example <a href="ChapExpectation.html#exm:VarianceDice">5.15</a>.</p>
 <ol style="list-style-type: decimal">
 <li>Find <span class="math inline">\(\operatorname{E}[X]\)</span>.</li>
@@ -2281,7 +2259,7 @@ The ‘running total’ is the total of all the numbers rolled on the die.</p>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:exp4" class="exercise"><strong>Exercise 5.47  </strong></span>Suppose a random variable <span class="math inline">\(W\)</span> has the probability density function
+<p><span id="exr:exp4" class="exercise"><strong>Exercise 5.44  </strong></span>Suppose a random variable <span class="math inline">\(W\)</span> has the probability density function
 <span class="math display">\[
   f_W(w) = K \, \exp(-w^4)\quad\text{for $w\in \mathbb{R}$,}
 \]</span>
@@ -2297,7 +2275,7 @@ for some normalising constant <span class="math inline">\(K\)</span>.</p>
 <!-- Beta prime distribution\index{Beta prime distribution}-->
 <!-- f\ $p$ has a beta distribution, the odds $p/(1 - p)$ has beta prime distribution)) -->
 <div class="exercise">
-<p><span id="exr:BetaPrime" class="exercise"><strong>Exercise 5.48  </strong></span>Suppose a random variable <span class="math inline">\(Y\)</span> has the probability density function
+<p><span id="exr:BetaPrime" class="exercise"><strong>Exercise 5.45  </strong></span>Suppose a random variable <span class="math inline">\(Y\)</span> has the probability density function
 <span class="math display">\[
   f_Y(y) = k\, y^{\alpha - 1} (1 + y)^{-\alpha-\beta}\quad\text{for $y &gt; 0$,}
 \]</span>
@@ -2311,14 +2289,14 @@ for some normalising constant <span class="math inline">\(k\)</span>, where <sp
 <li>Using a computer, find the variance of the distribution.</li>
 <li>Using a computer, find <span class="math inline">\(\Pr(Y &lt; 1)\)</span>.</li>
 </ol>
-<p>The mean is not defined if <span class="math inline">\(\beta &lt; 1\)</span>.</p>
+<p>The mean is infinite if <span class="math inline">\(\beta \le 1\)</span>.</p>
 <ol start="6" style="list-style-type: decimal">
 <li>What happens if you use a computer to produce the density function for <span class="math inline">\(\alpha = 0.5\)</span> and <span class="math inline">\(\beta = 0.5\)</span>?</li>
-<li>What does the simulation suggest for the value of <span class="math inline">\(\operatorname{E}[Y]\)</span> for <span class="math inline">\(\alpha = 0.5\)</span> and <span class="math inline">\(\beta = 0.5\)</span>?</li>
+<li>What does a simulation suggest for the value of <span class="math inline">\(\operatorname{E}[Y]\)</span> for <span class="math inline">\(\alpha = 0.5\)</span> and <span class="math inline">\(\beta = 0.5\)</span>?</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:KurtosisNegative" class="exercise"><strong>Exercise 5.49  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability density function
+<p><span id="exr:KurtosisNegative" class="exercise"><strong>Exercise 5.46  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability density function
 <span class="math display">\[
   f_X(x) = 3 x^2/2\quad\text{for $-1 &lt; x &lt; 1$}.
 \]</span></p>
@@ -2329,11 +2307,11 @@ for some normalising constant <span class="math inline">\(k\)</span>, where <sp
 <li>Compute the kurtosis, and then show that the excess kurtosis is a negative value.</li>
 <li>The text states that distributions with <em>negative</em> excess kurtosis (<em>platykurtic</em> distributions)
 have fewer, or less extreme, observations in the tail compared to the normal distribution.
-Explain why this distribution has a negative kurtosis.</li>
+Explain why this distribution has a negative excess kurtosis.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:KurtosisNegative2" class="exercise"><strong>Exercise 5.50  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability density function
+<p><span id="exr:KurtosisNegative2" class="exercise"><strong>Exercise 5.47  </strong></span>Consider the random variable <span class="math inline">\(X\)</span> with the probability density function
 <span class="math display">\[
   f_X(x) = x/2 \quad\text{for $0 &lt; x &lt; 2$}.
 \]</span></p>
@@ -2346,64 +2324,50 @@ Explain why this distribution has a negative kurtosis.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:CauchyCharacteristic" class="exercise"><strong>Exercise 5.51  </strong></span>The Cauchy distribution has the density function
+<p><span id="exr:CauchyCharacteristic" class="exercise"><strong>Exercise 5.48  </strong></span>The Cauchy distribution has the density function
 <span class="math display">\[
-  f_X(x) = \{\pi(1 + x^2)\}^{-1}\quad\text{for $x\in\mathbb{R}$.s}
+  f_X(x) = \{\pi(1 + x^2)\}^{-1}\quad\text{for $x\in\mathbb{R}$.}
 \]</span></p>
 <ol style="list-style-type: decimal">
-<li>Show that the Cauchy distribution has <em>no finite moments</em>; specifically, <span class="math inline">\(\operatorname{E}|X|\)</span> does not exist, so the MGF is nowhere finite.</li>
+<li>Show that the Cauchy distribution has <em>no finite moments</em>; specifically, show that <span class="math inline">\(\operatorname{E}[\,|X|\,] = \infty\)</span>, and that the MGF is finite only at <span class="math inline">\(t = 0\)</span>.</li>
 <li>Show that the Cauchy distribution does not have a cumulant generating function.</li>
 <li>Show that the Cauchy distribution has a well-defined characteristic function.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:InvertCharacteristicFn" class="exercise"><strong>Exercise 5.52  </strong></span>A probability density function can be determined from its MGF as shown in Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a>.
-Show that the PDF can also be determined using the characteristic function, using
-<span class="math display">\[
-  f(x) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \exp(-itx) \varphi_X(t)\, dt.
-\]</span></p>
+<p><span id="exr:InvertCharacteristicFn" class="exercise"><strong>Exercise 5.49  </strong></span>The random variable <span class="math inline">\(X\)</span> has the characteristic function <span class="math inline">\(\varphi_X(t) = \exp(-|t|)\)</span> for <span class="math inline">\(t\in\mathbb{R}\)</span>.</p>
+<ol style="list-style-type: decimal">
+<li>Show that <span class="math inline">\(\int_{-\infty}^{\infty} |\varphi_X(t)|\,dt\)</span> is finite, so that Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> can be used.</li>
+<li>Use Eq. <a href="ChapExpectation.html#eq:MGFtoPDFcontinuous">(5.6)</a> to show that <span class="math inline">\(f_X(x) = 1/\{\pi(1 + x^2)\}\)</span>, the Cauchy density (Exercise <a href="ChapExpectation.html#exr:C3Cauchy">5.17</a>).
+(Hint: explain why the imaginary part integrates to zero; then use <span class="math inline">\(\int_0^\infty \exp(-t)\cos(tx)\,dt = 1/(1 + x^2)\)</span>, which can be found using integration by parts twice.)</li>
+<li>Explain why <span class="math inline">\(\varphi_X(t)\)</span> is not differentiable at <span class="math inline">\(t = 0\)</span>, and how this is consistent with the Cauchy distribution having no mean (Exercise <a href="ChapExpectation.html#exr:CharacteristicMoments">5.51</a>).</li>
+</ol>
 </div>
 <div class="exercise">
-<p><span id="exr:InvertIndependentCharacteristic" class="exercise"><strong>Exercise 5.53  </strong></span>If the random variables <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are independent with characteristic functions <span class="math inline">\(\varphi_X(t)\)</span> and <span class="math inline">\(\varphi_Y(t)\)</span> respectively, show that
+<p><span id="exr:InvertIndependentCharacteristic" class="exercise"><strong>Exercise 5.50  </strong></span>If the random variables <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> are independent with characteristic functions <span class="math inline">\(\varphi_X(t)\)</span> and <span class="math inline">\(\varphi_Y(t)\)</span> respectively, show that
 <span class="math display">\[
   \varphi_{X+Y}(t) = \varphi_X(t)\cdot \varphi_Y(t).
 \]</span></p>
 </div>
 <div class="exercise">
-<p><span id="exr:CharacteristicMoments" class="exercise"><strong>Exercise 5.54  </strong></span>The random variable <span class="math inline">\(X\)</span> has the characteristic functions <span class="math inline">\(\varphi_X(t)\)</span>.
-If <span class="math inline">\(E|X|^r &lt; \infty\)</span>, show that <span class="math inline">\(\varphi_X\)</span> is <span class="math inline">\(r\)</span> times differentiable and that
+<p><span id="exr:CharacteristicMoments" class="exercise"><strong>Exercise 5.51  </strong></span>The random variable <span class="math inline">\(X\)</span> has the characteristic function <span class="math inline">\(\varphi_X(t)\)</span>.
+If <span class="math inline">\(\operatorname{E}[\,|X|^r\,] &lt; \infty\)</span>, show that <span class="math inline">\(\varphi_X\)</span> is <span class="math inline">\(r\)</span> times differentiable and that
 <span class="math display">\[
   \operatorname{E}[X^r] = \frac{1}{i^r} \varphi_X^{(r)}(0).
 \]</span></p>
 </div>
 <div class="exercise">
-<p><span id="exr:ConditionalExpectationMixed" class="exercise"><strong>Exercise 5.55  </strong></span>A factory produces items that are defective with probability <span class="math inline">\(0.10\)</span>.
-Each item is inspected: if defective, the repair cost <span class="math inline">\(C\)</span> has a mean $100 and standard deviation $70.71; if not defective, <span class="math inline">\(C = 0\)</span>.</p>
-<ol style="list-style-type: decimal">
-<li>Find <span class="math inline">\(\operatorname{E}[C]\)</span> using the law of total expectation.</li>
-<li>Find <span class="math inline">\(\operatorname{var}[C]\)</span> using the law of total variance.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:ConditionalExpectationMixed2" class="exercise"><strong>Exercise 5.56  </strong></span>A courier company delivers parcels.
-On any given delivery attempt, the parcel is successfully delivered with probability <span class="math inline">\(0.85\)</span>.
-If unsuccessful, a redelivery fee <span class="math inline">\(F\)</span> is charged, where <span class="math inline">\(\operatorname{E}[F] = 8\)</span> and <span class="math inline">\(\operatorname{var}[F] = 25\)</span>.
-If successful, <span class="math inline">\(F = 0\)</span>.</p>
-<ol style="list-style-type: decimal">
-<li>Find <span class="math inline">\(\operatorname{E}[F]\)</span> using the law of total expectation.</li>
-<li>Find <span class="math inline">\(\operatorname{var}[F]\)</span> using the law of total variance.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:IdentifyDistMGF" class="exercise"><strong>Exercise 5.57  </strong></span>The MGF of a random variable <span class="math inline">\(X\)</span> is
+<p><span id="exr:IdentifyDistMGF" class="exercise"><strong>Exercise 5.52  </strong></span>The MGF of a random variable <span class="math inline">\(X\)</span> is
 <span class="math display">\[
   M_X(t) = \left(\frac{0.4}{1 - 0.6\exp t}\right)^3.
-\]</span>
-1. Find <span class="math inline">\(\operatorname{E}[X]\)</span> and <span class="math inline">\(\operatorname{var}[X]\)</span>.
-1. Find <span class="math inline">\(\Pr(X = 5)\)</span>.</p>
+\]</span></p>
+<ol style="list-style-type: decimal">
+<li>Find <span class="math inline">\(\operatorname{E}[X]\)</span> and <span class="math inline">\(\operatorname{var}[X]\)</span>.</li>
+<li>Find <span class="math inline">\(\Pr(X = 5)\)</span>.</li>
+</ol>
 </div>
 <div class="exercise">
-<p><span id="exr:IdentifyDistMGF2" class="exercise"><strong>Exercise 5.58  </strong></span>The MGF of a random variable <span class="math inline">\(X\)</span> is
+<p><span id="exr:IdentifyDistMGF2" class="exercise"><strong>Exercise 5.53  </strong></span>The MGF of a random variable <span class="math inline">\(X\)</span> is
 <span class="math display">\[
   M_X(t) = \frac{1}{(1 - 2t)^5}\quad\text{for $t &lt; 1/2$}.
 \]</span></p>
@@ -2414,8 +2378,8 @@ If successful, <span class="math inline">\(F = 0\)</span>.</p>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:TchebysheffApplied" class="exercise"><strong>Exercise 5.59  </strong></span>A machine fills bags of rice.
-The fill weight <span class="math inline">\(X\)</span> has mean <span class="math inline">\(\mu = 1000\,\text{g}\)</span> and standard deviation standard deviation <span class="math inline">\(\sigma = 10\,\text{g}\)</span>.</p>
+<p><span id="exr:TchebysheffApplied" class="exercise"><strong>Exercise 5.54  </strong></span>A machine fills bags of rice.
+The fill weight <span class="math inline">\(X\)</span> has mean <span class="math inline">\(\mu = 1000\,\text{g}\)</span> and standard deviation <span class="math inline">\(\sigma = 10\,\text{g}\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Use Tchebysheff’s inequality to find a lower bound for <span class="math inline">\(\Pr(970 &lt; X &lt; 1030)\)</span>.</li>
 <li>A bag is rejected if it weighs less than <span class="math inline">\(975\,\text{g}\)</span> or more than <span class="math inline">\(1025\,\text{g}\)</span>.
@@ -2423,7 +2387,7 @@ Use Tchebysheff to bound the proportion of rejected bags.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:TchebysheffApplied2" class="exercise"><strong>Exercise 5.60  </strong></span>The daily number of customer complaints <span class="math inline">\(X\)</span> at a call centre has mean <span class="math inline">\(\mu = 20\)</span> and
+<p><span id="exr:TchebysheffApplied2" class="exercise"><strong>Exercise 5.55  </strong></span>The daily number of customer complaints <span class="math inline">\(X\)</span> at a call centre has mean <span class="math inline">\(\mu = 20\)</span> and
 variance <span class="math inline">\(\sigma^2 = 16\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Use Tchebysheff’s inequality to find an upper bound for <span class="math inline">\(\Pr(|X - 20| \geq 8)\)</span>.</li>
@@ -2431,44 +2395,34 @@ variance <span class="math inline">\(\sigma^2 = 16\)</span>.</p>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:MomentsFromCGF" class="exercise"><strong>Exercise 5.61  </strong></span>The CGF of a random variable <span class="math inline">\(X\)</span> is <span class="math inline">\(K_X(t) = \mu t + \frac{1}{2}\sigma^2 t^2\)</span>.</p>
-<ol style="list-style-type: decimal">
-<li>Find all four cumulants <span class="math inline">\(\kappa_1\)</span>, <span class="math inline">\(\kappa_2\)</span>, <span class="math inline">\(\kappa_3\)</span> and <span class="math inline">\(\kappa_4\)</span>.</li>
-<li>Hence find the skewness and excess kurtosis of <span class="math inline">\(X\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:MomentsFromCGF2" class="exercise"><strong>Exercise 5.62  </strong></span>The CGF of a random variable <span class="math inline">\(X\)</span> is <span class="math inline">\(K_X(t) = \lambda(\exp t - 1)\)</span>.</p>
+<p><span id="exr:MomentsFromCGF" class="exercise"><strong>Exercise 5.56  </strong></span>The CGF of a random variable <span class="math inline">\(X\)</span> is <span class="math inline">\(K_X(t) = \mu t + \frac{1}{2}\sigma^2 t^2\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>Find the first four cumulants <span class="math inline">\(\kappa_1\)</span>, <span class="math inline">\(\kappa_2\)</span>, <span class="math inline">\(\kappa_3\)</span> and <span class="math inline">\(\kappa_4\)</span>.</li>
 <li>Hence find the skewness and excess kurtosis of <span class="math inline">\(X\)</span>.</li>
-<li>Identify the distribution of <span class="math inline">\(X\)</span>, and verify your answers using known properties of that distribution.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:Jensen1" class="exercise"><strong>Exercise 5.63  </strong></span>Let <span class="math inline">\(X\)</span> be a positive random variable with <span class="math inline">\(\operatorname{E}[X] = \mu\)</span>.</p>
+<p><span id="exr:Jensen1" class="exercise"><strong>Exercise 5.57  </strong></span>Let <span class="math inline">\(X\)</span> be a positive random variable with <span class="math inline">\(\operatorname{E}[X] = \mu\)</span>.</p>
 <ol style="list-style-type: decimal">
 <li>State whether <span class="math inline">\(g(x) = \log x\)</span> is convex or concave for <span class="math inline">\(x &gt; 0\)</span>, justifying your answer.</li>
-<li>Hence show that
-<span class="math display">\[
-  \operatorname{E}[\log X] \leq \log \mu.
-\]</span>
-</li>
-<li>Let <span class="math inline">\(X \sim \operatorname{Exponential}(\lambda)\)</span>.
-Verify the inequality in Part 2 directly by computing <span class="math inline">\(\operatorname{E}[\log X]\)</span> and <span class="math inline">\(\log(\operatorname{E}[X])\)</span> and confirming the correct relationship holds.</li>
+<li>Hence show that <span class="math inline">\(\operatorname{E}[\log X] \leq \log \mu\)</span>.</li>
+<li>Suppose <span class="math inline">\(X\)</span> has the PDF <span class="math inline">\(f_X(x) = 2x\)</span> for <span class="math inline">\(0 &lt; x &lt; 1\)</span>.
+Compute <span class="math inline">\(\operatorname{E}[\log X]\)</span> and <span class="math inline">\(\log(\operatorname{E}[X])\)</span>, and confirm that the inequality in Part 2 holds.</li>
+<li>For the same random variable <span class="math inline">\(X\)</span>, use Jensen’s inequality to decide whether <span class="math inline">\(\operatorname{E}[1/X]\)</span> is larger or smaller than <span class="math inline">\(1/\operatorname{E}[X]\)</span>.
+Then compute both quantities to confirm your answer.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:Jensen2" class="exercise"><strong>Exercise 5.64  </strong></span>Let <span class="math inline">\(X\)</span> be a random variable with mean <span class="math inline">\(\mu\)</span> and let <span class="math inline">\(M_X(t) = \operatorname{E}[\exp(tX)]\)</span> be its moment generating function, which is assumed to exist.</p>
+<p><span id="exr:Jensen2" class="exercise"><strong>Exercise 5.58  </strong></span>Let <span class="math inline">\(X\)</span> be a random variable with mean <span class="math inline">\(\mu\)</span> and let <span class="math inline">\(M_X(t) = \operatorname{E}[\exp(tX)]\)</span> be its moment generating function, which is assumed to exist.</p>
 <ol style="list-style-type: decimal">
-<li>Show, using Jensen’s inequality, that <span class="math inline">\(M_X(t) \geq \exp(t\mu)\)</span> for all <span class="math inline">\(t\)</span>, with equality if and only if <span class="math inline">\(X\)</span> is degenerate.</li>
+<li>Show, using Jensen’s inequality, that <span class="math inline">\(M_X(t) \geq \exp(t\mu)\)</span> for all <span class="math inline">\(t\)</span> where <span class="math inline">\(M_X(t)\)</span> exists, with equality for some <span class="math inline">\(t \ne 0\)</span> if and only if <span class="math inline">\(X\)</span> is degenerate.</li>
 <li>Hence show that <span class="math inline">\(\log M_X(t) \geq t\mu\)</span>.</li>
 <li>The <em>cumulant generating function</em> is defined as <span class="math inline">\(K_X(t) = \log M_X(t)\)</span>.
 Show that <span class="math inline">\(K_X'(0) = \mu\)</span>, and interpret the result of Part 2 as a statement about <span class="math inline">\(K_X(t)\)</span>.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:SimHiking" class="exercise"><strong>Exercise 5.65  </strong></span>Five hikers are walking together.
+<p><span id="exr:SimHiking" class="exercise"><strong>Exercise 5.59  </strong></span>Five hikers are walking together.
 Since they stay together as a group, their walking speed is determined by the slowest hiker.
 The walking speed (km/h) of each hiker has the following distribution:</p>
 <div class="inline-table"><table class="table table-sm">
@@ -2508,7 +2462,7 @@ Use a simulation of <span class="math inline">\(10\,000\)</span> hiking groups t
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:SimHospitalBeds" class="exercise"><strong>Exercise 5.66  </strong></span>A small hospital ward has 20 beds.
+<p><span id="exr:SimHospitalBeds" class="exercise"><strong>Exercise 5.60  </strong></span>A small hospital ward has 20 beds.
 Each morning, the number of new patients admitted is a random variable with the following distribution:</p>
 <div class="inline-table"><table class="table table-sm">
 <thead><tr class="header">
@@ -2544,6 +2498,7 @@ Each morning, the number of new patients admitted is a random variable with the 
 </table></div>
 <p>Every patient currently in the ward has a <span class="math inline">\(0.15\)</span> probability of being discharged that day, independently of every other patient.
 If there are no empty beds, arriving patients are turned away.
+Discharges occur <em>before</em> the day’s new admissions.
 Initially, the ward contains <span class="math inline">\(10\)</span> patients.</p>
 <p>Use a simulation of <span class="math inline">\(365\)</span> days to estimate:</p>
 <ol style="list-style-type: decimal">
@@ -2586,7 +2541,7 @@ Initially, the ward contains <span class="math inline">\(10\)</span> patients.<
 <li><a class="nav-link" href="#MGFIntroduction"><span class="header-section-number">5.7.1</span> Introduction</a></li>
 <li><a class="nav-link" href="#MGFDefinition"><span class="header-section-number">5.7.2</span> Definition</a></li>
 <li><a class="nav-link" href="#MGFMoments"><span class="header-section-number">5.7.3</span> Using the MGF to generate moments</a></li>
-<li><a class="nav-link" href="#some-useful-results"><span class="header-section-number">5.7.4</span> Some useful results</a></li>
+<li><a class="nav-link" href="#MGFSomeUsefulResults"><span class="header-section-number">5.7.4</span> Some useful results</a></li>
 <li><a class="nav-link" href="#DistributionFromMGF"><span class="header-section-number">5.7.5</span> Recovering the distribution from the MGF</a></li>
 </ul>
 </li>
