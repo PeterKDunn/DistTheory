@@ -739,7 +739,7 @@ colnames(BombTable) <- c("Hits",
                          "with that many hits",
                          "Empirical proportion",
                          "Poisson proportion")
-BombTable[, 1] <- c(as.character(0:6), "7+")
+BombTable[, 1] <- 0:7
 BombTable[, 2] <- c(229,
                     211,
                     93,
@@ -755,6 +755,13 @@ BombTable[, 4] <- dpois(0:7,
                         lambda = lambda )
 BombTable[, 4] <- round( BombTable[, 4], 4)
 BombTable[ 8, 4] <- 1 - sum( BombTable[1:7, 4])
+
+# For display: label the last row "7+" and show four decimal places
+BombTable <- data.frame(Hits      = c(0:6, "7+"),
+                        Squares   = BombTable[, 2],
+                        Empirical = sprintf("%.4f", BombTable[, 3]),
+                        Poisson   = sprintf("%.4f", BombTable[, 4]))
+
 
 BombTable.caption <- "The number of flying bomb hits on London during World War II in a $144$\\ square kilometre area of South London. The proportion of the $576$\\ grid squares receiving $0, 1, ...$ hits was also computed. The empirical and Poisson probabilities are shown. The Poisson distribution fits the data well."
 
@@ -1252,7 +1259,17 @@ For the first property, use integration by parts with $u = x^{r}$ and $dv = \exp
 \end{align*}
 The boundary term is zero at $\infty$ because $\exp(-x)$ decays faster than any power of $x$ grows, and zero at $x = 0$ because $r > 0$.
 
-Property\ 2 ???
+For the second property, substitute $x = t^2$ (so that $dx = 2t\,dt$):
+$$
+   \Gamma(1/2)
+   = \int_0^\infty x^{-1/2}\exp(-x)\,dx
+   = \int_0^\infty \frac{1}{t}\exp(-t^2)\,2t\,dt
+   = 2\int_0^\infty \exp(-t^2)\,dt
+   = \int_{-\infty}^\infty \exp(-t^2)\,dt
+   = \sqrt{\pi},
+$$
+since $\exp(-t^2)$ is an even function, and using the standard result $\int_{-\infty}^\infty \exp(-t^2)\,dt = \sqrt{\pi}$ (Exercise\ \@ref(exr:GaussianIntegral)).
+
 Property\ 3 follows from Property\ 1: $\Gamma(r) = \Gamma(r + 1)/r$, and $\Gamma(r + 1) \to \Gamma(1) = 1$ as $r \to 0^+$ (by continuity), so $\Gamma(r) \sim 1/r \to \infty$.
 
 For the fourth property, $\Gamma(1) = \int_0^\infty \exp(-x)\,dx = 1$.
@@ -2024,7 +2041,10 @@ round(1 - ppois(20, lambda = lambda)^8, 3)
 ```
 
 
-```{r echo=FALSE, fig.cap="Left: the empirical probability mass functions from the call center modelling: the number of calls per hour. Right: the empirical density of the handling time per hour.", out.width='100%', fig.width=8, fig.height=4, fig.align="center" }
+The empirical distributions of the number of calls per hour, and of the total handling time per hour, are shown in Fig.\ \@ref(fig:CallCentreSim).
+
+
+```{r CallCentreSim, echo=FALSE, fig.cap="Left: the empirical probability mass function of the number of calls per hour, from the call centre simulation. Right: the empirical density of the total handling time per hour.", out.width='100%', fig.width=8, fig.height=4, fig.align="center"}
 par(mfrow = c(1, 2))
 barplot(table(n_calls) / n,
         main   = "Calls per hour",
@@ -2505,6 +2525,15 @@ Derive the probability mass function for the truncated Poisson distribution, as 
 
 :::{.exercise #GammaSpecificValues}
 Using Def.\ \@ref(def:GammaFunction) and Theorem\ \@ref(thm:GammaFunctionProperties), show that $\Gamma(1) = \Gamma(2) = 1$.
+:::
+
+
+:::{.exercise #GaussianIntegral}
+Let $I = \int_{-\infty}^{\infty} \exp(-t^2)\,dt$.
+
+1. Explain why $I^2 = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} \exp\{-(s^2 + t^2)\}\,ds\,dt$.
+2. Change to polar coordinates ($s = \rho\cos\theta$, $t = \rho\sin\theta$, so that $ds\,dt = \rho\,d\rho\,d\theta$) to show that $I^2 = \pi$.
+3. Hence show that $\Gamma(1/2) = \sqrt{\pi}$.
 :::
 
 
