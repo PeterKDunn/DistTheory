@@ -137,7 +137,7 @@ If $X\sim\text{CUnif}(a,b)$ then
 4. The median is $(a + b)/2$.
 
 ::::{.proof}
-These proofs are left as exercises.
+These proofs are left as an exercise (Ex.\ \@ref(exr:ContUniformPropertiesProof)).
 ::::
 :::
 
@@ -217,7 +217,8 @@ lines( x = c(2, 3),
 
 The continuous uniform distribution is rarely useful by itself, but forms the foundation for other distributions in statistics.
 
-:::{.example #ContinuousUniform name=""}
+
+:::{.example #ContinuousUniformAlert name="Continuous uniform: an alert system"}
 Suppose an environmental sensor measures noise levels continuously on a standardised scale from\ $0$ to\ $10$ decibels above ambient background. 
 In an ideal environment, the noise fluctuation $X$ is modeled as a continuous uniform random variable $X \sim \text{CUniform}(0, 10)$, such that
 $$
@@ -287,8 +288,13 @@ In drawing the graph of the normal PDF, note that
 4. $f_X''(x) = 0$ when $x = \mu \pm \sigma$ (points of inflection).
 
 
-The proof that $\displaystyle \int^\infty_{-\infty} f_X(x)\,dx = 1$ is not obvious so will not be given.
-The proof relies on first squaring the integral and then changing to polar coordinates.
+To show that $\int^\infty_{-\infty} f_X(x)\,dx = 1$, substitute $t = (x - \mu)/(\sigma\sqrt{2})$, so that $dx = \sigma\sqrt{2}\,dt$:
+$$
+   \int^\infty_{-\infty} f_X(x)\,dx 
+   = \frac{1}{\sqrt{\pi}} \int^\infty_{-\infty} \exp(-t^2)\,dt
+   = 1,
+$$
+using $\int^\infty_{-\infty} \exp(-t^2)\,dt = \sqrt{\pi}$ (Exercise\ \@ref(exr:GaussianIntegral)).
 
 
 :::{.definition #NormalDF name="Normal distribution: distribution function"}
@@ -297,7 +303,7 @@ For a random variable\ $X$ with the normal distribution given in Eq.\ \@ref(eq:N
   F_X(x; \mu, \sigma^2) 
   &= \frac{1}{\sigma \sqrt{2\pi}} 
     \int_{-\infty}^x 
-    \exp\left\{\frac{(t - \mu)^2}{2\sigma^2}\right\}\, dt\\
+    \exp\left\{-\frac{(t - \mu)^2}{2\sigma^2}\right\}\, dt\\
   &= \frac{1}{2} 
     \left\{1 + \operatorname{erf} \left( \frac{x - \mu}{\sigma {\sqrt{2}} }\right)\right\}
 \end{align*}
@@ -378,23 +384,22 @@ a result which proves useful in many contexts (as in the proof of the second sta
 
 
 :::{.definition #StandardNormalDF name="Standard normal distribution: distribution function"}
-For a random variable\ $X$ with the standard normal distribution given in Eq.\ \@ref(eq:StandardNormalPMF), the distribution function is
+For a random variable\ $Z$ with the standard normal distribution given in Eq.\ \@ref(eq:StandardNormalPMF), the distribution function is
 \begin{align}
-  F_X(x)
-  &= \frac{1}{2} 
-     \left\{1 + \operatorname{erf} \left( \frac {x}{\sqrt{2}} \right)\right\}\nonumber\\
+  F_Z(z)
   &= \int_{-\infty}^z \frac{1}{\sqrt{2\pi}} \exp\left\{ -\frac{t^2}{2}\right\}\, dt\nonumber \\
-  &=  \Phi(z)
+  &= \frac{1}{2} 
+     \left\{1 + \operatorname{erf} \left( \frac {z}{\sqrt{2}} \right)\right\}\nonumber\\
+  &=  \Phi(z),
   (\#eq:PhiFunction)
 \end{align}
-where $\operatorname{erf}(\cdot)$ is the *error function* \@ref(eq:ErrorFunction).\index{Error function}
+where $\operatorname{erf}(\cdot)$ is the *error function* (Eq.\ \@ref(eq:ErrorFunction)).\index{Error function}
 :::
 
 ::: {.notationBox .notation data-latex="{iconmonstr-infinity-8-240.png}"}
 The density and distribution functions for the standard normal distribution are used so often that they have their own notation.
 The density function is denoted $\phi(\cdot)$, and the distribution function is denoted $\Phi(\cdot)$.\index{Standard normal distribution!density function}\index{Standard normal distribution!distribution function}
-Then, the density function a normal distribution with mean\ $\mu$ and standard deviation\ $\sigma$ is  $\phi\big( (x - \mu)/\sigma\big)$, and the corresponding distribution function  is $\Phi\big( (x - \mu)/\sigma\big)$.
-
+Then, the density function of a normal distribution with mean\ $\mu$ and standard deviation\ $\sigma$ is $\frac{1}{\sigma}\phi\big( (x - \mu)/\sigma\big)$, and the corresponding distribution function is $\Phi\big( (x - \mu)/\sigma\big)$.
 **Note:** $\displaystyle\frac{d}{dx} \Phi(x) = \phi(x)$.
 :::
 
@@ -421,17 +426,17 @@ For the expected value:
     &= \int^\infty_{-\infty} -\frac{d}{dz} \left(\exp\left\{-\frac{1}{2}z^2\right\} \right)\, dz\\
     &= \left[ -\exp\left\{-\frac{1}{2}z^2\right\}\right]^\infty_{-\infty} = 0,
 \end{align*}
-since the integrand is symmetric about\ $0$.
+since $\exp\{-z^2/2\}\to 0$ as $z\to\pm\infty$.
 
 For the variance, first see that $\operatorname{var}[Z] = \operatorname{E}[Z^2] - \operatorname{E}[Z]^2 = \operatorname{E}[Z^2]$ since $\operatorname{E}[Z] = 0$.
 So:
 $$
-   \operatorname{var}[X] = \operatorname{E}[Z^2]
+   \operatorname{var}[Z] = \operatorname{E}[Z^2]
    = \frac {1}{\sqrt{2\pi}}\int^\infty_{-\infty}z^2\, \exp\left(-\frac{1}{2}z^2\right)\,dz.
 $$
-To integrate by parts (i.e., $\int u\,dv = uv - \int v\, du$), set $u = z$ (so that $du = 1$)\index{Integration by parts} and set
+To integrate by parts (i.e., $\int u\,dv = uv - \int v\, du$), set $u = z$ (so that $du = dz$)\index{Integration by parts} and set
 $$
-   dv = z\exp\left(-\frac{1}{2}z^2\right)
+   dv = z\exp\left(-\frac{1}{2}z^2\right)\,dz
    \quad\text{so that}\quad
    v = -\exp\left(-\frac{1}{2}z^2\right).
 $$
@@ -490,8 +495,9 @@ $$
 $$
 However, $\operatorname{E}\big[\exp(t\sigma Z)\big] = M_Z(t\sigma) = \exp\left\{\frac{1}{2}(\sigma t)^2\right\}$ so
 $$
-   M_Z(t) = \displaystyle \exp\left(\frac{t^2}{2}\right).
+   M_X(t) = \displaystyle \exp\left(\mu t + \frac{\sigma^2 t^2}{2}\right).
 $$
+The median and mode are both\ $\mu$, since the PDF is symmetric about\ $\mu$ and has its maximum there.
 \index{Standard normal distribution|)}
 
 
@@ -503,9 +509,9 @@ The probability $\Pr(a < X \le b)$ where $X\sim N(\mu, \sigma^2)$ can be written
 $$
    \Pr(a < X \le b) = F_X(b) - F_X(a).
 $$
-where\ $F_X(x)$ is the distribution function in Def. \@ref(def:StandardNormalDF).
+where\ $F_X(x)$ is the distribution function in Def.\ \@ref(def:NormalDF).
 The integral in the distribution function cannot be written in terms of standard functions and in general must be evaluated for a particular\ $x$ numerically (e.g., using Simpson's rule or similar).
-However, all statistical packages have built-in procedures to evaluate\ $F_X(x)$ for any\ $z$ (such as `pnorm()` in **R**).
+However, all statistical packages have built-in procedures to evaluate\ $F_X(x)$ for any\ $x$ (such as `pnorm()` in **R**).
 
 Also, since any normal distribution can be transformed into a standard normal distribution,\index{Standard normal distribution} we can write
 $$
@@ -517,7 +523,7 @@ and hence the probability is
 $$
    \Pr( z_1 < Z \le z_2) = \Phi(z_2) - \Phi(z_1),
 $$
-where $\Phi(z)$ is the distribution function for the standard normal distribution, as in Eq.\ \@ref(eq:ErrorFunction).
+where $\Phi(z)$ is the distribution function for the standard normal distribution, as in Eq.\ \@ref(eq:PhiFunction).
 
 The process of converting a value\ $x$ into $z$ using $z = (x - \mu)/\sigma$ is called *standardising*.\index{Normal distribution!standardising}
 Tables of $\Phi(z)$ (or sometimes $1 - \Phi(z)$) are commonly available.
@@ -525,7 +531,7 @@ These tables can be used to compute any probabilities associated with the normal
 Of course, **R** can be used too.
 
 In addition, the tables are often used in the reverse sense, where the probability of an event is given and the value of the random variable is sought.
-In these case, the tables are used 'backwards'; the appropriate area is found in the body of the table and the corresponding $z$-value found in the table margins.
+In these cases, the tables are used 'backwards'; the appropriate area is found in the body of the table and the corresponding $z$-value found in the table margins.
 In **R**, the function `qnorm()` is used.
 This $z$-value is then converted to a value of the original random variable using
 \begin{equation}
@@ -578,7 +584,7 @@ So the answers are, respectively:
 1. `r round( 1 - pnorm(1.5, mean = 1.15, sd = 0.2), 3) * 100`%;
 1. `r round( pnorm(1, mean = 1.15, sd = 0.2), 3) * 100`%;
 1. `r round( pnorm(1.5, mean = 1.15, sd = 0.2) - pnorm(1, mean = 1.15, sd = 0.2), 3) * 100`%;
-1. `r round( qnorm(0.10, mean= 1.15, sd = 0.2), 3)` m/s;
+1. `r round( qnorm(0.15, mean= 1.15, sd = 0.2), 3)`m/s;
 1. `r round( qnorm(0.95, mean = 1.15, sd = 0.2), 3)`m/s.
 :::
 
@@ -660,7 +666,7 @@ title(main = "Quickest 5%")
 shadeNormal(out$x, 
             out$y,
             hi = 100, 
-            lo = qnorm(0.90, mean= 1.15, sd = 0.2),
+            lo = qnorm(0.95, mean= 1.15, sd = 0.2),
             col = ColourOpaque)
 
 ```
@@ -699,7 +705,7 @@ In Sect.\ \@ref(BinomialDistribution), the binomial distribution was considered.
 Sometimes using the binomial distribution is tedious; consider a binomial random variable\ $X$ where $n = 1000$, $p = 0.45$ and $\Pr(X > 650)$ is sought: we would calculate $\Pr(X = 651) + \Pr(X = 652) + \cdots + \Pr(X = 1000)$. 
 
 However, sometimes the normal distribution can be used to *approximate* binomial probabilities.
-For certain parameter values, the binomial pf starts to take on a normal distribution shape (Fig.\ \@ref(fig:NormalApprox)).
+For certain parameter values, the binomial PMF starts to take on a normal distribution shape (Fig.\ \@ref(fig:NormalApprox)).
 
 When is the binomial probability function close enough to use the normal approximation?
 There is no definitive answer; a common guideline suggests that if *both* $np \ge 5$ *and* $n(1 - p) \ge 5$ the approximation is satisfactory.
@@ -781,13 +787,13 @@ What is the probability that **$35$\ or more** of the group will survive beyond 
 
 First see that the situation is binomial; if\ $X$ is the number of mice from the group of\ $100$ that survive, then $X \sim \text{Bin}(100, 0.3)$.
 This could be *approximated* by the normal distribution $Y\sim N(30, 21)$, where the variance is $np(1 - p) = 100\times 0.3\times 0.7 = 21$.
-Both $np = 30$ and $n(1 - p) = 70$ are much larger than\ $5$, so this approximation is expected to adequate.
+Both $np = 30$ and $n(1 - p) = 70$ are much larger than\ $5$, so this approximation is expected to be adequate.
 
 Figure\ \@ref(fig:ContCorrBoxes) shows the upper tail of the distribution near $X = 35$:
-using the normal approximation from $Y = 35$, only *half* of the original bar in the binomial pf is included.
+using the normal approximation from $Y = 35$, only *half* of the original bar in the binomial PMF is included.
 However, since the number of mice is discrete, we want the *entire* bar corresponding to $X = 35$.
 So to compute the correct answer, the normal distribution must be evaluated for $\Pr(Y > 34.5)$.
-This change from $Y \ge 34.5$ to $Y > 34.5$ is called using the *continuity correction*.
+This change from $Y > 35$ to $Y > 34.5$ is called using the *continuity correction*.
 
 The exact answer (using the binomial distribution) is\ $0.1629$ (rounded to four decimal places).
 Using the normal distribution *with* the continuity correction gives the answer as\ $0.1631$; using the normal distribution *without* the continuity correction, the answer is\ $0.1376$.
@@ -795,7 +801,7 @@ The solution is more accurate, as expected, using the continuity correction.
 :::
 
 
-```{r BinomialCC, echo=TRUE, fig.width=4, fig.height=3.5, fig.cap="The continuity correction used with the binomial distribution."}
+```{r BinomialCC, echo=TRUE}
 # Exact
 ExactP <- sum( dbinom(x = 35:100,
                       size = 100,
@@ -811,10 +817,10 @@ NormalP <- 1 - pnorm(35,
 ContCorrP <- 1 - pnorm(34.5, 
                        mean = 30,
                        sd = sqrt(21))
-cat("Exact:" = round(ExactP, 6), "\n") # \n means "new line" 
-cat("Exact (alt):" = round(ExactP2, 6), "\n")
-cat("Normal approx:" = round(NormalP, 6), "\n")
-cat("With correction:" = round(ContCorrP, 6), "\n")
+cat("Exact:", round(ExactP, 6), "\n") # \n means "new line" 
+cat("Exact (alt):", round(ExactP2, 6), "\n")
+cat("Normal approx:", round(NormalP, 6), "\n")
+cat("With correction:", round(ContCorrP, 6), "\n")
 ```
 
 
@@ -938,139 +944,59 @@ You should understand how the concept of the continuity correction has been appl
 ```{r ContCorrectionTable, echo=FALSE}
 CCTable.caption <- "Some events and their probabilities for the die-rolling example, computed using the binomial distribution (exact) and the normal approximation using the continuity correction. The accuracy of the approximation is generally very good."
 
-prob <- 1/6
-n <- 100
-mn <- n * prob
+prob  <- 1/6
+n     <- 100
+mn    <- n * prob
 stdev <- sqrt( n * prob * (1 - prob) )
 
-CCTable <- array( "",
-                  dim = c(6, 5) )
-colnames(CCTable) <- c("Event (binomial)",
-                       "Prob (binomial)",
-                       " ",  # Spacer
-                       "Event (normal)",
-                       "Prob (normal)")
-
-CCTable[1, ] <- c("$\\Pr(X \\lt 10)$",
-                  sprintf("%.4f", pbinom(9, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 9.5)$",
-                  sprintf("%.4f", pnorm(10, mean = mn, sd = stdev)) )
-CCTable[2, ] <- c("$\\Pr(X \\le 15)$",
-                  sprintf("%.4f", pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 15.5)$",
-                  sprintf("%.4f",  pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[3, ] <- c("$\\Pr(X \\gt 17)$",
-                  sprintf("%.4f", 1 - pbinom(17, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\gt 17.5)$",
-                  sprintf("%.4f",  1 - pnorm(17.5, mean = mn, sd = stdev)) )
-
-CCTable[4, ] <- c("$\\Pr(X \\ge 21)$",
-                  sprintf("%.4f", 1 - pbinom(20, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\gt 20.5)$",
-                  sprintf("%.4f",  1 - pnorm(20.5, mean = mn, sd = stdev)) )
-
-CCTable[5, ] <- c("$\\Pr(15 \\lt X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(15.5 \\lt Y \\lt 17.5)$",
-                  sprintf("%.4f", pnorm(16.5, mean = mn, sd = stdev) - pnorm(15.5, mean = mn, sd = stdev)) )
-CCTable[6, ] <- c("$\\Pr(15 \\le X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(14, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(14.5 \\lt Y \\lt 17.5)$",
-                  sprintf("%.4f", pnorm(16.5, mean = mn, sd = stdev) - pnorm(14.5, mean = mn, sd = stdev)) )
+CCTable <- data.frame(
+  Event_bin  = c("$\\Pr(X < 10)$", "$\\Pr(X \\le 15)$", "$\\Pr(X > 17)$",
+                 "$\\Pr(X \\ge 21)$", "$\\Pr(15 < X \\le 17)$", "$\\Pr(15 \\le X \\le 17)$"),
+  Prob_bin   = sprintf("%.4f", c(pbinom(9, n, prob),
+                                 pbinom(15, n, prob),
+                                 1 - pbinom(17, n, prob),
+                                 1 - pbinom(20, n, prob),
+                                 pbinom(17, n, prob) - pbinom(15, n, prob),
+                                 pbinom(17, n, prob) - pbinom(14, n, prob))),
+  Spacer     = "",
+  Event_norm = c("$\\Pr(Y < 9.5)$", "$\\Pr(Y < 15.5)$", "$\\Pr(Y > 17.5)$",
+                 "$\\Pr(Y > 20.5)$", "$\\Pr(15.5 < Y < 17.5)$", "$\\Pr(14.5 < Y < 17.5)$"),
+  Prob_norm  = sprintf("%.4f", c(pnorm(9.5, mn, stdev),
+                                 pnorm(15.5, mn, stdev),
+                                 1 - pnorm(17.5, mn, stdev),
+                                 1 - pnorm(20.5, mn, stdev),
+                                 pnorm(17.5, mn, stdev) - pnorm(15.5, mn, stdev),
+                                 pnorm(17.5, mn, stdev) - pnorm(14.5, mn, stdev))) )
+CC.colnames <- c("Event (binomial)", "Prob (binomial)", " ",
+                 "Event (normal)", "Prob (normal)")
 
 if( knitr::is_latex_output() ) {
-CCTable[1, ] <- c("$\\Pr(X < 10)$",
-                  sprintf("%.4f", pbinom(9, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y < 9.5)$",
-                  sprintf("%.4f",  pnorm(10, mean = mn, sd = stdev)) )
-CCTable[2, ] <- c("$\\Pr(X \\le 15)$",
-                  sprintf("%.4f", pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y < 15.5)$",
-                  sprintf("%.4f",  pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[3, ] <- c("$\\Pr(X > 17)$",
-                  sprintf("%.4f", 1 - pbinom(17, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y > 17.5)$",
-                  sprintf("%.4f",  1 - pnorm(17.5, mean = mn, sd = stdev)) )
-
-CCTable[4, ] <- c("$\\Pr(X \\ge 21)$",
-                  sprintf("%.4f", 1 - pbinom(20, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y > 20.5)$",
-                  sprintf("%.4f", 1 - pnorm(20.5, mean = mn, sd = stdev)) )
-
-CCTable[5, ] <- c("$\\Pr(15 < X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(15.5 < Y < 17.5)$",
-                  sprintf("%.4f",  pnorm(17.5, mean = mn, sd = stdev) - pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[6, ] <- c("$\\Pr(15 \\le X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(14, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(14.5 < Y < 17.5)$",
-                  sprintf("%.4f",  pnorm(17.5, mean = mn, sd = stdev) - pnorm(14.5, mean = mn, sd = stdev)) )
   knitr::kable(CCTable,
                format = "latex",
                booktabs = TRUE,
                align = "r",
-               longtable = FALSE,                
+               longtable = FALSE,
                escape = FALSE,
                linesep = c("", "", "\\addlinespace"),
+               col.names = CC.colnames,
                caption = CCTable.caption) %>%
     kable_styling(font_size = 10) %>%
-    row_spec(0, bold = TRUE) 
+    row_spec(0, bold = TRUE)
 }
 if( knitr::is_html_output() ) {
-CCTable[1, ] <- c("$\\Pr(X \\lt 10)$",
-                  sprintf("%.4f", pbinom(9, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 9.5)$",
-                  sprintf("%.4f",  pnorm(10, mean = mn, sd = stdev)) )
-CCTable[2, ] <- c("$\\Pr(X \\le 15)$",
-                  sprintf("%.4f", pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 15.5)$",
-                  sprintf("%.4f", pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[3, ] <- c("$\\Pr(X \\gt 17)$",
-                  sprintf("%.4f", 1 - pbinom(17, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\gt 17.5)$",
-                  sprintf("%.4f", 1 - pnorm(17.5, mean = mn, sd = stdev)) )
-
-CCTable[4, ] <- c("$\\Pr(X \\ge 21)$",
-                  sprintf("%.4f", (1 - pbinom(20, prob = prob, size = n))),
-                  "",
-                  "$\\Pr(Y \\gt 20.5)$",
-                  sprintf("%.4f", 1 - pnorm(20.5, mean = mn, sd = stdev)) )
-
-CCTable[5, ] <- c("$\\Pr(15 \\lt X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - 
-                          pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(15.5 \\lt Y \\lt 17.5)$",
-                  sprintf("%.4f", pnorm(17.5, mean = mn, sd = stdev) - 
-                           pnorm(15.5, mean = mn, sd = stdev)) )
-
+  # HTML/MathJax: avoid "<" and ">" becoming "&lt;" and "&gt;"
+  CCTable[] <- lapply(CCTable, function(col) {
+                  col <- gsub("<", "\\lt ", col, fixed = TRUE)
+                  gsub(">", "\\gt ", col, fixed = TRUE) })
   knitr::kable(CCTable,
-               escape = TRUE,
                format = "html",
                booktabs = TRUE,
                align = "r",
-               longtable = FALSE,                
+               longtable = FALSE,
+               escape = FALSE,
+               col.names = CC.colnames,
                caption = CCTable.caption) %>%
-    row_spec(0, bold = TRUE) 
+    row_spec(0, bold = TRUE)
 }
 ```
 \index{Normal distribution|)}
@@ -1210,7 +1136,7 @@ If $X\sim\text{Exp}(\beta)$ then
 4. The median is\ $\beta\log 2$.
 
 ::::{.proof}
-The proofs are left as an exercise.
+Results 1--3 follow from Theorem\ \@ref(thm:GammaProperties) with $\alpha = 1$; the median follows from solving $F_X(x) = 1/2$.
 ::::
 :::
 
@@ -1332,7 +1258,7 @@ This is called the *memoryless property* of the exponential distribution.
 
 :::{.example #Memoryless name="Memoryless property of exponential distribution"}
 Suppose the lifespan of component\ $A$ is modelled by an exponential distribution with mean $12$\ months.
-Then, $T \sim \text{Exp}(\beta = 6)$.
+Then, $T \sim \text{Exp}(\beta = 12)$.
 
 The probability that component\ $A$ fails in less than $6$\ months is
 $$
@@ -1493,7 +1419,7 @@ $$
      \underbrace{\int_0^{\infty}\frac{\exp(-x/\beta) x^{(\alpha + 1) - 1}}{\beta^{\alpha + 1}\Gamma(\alpha + 1)} \, dx}_{= 1}
    = \alpha\beta.
 $$
-This result follows from using Eq.\ \@ref(eq:GammaStd) and Theorem\ \@ref(thm:GammaProperties)
+This result follows from Eq.\ \@ref(eq:GammaStd) and $\Gamma(\alpha + 1) = \alpha\,\Gamma(\alpha)$ (Theorem\ \@ref(thm:GammaFunctionProperties)).
 $$
    \operatorname{E}[X^2]
    = \int_0^{\infty}x^2\,  f_X(x) \, dx 
@@ -1516,7 +1442,7 @@ Also:
    &= \int_0^{\infty}\exp(tx) \frac{\exp(-x/\beta) x^{\alpha - 1}}{\beta^{\alpha} \Gamma(\alpha)} \, dx\\
    &= \int_0^{\infty} \frac{\exp\{-x(1 - \beta t)/\beta\}x^{\alpha - 1}}{\beta^{\alpha}\Gamma(\alpha)} \, dx\\
    &= \int_0^{\infty} \frac{\exp(-z) z^{\alpha - 1}}{\Gamma(\alpha)(1 - \beta t)^{\alpha - 1}} \, \frac{dz} {1 - \beta t}, 
-      \text{putting $z = x(1 - \beta t)/\beta$}\\ 
+      \text{putting $z = x(1 - \beta t)/\beta$, for $t < 1/\beta$}\\ 
    &= (1 - \beta t)^{-\alpha},
 \end{align*}
 since the integral remaining is\ $1$.
@@ -1919,7 +1845,7 @@ The beta distribution is useful in these situations.
 A random variable\ $X$ with probability density function
 \begin{equation*}
    f_X(x; m, n)
-   = \frac{x ^ {m - 1}(1 - x)^{n - 1}}{B(m, n)} \quad \text{for $0\leq x \leq 1$ and $m > 0$, $n > 0$},
+   = \frac{x ^ {m - 1}(1 - x)^{n - 1}}{B(m, n)} \quad \text{for $0 < x < 1$ and $m > 0$, $n > 0$},
 \end{equation*}
 and $B(m, n)$ is the *beta function*\index{Beta function}
 \begin{align}
@@ -1975,7 +1901,9 @@ Then
    &= B(n, m).
 \end{align*}
 
-For the second, put $x = \sin^2\theta$, and so $dx = 2\sin\theta\cos\theta\,d\theta$, in Eq.\ \@ref(eq:BetaFunction).
+For the second, $B(1, 1) = \int_0^1 x^0 (1 - x)^0\,dx = \int_0^1 dx = 1$.
+
+For the third, put $x = \sin^2\theta$, and so $dx = 2\sin\theta\cos\theta\,d\theta$, in Eq.\ \@ref(eq:BetaFunction).
 We have
 $$
    B(m, n) = 2 \int_0^{\pi/2} \sin^{2m - 1}\theta \cos ^{2n - 1}\theta\,d\theta.
@@ -1985,8 +1913,7 @@ $$
    B\left(\frac{1}{2}, \frac{1}{2}\right) = 2\int_0^{\pi/2} d\theta = \pi.
 $$
 
-For the third, note that $\Gamma(1/2) = \sqrt{\pi}$ from Theorem \@ref(thm:GammaProperties).
-Further, since $\Gamma(1) = 0! = 1$, the results follows.
+(Alternatively, $B(\frac{1}{2}, \frac{1}{2}) = \Gamma(\frac{1}{2})^2/\Gamma(1) = \pi$, using $\Gamma(1/2) = \sqrt{\pi}$ from Theorem\ \@ref(thm:GammaFunctionProperties).)
 ::::
 :::
 
@@ -2039,7 +1966,7 @@ $$
 Any mode\ $\theta$ of the distribution for which $0 < \theta < 1$ will satisfy $f'_X(\theta) = 0$. 
 From the definition we see that for $m, n>1$ and $0 < x < 1$,
 $$
-   f'_X(x) = (m - 1)x^{m - 2} (1 - x)^{n - 1} - (n - 1)x^{m - 1}(1 - x)^{n - 1}/B(m, n) = 0
+   f'_X(x) = \frac{1}{B(m, n)}\left[(m - 1)x^{m - 2} (1 - x)^{n - 1} - (n - 1)x^{m - 1}(1 - x)^{n - 2}\right] = 0
 $$
 implying $(m - 1)(1 - x) = (n - 1)x$ which is satisfied by $x = (m - 1) / (m + n - 2)$.
 ::::
@@ -2055,8 +1982,6 @@ Sometimes then, the beta distribution is used to model proportions, though not p
 Instead, the beta distribution is used, for example, to model percentage cloud cover (for instance, @falls1974beta).
 
 For a random variable\ $Y$ defined on a different closed interval $[a, b]$, define $Y = X(b - a) + a$.
-
-
 
 
 :::{.example}
@@ -2075,7 +2000,7 @@ which align with some of the plots in
 :::
 
 :::{.example #BetaTanks name="Beta distributions"}
-The bulk storage tanks of a fuel retailed are filled each Monday.
+The bulk storage tanks of a fuel retailer are filled each Monday.
 The retailer has observed that over many weeks the proportion of the available fuel supply sold is well modelled by a beta distribution with $m = 4$ and $n = 2$.
 
 If\ $X$ denotes the proportion of the total supply sold in a given week, the mean proportion of fuel sold each week is
@@ -2087,9 +2012,9 @@ To find the probability that at least\ $90$% of the supply will sell in a given 
 \begin{align*}
    \Pr(X > 0.9)
    &= \int_{0.9}^1\frac{\Gamma(4 + 2)}{\Gamma(4)\Gamma(2)}x^3(1 - x)dx\\
-   &= 20\int_{0.9}^1 (x^3 - x^4))\,dx\\
-   &= 20(0.004)\\
-   &= 0.08
+   &= 20\int_{0.9}^1 (x^3 - x^4)\,dx\\
+   &= 20(0.004073)\\
+   &= 0.0815.
 \end{align*}
 It is unlikely that\ $90$% of the supply will be sold in a given week.
 In **R**:
@@ -2684,6 +2609,17 @@ Suppose $X\sim\text{Beta}(m=13, n=2)$.
 
 :::{.exercise #BetaRepara}
 Write the beta distribution\index{Beta distribution} parameters\ $m$ and\ $n$ in terms of the mean and variance.
+:::
+
+
+:::{.exercise #ContUniformPropertiesProof}
+Prove the results in Theorem\ \@ref(thm:ContUniformProperties).
+:::
+
+
+:::{.exercise #GammaSum}
+Suppose $X_1, X_2, \dots, X_n$ are independent random variables with $X_i\sim\text{Gamma}(\alpha_i, \beta)$ (scale parameterisation).
+Use MGFs to show that $\sum_{i = 1}^n X_i \sim \text{Gamma}\left(\sum_{i = 1}^n \alpha_i, \beta\right)$.
 :::
 
 
