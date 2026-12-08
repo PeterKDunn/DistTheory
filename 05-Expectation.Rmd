@@ -12,6 +12,8 @@ Upon completion of this chapter, you should be able to:
 * understand the concept and definition of mathematical expectation.
 * compute the expectations of a random variable, functions of a random variable and linear functions of a random variable.
 * compute the variance and other higher moments of a random variable.
+* compute and interpret the skewness and kurtosis of a distribution.
+* state and apply Jensen's inequality.
 * derive the moment generating function of a random variable and linear functions of a random variable.
 * find the moments of a random variable from the moment generating function.
 * state and use Tchebysheff's inequality.
@@ -26,13 +28,13 @@ Because random variables are *random*, knowing the outcome on any one realisatio
 Instead, we talk about what might be *expected* to happen, or what might happen *on average*.
 
 This is the idea of *mathematical expectation*. 
-In more usual terms, the mathematical expression of a random variable is the *mean*.
+In more usual terms, the mathematical expectation of a random variable is its *mean*.
 Mathematical expectation goes far beyond just computing means, but since this idea is easily understood, we begin here.
 
 
 ## Expected values {#ExpectedValue}
 
-The *expected values* of a random variables is a numerical expression of the average value that a random variable can take.
+The *expected value* of a random variable is a numerical expression of the long-run average value of the random variable.
 The definition looks different in detail for discrete, continuous and mixed random variables, but the intention is the same.
 
 
@@ -53,16 +55,16 @@ $$
 For a *mixed* random variable\ $X$, the expected value is
 $$
    \operatorname{E}[X] = 
-     \sum_{x_i\in D} x_i \cdot p_X(X = x_i) + \int_S x \cdot f_X(x) \, dx,
+     \sum_{x_i\in \mathcal{R}_X^d} x_i \cdot p_X(x_i) + \int_{\mathcal{R}_X^c} x \cdot f_X(x) \, dx,
 $$
-where\ $D$ is the set of discrete mass points (with probability mass function $p_X(x)$) and\ $S$ is the set of continuous intervals (with probability density function $f_X(x)$).
+where\ $\mathcal{R}_X^d$ is the set of discrete mass points (with probability mass function $p_X(x)$) and\ $\mathcal{R}_X^c$ is the continuous part of the range (with probability density function $f_X(x)$), as in Def.\ \@ref(def:UnivariateMixedPF).
 :::
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
 $\operatorname{E}[X]$ is finite if, and only if, $\operatorname{E}[\,|X|\,] < \infty$.\index{Expected value!finite}
 
-If $X\ge 0$ (or $X\le 0$) and $\operatorname{E}[X] = \infty$, the expectation is *infinite* (Example\ \@ref(exm:InfiniteMean)).\index{Expected value!infinite}
+If $X\ge 0$ and the sum or integral defining $\operatorname{E}[X]$ diverges, then $\operatorname{E}[X] = \infty$: the expectation exists but is *infinite* (Example\ \@ref(exm:InfiniteMean)); similarly, $\operatorname{E}[X] = -\infty$ if $X \le 0$.
 
 More generally, $\operatorname{E}[X]$ exists (and is possibly infinite) provided $\operatorname{E}[X^+]$ and $\operatorname{E}[X^-]$ are not *both* infinite (where $X^+ = \max(X, 0)$ and $X^- = \max(-X, 0)$; both are non-negative). 
 If both are infinite, then $\operatorname{E}[X] = \operatorname{E}[X^+] - \operatorname{E}[X^-]$ *does not exist* (Example\ \@ref(exm:ExpectationDoesNotExist)).\index{Expected value!does not exist}
@@ -106,8 +108,6 @@ The expected value of\ $X$ is
 \end{align*}
 The expected value of\ $X$ is $\operatorname{E}[X] = 13/6$.
 :::
-
-
 
 
 :::{.example #ExpectationMixedX name="Expectation for mixed variables"}
@@ -170,7 +170,8 @@ $$
   = \sum_{n=1}^\infty \frac{2^n}{n} \cdot \frac{1}{2^n} 
   = \sum_{n=1}^\infty \frac{1}{n} = \infty.
 $$
-Thus, $\operatorname{E}[\, |X|\, ]$ is infinite and so $\operatorname{E}[X]$ *does not exist*.
+Thus, $\operatorname{E}[\, |X|\, ]$ is infinite. 
+In fact, both $\operatorname{E}[X^+] = \sum_{n \text{ odd}} 1/n$ and $\operatorname{E}[X^-] = \sum_{n \text{ even}} 1/n$ are infinite, so $\operatorname{E}[X]$ *does not exist*.
 Now, consider naively summing the series
 \begin{equation}
   \operatorname{E}[X]
@@ -238,17 +239,17 @@ For example, Eq.\ \@ref(eq:NotTheMean) could be written to take two positive out
 Alternatively, Eq.\ \@ref(eq:NotTheMean) could be written to take one positive outcome for every two negative outcomes:
 \begin{align*}
   \sum_{n=1}^\infty x_n\,p_X(x_n)
-  &= \Big[(x_1\cdot p_X(x_1) + x_2\cdot p_X(x_2) ) + x_4\cdot p_X(x_4\Big] \\
+  &= \Big[(x_1\cdot p_X(x_1) + x_2\cdot p_X(x_2) ) + x_4\cdot p_X(x_4)\Big] \\
   &\qquad + \Big[(x_3\cdot p_X(x_3) + x_6\cdot p_X(x_6) ) + x_8\cdot p_X(x_8)\Big] + \cdots\\
   &= \Big[1              - \tfrac{1}{2} - \tfrac{1}{4}\Big] 
     +  \Big[\tfrac{1}{3} - \tfrac{1}{6} - \tfrac{1}{8}\Big] + \cdots \\
   &= \tfrac{1}{2} \log 2.
 \end{align*}
 So, depending on how the terms are organised, a different value for the sum seems possible.
-The proof for these sums is not straightforward, but can be demonstrated in **R**:
+Proving these sums is not straightforward, but they can be illustrated numerically in **R**:
 
 ```{r}
-log2 <- log(2)
+logTwo <- log(2)
 
 ## Original order: 1 - 1/2 + 1/3 - 1/4 + ... -> log(2)
 n <- 1:200000
@@ -261,9 +262,9 @@ r1_sum <- sum(1 / (4 * k - 3) + 1 / (4 * k - 1) - 1 / (2 * k))
 ## Rearrangement 2: one positive term, then two negative
 r2_sum <- sum(1 / (2 * k - 1) - 1 / (4 * k - 2) - 1 / (4 * k))
 
-cat("Original     ->", orig_sum, " (target: log 2      =", log2,       ")\n")
-cat("2 pos, 1 neg ->", r1_sum,   " (target: 1.5 * log2 =", 1.5 * log2, ")\n")
-cat("1 pos, 2 neg ->", r2_sum,   " (target: 0.5 * log2 =", 0.5 * log2, ")\n")
+cat("Original     ->", orig_sum, " (target: log 2      =", logTwo,       ")\n")
+cat("2 pos, 1 neg ->", r1_sum,   " (target: 1.5 * log2 =", 1.5 * logTwo, ")\n")
+cat("1 pos, 2 neg ->", r2_sum,   " (target: 0.5 * log2 =", 0.5 * logTwo, ")\n")
 ```
 
 
@@ -281,8 +282,8 @@ $$
 This is a valid density (check!), but the expected value $\operatorname{E}[X]$ does not exist.
 See that
 \begin{align*}
-  \operatorname{E}[X^+] &= \int_1^\infty x   \cdot \frac{1}{3x^2}\, dx = \frac{1}{3} \int\frac{1}{x}\, dx = \infty;\\
-  \operatorname{E}[X^-] &= \int_1^\infty |x| \cdot \frac{2}{3x^2}\, dx = \frac{2}{3} \int\frac{1}{x}\, dx = \infty.
+  \operatorname{E}[X^+] &= \int_1^\infty x   \cdot \frac{1}{3x^2}\, dx = \frac{1}{3} \int_1^\infty\frac{1}{x}\, dx = \infty;\\
+    \operatorname{E}[X^-] &= \int_{-\infty}^{-1} |x| \cdot \frac{2}{3x^2}\, dx = \frac{2}{3} \int_1^\infty\frac{1}{x}\, dx = \infty.
 \end{align*}
 Thus, both tails diverge, so $\operatorname{E}[X] = \operatorname{E}[X^+] - \operatorname{E}[X^-] = \infty - \infty$, which is *undefined*.
 Thus, $\operatorname{E}[X]$ does not exist.
@@ -297,7 +298,7 @@ $$
 as in Fig.\ \@ref(fig:NoMean).
 The expected value of\ $Z$ is
 $$
-   \operatorname{E}[Z] = \int_1^{\infty} z \frac{1}{z^2}\, dz = \int_1^\infty \frac{1}{z} = \left[\log z \right]_1^\infty.
+   \operatorname{E}[Z] = \int_1^\infty \frac{1}{z}\, dz = \left[\log z \right]_1^\infty = \left[\log z \right]_1^\infty.
 $$
 However, $\displaystyle\lim_{z\to\infty}\, \log z = \infty$.
 Hence, $\operatorname{E}[Z]$ exists and is *infinite*: $\operatorname{E}[Z] = \infty$.
@@ -324,11 +325,11 @@ The *expected value* of some function $g(\cdot)$ of a random variable\ $X$ is wr
 
 For a *discrete* random variable\ $X$ with probability mass function $p_X(x)$, the expected value of $g(X)$ is
 $$
-   \operatorname{E}\big[g(X)\big] = \sum_{x\in \mathcal{R}_X} g(x)\cdot p_X(x).
+   \operatorname{E}\big[g(X)\big] = \sum_{x\in \mathcal{R}_X^d} g(x)\cdot p_X(x).
 $$
 For a *continuous* random variable\ $X$ with probability density function $f_X(x)$, the expected value of $g(X)$ is
 $$
-   \operatorname{E}\big[g(X)\big] = \int_{-\infty}^\infty g(x)\cdot f_X(x)\,dx.
+   \operatorname{E}\big[g(X)\big] = \int_{\mathcal{R}_X^c} g(x)\cdot f_X(x)\,dx.
 $$
 For a *mixed* random variable\ $X$ with probability mass function $p_X(x)$ and probability density function $f_X(x)$, the expected value of $g(X)$ is
 $$
@@ -338,7 +339,7 @@ $$
    +
    \int_{-\infty}^{\infty} g(x)\, f_X(x)\,dx,
 $$
-where $\mathcal{R}_X$ is the set of values having positive probability mass.
+where $\mathcal{R}_X^d$ and $\mathcal{R}_X^c$ are the discrete and continuous parts of the range.
 
 ::::{.proof}
 The proof must be delayed until later (Example\ \@ref(exm:LOTUSProof)).
@@ -376,14 +377,14 @@ The expected value of $Y = \sqrt{X}$, where $g(X) = \sqrt{X}$, is
    \operatorname{E}[Y] = \operatorname{E}[ g(X) ]
    &= \int_{-\infty}^\infty g(x)\cdot f_X(x) \, dx\\
    &= \int_1^3 \sqrt{x}\times \frac{x}{4}\, dx\\
-   &= \frac{9\sqrt{3} - 1}{10}\approx 1.458...
+   &= \frac{9\sqrt{3} - 1}{10}\approx 1.459.
 \end{align*}
 The expected value of $Y = \sqrt{X}$ is $\operatorname{E}[Y] = (9\sqrt{3} - 1)/10$.
 :::
 
 
 :::{.example #ExpectationMixedFnX name="Expectation for a function of a mixed variable"}
-Consider the mixed random variable\ $W$ with probability density function shown in Example\ \@ref(exm:ExpectationMixedX).
+Consider the mixed random variable\ $W$ with probability function shown in Example\ \@ref(exm:ExpectationMixedX).
 The expected value of $Z = 1 - W$ is
 \begin{align*}
   \operatorname{E}[Z]
@@ -431,7 +432,7 @@ $$
 
 
 :::{.example #ExpectationMixedFnXLinear name="Expectation for a function of a mixed variable"}
-Consider the mixed random variable\ $W$ with probability density function shown in Example\ \@ref(exm:ExpectationMixedX).
+Consider the mixed random variable\ $W$ with probability function shown in Example\ \@ref(exm:ExpectationMixedX).
 The expected value of $Z = 1 - W$, which is a linear transformation, was shown in Example\ \@ref(exm:ExpectationMixedFnX) to be $3/4$.
 Since\ $Z$ is a linear transformation, we could also proceed:
 $$
@@ -441,7 +442,7 @@ $$
   = 1 - \tfrac{1}{4} 
   = \tfrac{3}{4}
 $$
-using $\operatorname{E}[W] = 1/2$ from Example\ \@ref(exm:ExpectationMixedX).
+using $\operatorname{E}[W] = 1/4$ from Example\ \@ref(exm:ExpectationMixedX).
 The answer is, of course, the same answer found in Example\ \@ref(exm:ExpectationMixedFnX).
 :::
 
@@ -502,7 +503,7 @@ plot(x = x,
      las = 1)
 
 # Draw the tangent line
-abline(a = x0,
+abline(a = -x0^2,
        b = 2*x0,
        lty = 2)
 points(x = x0,
@@ -522,14 +523,6 @@ g <- log(x)
 
 # Tangent line at x0 = 1: log(1) + (1/1)(x - 1) = x - 1
 x0 <- 1
-tangent <- log(x0) + (1 / x0) * (x - x0)
-
-# Chord between x1 = 0.5 and x2 = 3.5
-x1 <- 0.5
-x2 <- 3.5
-
-g1 <- log(x1)
-g2 <- log(x2)
 
 plot(x = x, 
      y = g, 
@@ -541,7 +534,7 @@ plot(x = x,
      ylab = expression(italic(g)(italic(x))), 
      las = 1)
 # Draw the tangent line
-abline(a = -1/x0,
+abline(a = log(x0) - 1,
        b =  1/x0,
        lty = 2)
 points(x = x0,
@@ -579,16 +572,16 @@ We prove the case for convex function only.
 Since $g(\cdot)$ is convex, the value of $g(x)$ lies *above* every tangent line (see Fig.\ \@ref(fig:ConvexConcave), left panel) at every point\ $x_0\in I$.
 Assume the tangent line at $x = x_0$ has a slope\ $b$; then this implies that 
 $$
-  g(x) > g(x_0) + b(x - x_0).
+  g(x) \ge g(x_0) + b(x - x_0).
 $$
 If we set $x_0 = \mu = \operatorname{E}[X]$, then
 $$
-  g(x) > g(\mu) + g'(\mu)(x - \mu) \quad \text{for all } x.
+  g(x) \ge g(\mu) + g'(\mu)(x - \mu) \quad \text{for all $x \in I$}.
 $$
 Taking expectations of both sides,
 \begin{align*}
     \operatorname{E}[g(X)]
-  &> g(\mu) + g'(\mu)\operatorname{E}[X - \mu]\\
+  &\ge g(\mu) + g'(\mu)\operatorname{E}[X - \mu]\\
   &= g(\mu) + g'(\mu) \times 0\\
   &= g(\operatorname{E}[X]).
 \end{align*}
@@ -624,7 +617,6 @@ The most important measure of variability is the *variance*.
 The *variance* of a random variable is a measure of the variability of a random variable.
 (More correct is to say 'the variance of the *distribution* of the random variable' rather than 'variance of a random variable', but this language is commonly used.)
 A small variance means the observations are nearly the same (i.e., small variation); a large variance means they are quite different.
-The *variance* can be expressed as a function of a random variable.
 
 
 :::{.definition #Variance name="Variance"}
@@ -659,12 +651,12 @@ In theoretical work, however, the variance is easier to work with than standard 
 Suppose a fair die is tossed, and\ $X$ denotes the number of points showing. 
 Then $\Pr(X = x) =  1/6$ for $x = 1, 2, 3, 4, 5, 6$ and
 $$
-   \mu = \operatorname{E}[X] = \sum_S x\cdot p_X(x) = (1 + 2 + 3 + 4 + 5 + 6 )/6 = 7/2.
+   \mu = \operatorname{E}[X] = \sum_{x = 1}^6 x\cdot p_X(x) = (1 + 2 + 3 + 4 + 5 + 6 )/6 = 7/2.
 $$
 The variance of\ $X$ is then
 \begin{align*}
    \sigma^2 
-   &= \operatorname{var}[X] = \sum (X - \mu)^2 p_X(x)\\
+   &= \operatorname{var}[X] = \sum_{x = 1}^6 (x - \mu)^2 p_X(x)\\
    &= \tfrac{1}{6}\left[ \left(1 - \tfrac{7}{2}\right)^2 + \left(2 - \tfrac{7}{2}\right)^2 + \dots + \left(6 - \tfrac{7}{2}\right)^2 \right] = \tfrac{70}{24}.
 \end{align*}
 The standard deviation is then $\sigma = \sqrt{70/24} \approx 1.71$.
@@ -679,8 +671,10 @@ An important result is the  *computational formula for variance*, which is usual
 :::{.theorem #VarianceComputational name="Computational formula for variance"}
 For any random variable\ $X$,\index{Variance!computational formula}
 $$
-   \operatorname{var}[X] = \operatorname{E}[X^2] - \operatorname{E}[X]^2.
+   \operatorname{var}[X] = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2.
 $$
+
+Note that $\operatorname{E}[X^2]$ (the expected value of\ $X^2$) and $\big(\operatorname{E}[X]\big)^2$ (the square of the expected value of\ $X$) are different quantities; since $\operatorname{var}[X] \ge 0$, $\operatorname{E}[X^2] \ge \big(\operatorname{E}[X]\big)^2$.
 
 ::::{.proof}
 Let $\operatorname{E}[X] = \mu$, then (using the properties of expectation in Theorem\ \@ref(thm:ExpectationLinear)):
@@ -692,7 +686,7 @@ Let $\operatorname{E}[X] = \mu$, then (using the properties of expectation in Th
    &= \operatorname{E}[X^2] - 2\mu\operatorname{E}[X] + \mu^2\\
    &= \operatorname{E}[X^2] - 2\mu^2 + \mu^2 \\
    &= \operatorname{E}[X^2] - \mu^2 \\
-   &= \operatorname{E}[X^2] - \operatorname{E}[X]^2.
+   &= \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2.
 \end{align*}
 ::::
 :::
@@ -705,7 +699,7 @@ This formula is often easier to use to compute $\operatorname{var}[X]$ than usin
 Consider Example\ \@ref(exm:VarianceDice) again.
 Then
 \begin{align*}
-  \operatorname{E}[X^2] = \sum_S x^2 \cdot p_X(x) 
+  \operatorname{E}[X^2] = \sum_{x = 1}^6 x^2 \cdot p_X(x) 
   &= \tfrac{1}{6}(1^2 + 2^2 + 3^2 + 4^2 + 5^2 + 6^2)\\
   &= 91/6,
 \end{align*}
@@ -728,7 +722,7 @@ To use the computational formula, also find
 $$
    \operatorname{E}[X^2] = \tfrac{6}{5},
 $$
-and so $\operatorname{var}[X] = \operatorname{E}[X^2] - \operatorname{E}[X]^2 = 1/5$.
+and so $\operatorname{var}[X] = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2 = 1/5$.
 
 Using the definition,
 \begin{align*}
@@ -742,9 +736,9 @@ Both methods give the same answer, and both methods require initial computation 
 
 
 :::{.example #ExpectationMixedVarX name="Variance for a mixed variable"}
-Consider the mixed random variable\ $W$ with probability density function shown in Example\ \@ref(exm:ExpectationMixedX).
+Consider the mixed random variable\ $W$ with probability function shown in Example\ \@ref(exm:ExpectationMixedX).
 The expected value of\ $W$ is $\operatorname{E}[W] = 1/4$.
-The variance of\ $W$ is then $\operatorname{var}[W] = \operatorname{E}[W^2] - \operatorname{E}[W]^2$, and so
+The variance of\ $W$ is then $\operatorname{var}[W] = \operatorname{E}[W^2] - \big(\operatorname{E}[W]\big)^2$, and so
 \begin{align*}
    \operatorname{E}[W^2]
    &= \overbrace{\sum_{w = 0} w^2\,p_W(w)}^{\text{Discrete component}}
@@ -762,14 +756,14 @@ $$
 :::
 
 The variance represents the expected value of the squared distance of the values of the random variable from the mean.
-The variance is never negative, and is only zero when all the values of the random variable are identical (that is, there is *no* variation in the values of\ $X$).
+The variance is never negative, and is zero only when\ $X$ is degenerate; that is, $\Pr(X = c) = 1$ for some constant\ $c$ (there is *no* variation in the values of\ $X$)..
 
 If most of the probability lies near the mean, the dispersion will be small; if the probability is spread out over a considerable range the dispersion will be large.
 
 
 :::{.example #InfiniteVar name="Variance does not exist"}
-In Example\ \@ref(exm:InfiniteMean), $\operatorname{E}[X]$ did not exist\index{Variance!does not exist}
-For that reason, the variance also does not exist.
+In Example\ \@ref(exm:InfiniteMean), $\operatorname{E}[Z] = \infty$.\index{Variance!does not exist}
+Since $\operatorname{var}[Z] = \operatorname{E}\big[(Z - \mu)^2\big]$ requires a finite mean\ $\mu$, the variance does not exist.
 :::
 
 
@@ -796,7 +790,7 @@ The special case $a = 0$ is instructive: $\operatorname{var}[b] = 0$ when $b$\ i
 In other words, a constant has *zero* variation, as expected.
 
 
-:::{.example #VarancenFunctionY name="Variance of a function of a random variable"}
+:::{.example #VarianceFunctionY name="Variance of a function of a random variable"}
 Consider the random variable $Y = 4 - 2X$ where $\operatorname{E}[X] = 1$ and $\operatorname{var}[X] = 3$.
 Then:
 \begin{align*}
@@ -814,7 +808,7 @@ Then:
 Tchebysheff's inequality\index{Tchebysheff's inequality} applies to any probability distribution, and is sometimes useful in theoretical work or to provide bounds on probabilities.
 
 
-:::{.theorem #Tchebysheff name="Tchebysheff's theorem"}
+:::{.theorem #Tchebysheff name="Tchebysheff's inequa;ity"}
 Let\ $X$ be a random variable with finite mean\ $\mu$ and variance\ $\sigma^2$.
 Then for any positive\ $k$,
 \begin{equation}
@@ -828,23 +822,23 @@ or, equivalently
 
 ::::{.proof}
 The proof for the continuous case only is given.
-Let\ $X$ be continuous with PDF\ $f(x)$.
+Let\ $X$ be continuous with PDF\ $f_X(x)$.
 For some $c > 0$, then
 \begin{align*}
      \sigma^2 
-     & = \int^\infty_{-\infty} (x - \mu )^2 f(x)\,dx\\
-     & = \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f(x)\, dx +
-         \int^{\mu + \sqrt{c}}_{\mu-\sqrt{c}}(x - \mu )^2 f(x)\,dx +
-         \int^\infty_{\mu + \sqrt{c}}(x - \mu)^2 f(x)\,dx\\
-     & \geq \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f(x)\,dx + 
-       \int^\infty_{\mu + \sqrt{c}}(x - \mu )^2 f(x)\,dx,
+     & = \int^\infty_{-\infty} (x - \mu )^2 f_X(x)\,dx\\
+     & = \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f_X(x)\, dx +
+         \int^{\mu + \sqrt{c}}_{\mu-\sqrt{c}}(x - \mu )^2 f_X(x)\,dx +
+         \int^\infty_{\mu + \sqrt{c}}(x - \mu)^2 f_X(x)\,dx\\
+     & \geq \int^{\mu -\sqrt{c}}_{-\infty} (x - \mu )^2 f_X(x)\,dx + 
+       \int^\infty_{\mu + \sqrt{c}}(x - \mu )^2 f_X(x)\,dx,
 \end{align*}
 since the second integral is non-negative.
 Now $(x - \mu )^2 \geq c$ if $x \leq \mu -\sqrt{c}$ or $x\geq \mu + \sqrt{c}$.
 So in both the remaining integrals above, replace $(x - \mu )^2$ by $c$ without altering the direction of the inequality:
 \begin{align*}
   \sigma^2 
-  &\geq  c \int^{\mu -\sqrt{c}}_{-\infty} f(x)\,dx + c\int^\infty_{\mu + \sqrt{c}}f(x)\,dx\\
+  &\geq  c \int^{\mu -\sqrt{c}}_{-\infty} f_X(x)\,dx + c\int^\infty_{\mu + \sqrt{c}}f_X(x)\,dx\\
   &=  c\,\Pr(X \leq \mu - \sqrt{c}\,) + c\,\Pr(X \geq \mu + \sqrt{c}\,)\\
   &=  c\,\Pr(|X - \mu| \geq \sqrt{c}\,).
 \end{align*}
@@ -853,7 +847,7 @@ Putting $\sqrt{c} = k\sigma$, Eq.\ \@ref(eq:Tchebysheff) is obtained.
 :::
 
 
-With the probability function or PDF of a random variable\ $X$, then $\operatorname{E}[X]$ and $\operatorname{var}[X]$ can be found, but the converse is not true. 
+Given the probability function of a random variable\ $X$, $\operatorname{E}[X]$ and $\operatorname{var}[X]$ can be found (when they exist), but the converse is not true.
 That is, from a knowledge of $\operatorname{E}[X]$ and $\operatorname{var}[X]$ we cannot reconstruct the probability distribution of\ $X$ and hence cannot compute probabilities such as $\Pr(|X - \mu| \geq k\sigma)$.
 Nonetheless, using Tchebysheff's inequality we can find a useful *bound* to either the probability outside or inside of $\mu \pm k\sigma$.
 
@@ -862,7 +856,7 @@ Nonetheless, using Tchebysheff's inequality we can find a useful *bound* to eith
 Suppose students' exam marks\ $X$ have mean\ $70$ and standard deviation $10$.
 Tchebysheff's inequality can be used to bound the probability that a student's mark differs from the mean by *at least*\ $20$ marks.
 
-Since $|X - \mu| \ge 20$ and 
+Here $k\sigma = 20$, so that 
 $$
   k = 20/10 = 2,
 $$
@@ -899,7 +893,7 @@ The *$r$th raw moment*, or *$r$th moment about the origin*, of a random variable
 
 For a discrete random variable\ $X$, the $r$th\ moment about the origin is
 $$
-  \mu'_r = \operatorname{E}[X^r] = \sum_X x^r\cdot p_X(x).
+  \mu'_r = \operatorname{E}[X^r] = \sum_{x\in\mathcal{R}_X} x^r\cdot p_X(x).
 $$
 For a continuous random variable\ $X$, the $r$th\ moment about the origin is
 $$
@@ -925,8 +919,9 @@ $$
 From these definitions:
 
 * the mean $\mu'_1 = \mu$ is the *first raw moment*;
-* $\mu'_2 = \operatorname{E}[X^2]$ is the *second raw moment*; and
-* the variance $\mu_2 = \sigma^2$ is the *second central moment*.
+* $\mu'_2 = \operatorname{E}[X^2]$ is the *second raw moment*;
+* the variance $\mu_2 = \sigma^2$ is the *second central moment*; and
+* the first central moment is always $\mu_1 = \operatorname{E}[X - \mu] = 0$.
 
 
 
@@ -934,11 +929,11 @@ From these definitions:
 
 \index{Skewness|(}
 Higher moments also exist that describe other features of a random variable beyond the mean and variance.
-The third central moment is related to *skewness*, a measure the asymmetry of a distribution.
+The third central moment is related to *skewness*, a measure of the asymmetry of a distribution.
 
 
 :::{.definition #Symmetry name="Symmetry"}
-The distribution of\ $X$ is said to be *symmetric*\index{Skewness!symmetric} if, for all $x\in \mathcal{R}_X$,
+The distribution of\ $X$ is said to be *symmetric*\index{Skewness!symmetric} if, for all real\ $x$,
 
 * $p_X(\mu + x) = p_X(\mu - x)$ for a discrete random variable\ $X$ with PMF $p_X(x)$, or
 * $f_X(\mu + x) = f_X(\mu - x)$ for a continuous random variable\ $X$ with PDF $f_X(x)$,
@@ -947,12 +942,12 @@ where\ $\mu = \operatorname{E}[X]$ is the mean of\ $X$.
 :::
 
 
-For a symmetric distribution, the odd central moments are zero (Exercise\ \@ref(exr:SkewDiscreteCentralMomentsZero)).
+For a symmetric distribution, the odd central moments are zero, provided they exist (Exercise\ \@ref(exr:SkewDiscreteCentralMomentsZero)).
 This suggests that the odd central moments (such as the third central moment) can be used to measure the *asymmetry* of a distribution.
 
 However, rather than using the third central moment explicitly, by applying Def.\ \@ref(def:CentralMoments), finding the appropriate expected value of a *normalised* version of the random variable (i.e., with mean zero and variance one) is preferred.
 That is, the definition of skewness finds the appropriate expected value of $(X - \mu)/\sigma$ rather than of\ $X$ directly.
-This means that the value of the skewness for the random variable\ $X$ is unaffected by a linear transformation of the type $Y = aX + b$ (for constants\ $a$ and\ $b$).
+This means that the value of the skewness for the random variable\ $X$ is unaffected by a linear transformation of the type $Y = aX + b$ (for constants $a > 0$ and\ $b$); if $a < 0$, only the sign of the skewness changes.
 
 
 :::{.definition #Skewness name="Skewness"}
@@ -967,12 +962,10 @@ The *skewness* of the distribution of a random variable\ $X$ with mean $\operato
 :::
 
 
-If $\gamma_1 > 0$ we say the distribution is positively (or right) skewed,\index{Skewness!positive} and it is 'stretched' in the positive (negative) direction.
+If $\gamma_1 > 0$ we say the distribution is positively (or right) skewed,\index{Skewness!positive} and it is 'stretched' in the positive direction (the right tail is longer).
 Similarly, if $\gamma_1 < 0$ we say the distribution is negatively (or left) skewed.\index{Skewness!negative}
-The distribution is symmetric if $\gamma_1 = 0$.
-For a symmetric distribution, the mean is also a median of the distribution, as these results show.
-
-
+A symmetric distribution has $\gamma_1 = 0$ (provided the third moment exists), but $\gamma_1 = 0$ does *not* imply that the distribution is symmetric.
+For a symmetric distribution, the mean (if it exists) is also a median of the distribution.
 
 
 ::: {.example #SkewnessPlots name="Skewness"}
@@ -1060,7 +1053,7 @@ plotDiscrete(x,
 
 
 :::{.example #SkewnessCont name="Skewness"}
-Consider the random variable\ $X$ in Example\ \@ref(exm:VarianceComputational), where $f_X(x) = x(2 - x)$ for $0 < x < 2$.
+Consider the random variable\ $X$ in Example\ \@ref(exm:VarianceComputational), where $f_X(x) = 3x(2 - x)/4$ for $0 < x < 2$.
 From that example, $\operatorname{E}[X] = \mu'_1 = 1$ and $\operatorname{E}[X^2] = \mu'_2 = 6/5$.
 Then,
 $$
@@ -1091,7 +1084,7 @@ plot(x = xx,
      col = ColourSolid,
      type = "l",
      las = 1,
-     main = expression(bold(The~probability~"function"~"for"~italic(X))),
+     main = expression(bold(The~probability~density~"function"~"for"~italic(X))),
      xlab = expression(italic(x)),
      ylab = "Prob. density")
 ```
@@ -1114,11 +1107,11 @@ $$
 Likewise, 
 \begin{align*}
    \mu_2 
-   &= \operatorname{E}\big[(y - 6.3)^2 \big]
+   &= \operatorname{E}\big[(Y - 6.3)^2 \big]
     = (5 - 6.3)^2\times 0.2 + (6 - 6.3)^2\times 0.3 + (7 - 6.3)^2\times 0.5 
     = 0.61;\quad{\text{and}}\\
    \mu_3 
-   &= \operatorname{E}\big[(y - 6.3)^3  \big]
+   &= \operatorname{E}\big[(Y - 6.3)^3  \big]
     = (5 - 6.3)^3\times 0.2 + (6 - 6.3)^3\times 0.3 + (7 - 6.3)^3\times 0.5 
     = -0.276.
 \end{align*}
@@ -1153,39 +1146,40 @@ The *excess kurtosis*\index{Kurtosis!excess} of the distribution of a random var
 \begin{equation*}
      \gamma_2 = \frac{\mu_4}{\mu^2_2} - 3.
 \end{equation*}
-The *excess kurtosis* definition defines the excess kurtosis compared to a bell-shaped (normal distribution),\index{Normal distribution!kurtosis} which has an excess kurtosis of zero.
+Subtracting\ $3$ compares the kurtosis to that of the bell-shaped normal distribution (whose kurtosis is\ $3$),\index{Normal distribution!kurtosis} which has an excess kurtosis of zero.
 :::
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
-Excess kurtosis is so commonly used that is often referred to as 'kurtosis'.
+Excess kurtosis is so commonly used that it is often referred to as 'kurtosis'.
 :::
 
 
-One way to understand kurtosis (from @moors1986meaning) is to first define $Z = (X - \mu)/\sigma$; then the kurtosis is, from Def.\ \@ref(def:Kurtosis), $\operatorname{E}[Z^4]$, and $\operatorname{E}[Z] = 0$ and $\operatorname{var}[X] = 1$.
-Also observe that since $\operatorname{var}[X] =  \operatorname{E}[X^2] - \operatorname{E}[X]^2$ (the definition of variance), we can write
+One way to understand kurtosis (from @moors1986meaning) is to first define $Z = (X - \mu)/\sigma$; then the kurtosis is, from Def.\ \@ref(def:Kurtosis), $\operatorname{E}[Z^4]$, and $\operatorname{E}[Z] = 0$ and $\operatorname{var}[Z] = 1$.
+Also observe that since $\operatorname{var}[X] =  \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2$ (Theorem\ \@ref(thm:VarianceComputational)), we can write
 \begin{equation}
-   \operatorname{E}[X^2] = \operatorname{var}[X] + \operatorname{E}[X]^2.
+   \operatorname{E}[X^2] = \operatorname{var}[X] + \big(\operatorname{E}[X]\big)^2.
    (\#eq:VarianceRearranged)
 \end{equation}
-Then, the kurtosis is
+Then, applying Eq.\ \@ref(eq:VarianceRearranged) twice, the kurtosis is
 \begin{align*}
   \operatorname{E}[Z^4]
-  &= \operatorname{var}[Z^2] + \operatorname{E}[Z^2]^2\quad\text{(using Eq.~(\ref{eq:VarianceRearranged}))}\\
+  &= \operatorname{var}[Z^2] + \big(\operatorname{E}[Z^2]\big)^2\\\
   &= \operatorname{var}[Z^2] + 
-     \left[ \operatorname{var}[Z] + \operatorname{E}[Z]^2\right]^2\quad\text{(using Eq.~(\ref{eq:VarianceRearranged}) again)}\\
+     \left[ \operatorname{var}[Z] + \big(\operatorname{E}[Z]\big)^2\right]^2\\
   &= \operatorname{var}[Z^2] + (1 + 0)^2 \\
   &= \operatorname{var}[Z^2] + 1.
 \end{align*}
-Thus, the kurtosis is related to the variance of\ $Z^2$ (not\ $Z$) about the mean.
+Thus, the kurtosis is related to the variance of\ $Z^2$ (not\ $Z$) about the mean. 
+Since $\operatorname{var}[Z^2] \ge 0$, the kurtosis is always at least\ $1$, so the excess kurtosis is always at least\ $-2$.
 That is, kurtosis emphasises the probability function in the extremes of the random variable.
 
-Large values of kurtosis corresponds to greater proportion of the distribution in the tails.
+Large values of kurtosis correspond to a greater proportion of the distribution in the tails.
 Then (see Fig.\ \@ref(fig:KurtosisPlots)):
 
 * distributions with *negative* excess kurtosis are called *platykurtic*.\index{Platykurtic}
-  These distribution have fewer, or less extreme, observations in the tail compared to the normal distribution ('thinner tails').
-  Examples include the Bernoulli distribution (Sect.\ \@ref(BernoulliDistribution)).
+  These distributions have fewer, or less extreme, observations in the tail compared to the normal distribution ('thinner tails').
+  Examples include the uniform distribution, and the Bernoulli distribution with $p = 0.5$ (Sect.\ \@ref(BernoulliDistribution)).
 * distributions with *positive* excess kurtosis are called *leptokurtic*.\index{Leptokurtic}
   These distribution have more, or more extreme, observations in the tail compared to the normal distribution ('fatter tails').
   Examples include the exponential distribution (Sect.\ \@ref(ExponentialDistribution)) and Poisson distributions (Sect.\ \@ref(PoissonDistribution)).
@@ -1193,7 +1187,7 @@ Then (see Fig.\ \@ref(fig:KurtosisPlots)):
   The normal distribution (Sect.\ \@ref(Normal))\index{Normal distribution} is the obvious example.
 
 
-```{r KurtosisPlots, echo=FALSE, fig.cap="Kurtosis for three distributions plotted from $x = -3$ to $x = +3$; all plots have mean of\\ $0$, variance of\\ $1$ and are symmetric. The grey line shows the middle distribution as a reference, with $\\gamma_1 = 0$ (zero excess kurtosis).", fig.width=6.5, fig.height=2.75, out.width='100%'}
+```{r KurtosisPlots, echo=FALSE, fig.cap="Kurtosis for three distributions plotted from $x = -3$ to $x = +3$; all plots have mean of\\ $0$, variance of\\ $1$ and are symmetric. The grey line shows the middle distribution as a reference, with $\\gamma_2 = 0$ (zero excess kurtosis).", fig.width=6.5, fig.height=2.75, out.width='100%'}
 par( mfrow = c(1, 3))
 
 x <- seq(-3, 3,
@@ -1217,7 +1211,7 @@ plot(d1 ~ x,
      xlab = expression(italic(x)),
      ylab = "Prob. density",
      main = expression( atop(bold(Light~tails*":"~platykurtic),
-                             gamma[1] < 0) ) ) 
+                             gamma[2] < 0) ) ) 
 lines( d2 ~ x,
        col = "grey")
 axis(side = 1)
@@ -1233,7 +1227,7 @@ plot(d2 ~ x,
      xlab = expression(italic(x)),
      ylab = "Prob. density",
      main = expression( atop(bold(Mesokurtic),
-                             gamma[1] == 0) ) ) 
+                             gamma[2] == 0) ) ) 
 axis(side = 1)
 box()
 
@@ -1246,7 +1240,7 @@ plot(d3 ~ x,
      xlab = expression(italic(x)),
      ylab = "Prob. density",
      main = expression( atop(bold(Heavy~tails*":"~leptokurtic),
-                             gamma[1] > 0) ) ) 
+                             gamma[2] > 0) ) ) 
 lines( d2 ~ x,
        col = "grey")
 axis(side = 1)
@@ -1260,7 +1254,7 @@ box()
 
 
 :::{.example #SkewPricing name="Uses of skewness and kurtosis"}
-@galagedera2002conditional used higher moments in a capital analysis pricing model for Australian stock returns.
+@galagedera2002conditional used higher moments in a capital asset pricing model for Australian stock returns.
 :::
 
 
@@ -1279,10 +1273,10 @@ The raw moments are
 for the $r$th raw moment.
 Then,
 \begin{align*}
-   \operatorname{E}[X]   &= \mu'_1 = \frac{2}{5}[ (-1)^1 + 1 ] = 0;\\
-   \operatorname{E}[X^2] &= \mu'_2 = \frac{2}{5}[ (-1)^2 + 1 ] = 4/5;\\
-   \operatorname{E}[X^3] &= \mu'_3 = \frac{2}{5}[ (-1)^3 + 1 ] = 0;\\
-   \operatorname{E}[X^4] &= \mu'_4 = \frac{2}{5}[ (-1)^4 + 1 ] = 4/5.
+   \operatorname{E}[U]   &= \mu'_1 = \frac{2}{5}[ (-1)^1 + 1 ] = 0;\\
+   \operatorname{E}[U^2] &= \mu'_2 = \frac{2}{5}[ (-1)^2 + 1 ] = 4/5;\\
+   \operatorname{E}[U^3] &= \mu'_3 = \frac{2}{5}[ (-1)^3 + 1 ] = 0;\\
+   \operatorname{E}[U^4] &= \mu'_4 = \frac{2}{5}[ (-1)^4 + 1 ] = 4/5.
 \end{align*}
 Since $\operatorname{E}[U] = 0$, then the $r$th central and raw moments are the same: $\mu'_r = \mu_r$.
 Notice that once the initial computations to find $\mu'_r$ are complete, the evaluation of any raw moment is simple.
@@ -1309,7 +1303,7 @@ so the distribution is platykurtic.\index{Platykurtic}
 
 
 By themselves, the mean, variance, skewness and kurtosis do not completely describe a distribution; many different distributions can be found having a given mean, variance, skewness and kurtosis.
-However, in general, *all* the moments of a distribution together define the distribution.
+However, *all* the moments of a distribution together usually define the distribution (and always do when the MGF exists).
 This leads to the idea of a *moment generating function*.
 
 Suppose I asked you to draw the probability density function of a random variable\ $X$, with $\operatorname{E}[X] = 2$.
@@ -1329,7 +1323,7 @@ However, computing all (or even many) moments of a distribution is usually very 
 For this reason, the *moment generating function* (or MGF)\index{Moment generating function} is now introduced, a function that encapsulates *all* the moments of a distribution. 
 
 
-```{r SixDistributions, echo=FALSE, fig.height=8, fig.width=6, out.width='90%', fig.align="center", fig.cap="Six distributions, all with mean\\ $1$. All distributions apart from the bottom right have variance\\ $1$. The top four distributions are symmetric (i.e., $\\gamma_1 = 0$); the top two distributions have zero excess kurtosis (i.e., $\\gamma_2=0$)."}
+```{r SixDistributions, echo=FALSE, fig.height=8, fig.width=6, out.width='90%', fig.align="center", fig.cap="Six distributions, all with mean\\ $2$. All distributions apart from the bottom right have variance\\ $1$. The top four distributions are symmetric (i.e., $\\gamma_1 = 0$); the top two distributions have zero excess kurtosis (i.e., $\\gamma_2=0$)."}
 par(mfrow = c(3, 2))
 
 # x-values
@@ -1345,7 +1339,10 @@ dtri <- function(x, a = 1, b = 2, c = 3) {
                 2*(x - a)/((b - a)*(c - a)),
                 2*(c - x)/((c - b)*(c - a))))
 }
-d2 <- dtri(x)
+d2 <- d2 <- dtri(x, 
+                 a = 2 - sqrt(6), 
+                 b = 2, 
+                 c = 2 + sqrt(6))
 
 # D3: Symmetric trapezoid: flat top from 1.5 to 2.5
 dtrap <- function(x) {
@@ -1380,7 +1377,7 @@ x_beta <- (y - b) / a
 d7 <- dbeta(x_beta, shape1 = 3, shape2 = 3) / a  # Adjust height due to scaling
 
 # Parameters
-a <- sqrt(24)
+a <- sqrt(8)
 b <- 2 - 0.5 * a
 y <- seq(b + 1e-6, b + a - 1e-6, 
          length.out = 1000)  # avoid infinity at edges
@@ -1388,9 +1385,14 @@ x_beta <- (y - b) / a
 d8 <- dbeta(x_beta, 0.5, 0.5) / a
 
 
-# Hyperbolic secant
-d9 <- dhbsecant(x, mean = 2)
-
+# Normal mixture: mean 2, variance 1, zero skewness, zero excess kurtosis
+mixW  <- 0.2669678   # Weight of the central component
+mixS1 <- 1.319605    # sd of the central component
+mixD  <- 0.8         # Offset of the two side components from the mean
+mixS2 <- 0.3         # sd of the two side components
+d9 <- mixW * dnorm(x, mean = 2, sd = mixS1) +
+      (1 - mixW)/2 * ( dnorm(x, mean = 2 - mixD, sd = mixS2) + 
+                       dnorm(x, mean = 2 + mixD, sd = mixS2) )
 
 # Plot setup
 plot(x, d1, 
@@ -1413,7 +1415,7 @@ plot(x, d9,
      xlab = "x", 
      ylab = "Density",
      axes = FALSE,
-     main = expression( atop(bold(Hyperbolic~secant~distribution),
+     main = expression( atop(bold(Normal~mixture~distribution),
                              bold(mu==2*";"~~sigma^2==1*";"~~gamma[1]==0*";"~~gamma[2]==0)) ) )
 axis(side = 1)
 box()
@@ -1507,11 +1509,11 @@ Other uses of the moment generating function are seen later (see Sect.\ \@ref(Tr
 
 :::{.definition #MGF name="Moment generating function (MGF)"}
 The *moment generating function* (or MGF)\index{Moment generating function!definition}
- $M_X(t)$ of the random variable\ $X$ defined over a range\ $\mathcal{R}_X$ is denoted $M_X(t)$, and defined as 
+ $M_X(t)$ of the random variable\ $X$ is defined as
 $$
    M_X(t) = \operatorname{E}\big[\exp(tX)\big], 
 $$
-provided the expectation exists for values of\ $t$ in some interval that includes $t = 0$.
+provided the expectation exists for all\ $t$ in some open interval $(-h, h)$ with $h > 0$.
 
 When\ $X$ is a discrete random variable,
 $$
@@ -1527,17 +1529,17 @@ $$
   =
   \operatorname{E}\big[\exp(tX)\big]
   =
-  \sum_{x\in \mathcal{R}_X} \exp(tx)\, p_X(x)
+  \sum_{x\in \mathcal{R}_X^d} \exp(tx)\, p_X(x)
   +
-  \int_{-\infty}^{\infty} \exp(tx)\, f_X(x)\, dx,
+  \int_{\mathcal{R}_X^c} \exp(tx)\, f_X(x)\, dx,
 $$
-where $\mathcal{R}_X$ is the set of values having positive probability mass.
+wherewhere $\mathcal{R}_X^d$ and $\mathcal{R}_X^c$ are the discrete and continuous parts of the range.
 :::
 
 The MGF may not converge to a finite value for all values of\ $t$, so may not be defined everywhere.
 Note that the MGF always exists for $t = 0$; in fact $M_X(0) = 1$.
 
-Provided the MGF is defined for some values of $t$ *other* than zero, it *uniquely* defines a probability distribution, and we can use it to easily generate the moments of the distribution, as described in Theorem\ \@ref(thm:Moments).
+Provided the MGF is defined in an open interval around $t = 0$, it *uniquely* defines a probability distribution, and we can use it to easily generate the moments of the distribution, as described in Theorem\ \@ref(thm:Moments).
 
 
 ::: {.linkBox .link data-latex="{iconmonstr-link-1-240.png}"}
@@ -1558,10 +1560,10 @@ The MGF is
    &= (1 - t)^{-1}
 \end{align*}
 provided $t - 1 < 0$; that is, for $t < 1$ (which includes $t = 0$).
-If $t > 1$, the integral does not converge. 
+If $t \ge 1$, the integral does not converge. 
 For example, if $t = 2$,
 $$
-   M_X(t) = \int_0^\infty \exp(x)\, dx
+   M_X(2) = \int_0^\infty \exp(x)\, dx
 $$
 which does not converge.
 :::
@@ -1590,20 +1592,20 @@ $$
   \operatorname{E}[\exp(tX)]
   = \int_{-\infty}^{\infty} \exp(tx)\frac{1}{\pi(1 + x^2)}\,dx.
 $$
-This integrand does not converge unless $t = 0$. 
+This integral does not converge unless $t = 0$.
 
 For example, consider $t > 0$: as $x\to\infty$, we see $\exp(tx)\to\infty$, while $1/(1 + x^2)\to 0$ quite slowly; the integrand diverges (see Fig.\ \@ref(fig:MGFdiverges) (left panel) for an example when $t = 1$). 
 
 Now consider $t < 0$: as $x\to-\infty$, we see $\exp(tx)\to\infty$, while $1/(1 + x^2)\to 0$ quite slowly; the integrand again diverges (see Fig.\ \@ref(fig:MGFdiverges) (right panel) for an example when $t = -1$). 
 
 The integral only converges for $t = 0$.
-The definition for the MGF states that the MGF exists 'provided the expectation exists for values of\ $t$ in some interval that includes $t = 0$'.
+The definition for the MGF states that the MGF exists 'provided the expectation exists for all\ $t$ in some open interval $(-h, h)$ with $h > 0$'.
 This is not the case: the integral exists *only* for $t = 0$.
 The MGF does not exist for the Cauchy distribution.
 :::
 
 
-```{r echo=FALSE, MGFdiverges, fig.width=8, fig.height=4, out.width="100%", fig.align="center", fig.cap="The MGF cannot be computed, as the integrand diverges for $t > 0$ (left panel) and for $t < 0$ (right panel)."}
+```{r MGFdiverges, echo=FALSE, fig.width=8, fig.height=4, out.width="100%", fig.align="center", fig.cap="The MGF cannot be computed, as the integrand diverges for $t > 0$ (left panel) and for $t < 0$ (right panel)."}
 par( mfrow = c(1, 2))
 
 x_Pos <- seq(-3, 5, 
@@ -1649,7 +1651,8 @@ Replacing $\exp(xt)$ by its series expansion (App.\ \@ref(UsefulSeries)) in the 
      & = {\sum_x} \left(1 + xt + \frac{x^2t^2}{2!} + \dots\right) p_X(x)\\
      & = 1 + \mu'_1t + \mu'_2 \frac{t^2}{2!} +\mu'_3 \frac{t^3}{3!} + \dots
 \end{align*}
-Then,  the $r$th moment of a distribution about the origin is seen to be the coefficient of $t^r/r!$ in the series expansion of $M_X(t)$:
+So the $r$th moment of a distribution about the origin is the coefficient of $t^r/r!$ in the series expansion of $M_X(t)$.
+Alternatively, differentiating the MGF gives
 \begin{align*}
      \frac{d M_X(t)}{dt} 
      & = \sum_x x\,\exp(xt) p_X(x)\\
@@ -1670,7 +1673,7 @@ In general, for each positive integer\ $r$,
 \begin{equation}
   \left.\frac{d^r M_X(t)}{dt^r}\right|_{t = 0} = \operatorname{E}[X^r].
 \end{equation}
-(Sometimes, $d^r M_X(t)/dt^r$ evaluated at $t = 0$ is written as $M^{(r)}(0)$ for brevity.)
+(Sometimes, $d^r M_X(t)/dt^r$ evaluated at $t = 0$ is written as $M_X^{(r)}(0)$ for brevity.)
 This result is summarised in the following theorem.
 
 
@@ -1678,11 +1681,11 @@ This result is summarised in the following theorem.
 The $r$th moment\ $\mu'_r$ of the distribution of the random variable\ $X$ about the origin is given by either
 
 1. the coefficient of $t^r/r!,  r = 1, 2, 3,\dots$ in the power series expansion of $M_X(t)$; or
-2. $\displaystyle \mu'_r = \left.\frac{d^rM(t)}{dt^r}\right|_{t = 0}$ where $M_X(t)$ is the MGF of $X$.
+2. $\displaystyle \mu'_r = \left.\frac{d^rM_X(t)}{dt^r}\right|_{t = 0}$ where $M_X(t)$ is the MGF of $X$.
 :::
 
 
-:::{.example #MeanVarMGF name="Mean and variance from a MGF"}
+:::{.example #MeanVarMGF name="Mean and variance from an MGF"}
 Continuing Example\ \@ref(exm:MGF), the mean and variance of\ $X$ can be found from the MGF.
 To find the mean, first find
 $$
@@ -1704,7 +1707,7 @@ $$
 
 
 
-### Some useful results
+### Some useful results {#MGFSomeUsefulResults}
 
 The moment generating function can be used to derive the distribution of a function of a random variable (see Sect.\ \@ref(TransformationMoments)).
 The following theorems are valuable for this task.
@@ -1715,25 +1718,29 @@ If the random variable\ $X$ has MGF $M_X(t)$ and $Y = aX + b$ where\ $a$ and\ $b
 $$
    M_Y(t) = \operatorname{E}\big[\exp\{t(aX + b)\}\big] = \exp(bt) M_X(at).
 $$
+::::{.proof}
+The proof requires results for independent random variables, and is given later (Sect.\ \@ref(BivariateIndependentRVs)).
+::::
 :::
 
 
 :::{.theorem #MGFIndependent name="MGF of independent rvs"}
-If $X_1$, $X_2$, $\dots$, $X_n$ are $n$ independent random variables, where\ $X_i$ has MGF $M_{X_i}(t)$, then the MGF of $Y = X_1 + X_2 + \cdots X_n$ is
+If $X_1$, $X_2$, $\dots$, $X_n$ are $n$ independent random variables, where\ $X_i$ has MGF $M_{X_i}(t)$, then the MGF of $Y = X_1 + X_2 + \cdots + X_n$ is
 $$
    M_Y(t) = \prod_{i = 1}^n M_{X_i}(t).
 $$
 
 ::::{.proof}
-The proofs are left as an exercise.
+The proof of Theorem\ \@ref(thm:MGFLinear) follows directly from the definition of the MGF; the proof of this theorem requires independence (Sect.\ \@ref(BivariateIndependentRVs)).
 ::::
 :::
 
 
 Note that in the special case when all the random variables are independently and identically distributed in Theorem\ \@ref(thm:MGFIndependent), we have
 $$
-   M_Y(t) = [M_{X_i}(t)]^n.
+   M_Y(t) = [M_X(t)]^n
 $$
+where $M_X(t)$ is the common MGF of the\ $X_i$.
 
 
 :::{.example #MGFLinearCombinations name="MGF of linear combinations"}
@@ -1751,7 +1758,7 @@ The MGF of\ $X$ is
    + \left(\frac{\exp(t)}{3}\right)^3 + \dots\right\} \\
    &= \frac{2\exp(t)}{3 - \exp(t)}
 \end{align*}
-where $\sum_{y = 1}^\infty a^y = a/(1 - a)$ for $a < 1$ has been used (App.\ \@ref(UsefulSeries)); here $a = \exp(t)/3$.
+where $\sum_{y = 1}^\infty a^y = a/(1 - a)$ for $|a| < 1$ has been used (App.\ \@ref(UsefulSeries)); here $a = \exp(t)/3$, so the MGF exists for $t < \log 3$.
 
 Next consider finding the MGF of $Y = (X - 2)/3$.
 From Theorem\ \@ref(thm:MGFLinear) with $a = 1/3$ and $b = -2/3$,
@@ -1774,14 +1781,14 @@ In practice, rather than identify\ $a$ and\ $b$ and remember Theorem\ \@ref(thm:
 
 ### Recovering the distribution from the MGF {#DistributionFromMGF}
 
-The MGF (if it exists) completely determines the distribution of a random variable hence, given a MGF, deducing the probability function should be possible.\index{Moment generating function!inverting}
+The MGF (if it exists) completely determines the distribution of a random variable; hence, given an MGF, deducing the probability function should be possible.\index{Moment generating function!inverting}
 For some distributions, the PDF cannot be written in closed form (so the PDF can *only* be evaluated numerically; for example, see Sect.\ \@ref(TweedieModels)), but the MGF is relatively simple to write down.
 
 For a *discrete* random variable\ $X$, the MGF is defined as
 \begin{equation}
    M_X(t)
    = \operatorname{E}[\exp(tX)] 
-   = \sum_X \exp(tx) p_X(x)
+   = \sum_{x\in\mathcal{R}_X} \exp(tx)\, p_X(x)
    (\#eq:MGFtoPDFdiscrete)
 \end{equation}
 for\ $X$ discrete with PMF $p_X(x)$.
@@ -1799,7 +1806,7 @@ $$
    M_D(t) = \frac{1}{3} \exp(2t) + \frac{1}{6}\exp(3t) + \frac{1}{12}\exp(6t)
    + \frac{5}{12}\exp(7t).
 $$
-Then, by the definition of the MGF in the discrete case given above, the coefficient of\ $t$ in the exponential indicates values of\ $D$, and the coefficient indicates the probability of that value of\ $Y$:
+Then, by the definition of the MGF in the discrete case given above, the coefficient of\ $t$ in each exponential indicates a value of\ $D$, and the coefficient multiplying that exponential is the probability of that value of\ $D$:
 \begin{align*}
    M_D(t)
    &= \overbrace{\frac{1}{3} \exp(2t)}^{D = 2} + \overbrace{\frac{1}{6}\exp(3t)}^{D = 3} +
@@ -1838,7 +1845,7 @@ $$
    a + ar + ar^2 + \ldots + ar^{n - 1}
    \rightarrow \frac{a}{1 - r} \text{ as $n  \rightarrow  \infty$},
 $$
-where $a = \exp(t)/3$ and $r = 2\exp(t)/3$.
+where $a = \exp(t)/3$ and $r = 2\exp(t)/3$ (the series converges for $r < 1$; that is, for $t < \log(3/2)$).
 Hence the MGF can be expressed as
 $$
    \frac{1}{3}\exp(t) + 
@@ -1853,7 +1860,7 @@ so that the probability function can be deduced as
 \end{align*}
 or, in general,
 $$
-   p_x(x) = \frac{1}{3}\left( \frac{2}{3}\right)^{x - 1}\quad\text{for $x = 1, 2, 3, \dots$}.
+   p_X(x) = \frac{1}{3}\left( \frac{2}{3}\right)^{x - 1}\quad\text{for $x = 1, 2, 3, \dots$}.
 $$
 (Later, this will be identified as a [geometric distribution](#GeometricDistribution).)\index{Geometric distribution}
 :::
@@ -1866,7 +1873,7 @@ For a *continuous* random variable\ $X$, the approach is more involved, and so i
 
 ## MGF-like functions* {#CGFCharacteristicFunctions}
 
-The moment generating function is one member of a family of transformation that encode information about a distribution.
+The moment generating function is one member of a family of transformations that encode information about a distribution.
 Two closely related transforms are the *cumulant generating function*\index{Cumulant generating function} and the *characteristic function*.\index{Characteristic function}
 Each has properties that make it preferable to the MGF in certain situations.
 
@@ -1885,7 +1892,7 @@ $$
 Since $M_X(0) = 1$, then $K_X(0) = 0$.
 :::
 
-The CGF can be used to generate the *cumulants*\index{Cumulants} of a distributions, which are the coefficients in the Maclaurin series for $K_X(t)$:
+The CGF can be used to generate the *cumulants*\index{Cumulants} of a distribution, which are the coefficients in the Maclaurin series for $K_X(t)$:
 $$
   K_X(t) = \sum_{r=1}^{\infty} \kappa_r \frac{t^r}{r!}.
 $$
@@ -1893,9 +1900,9 @@ The $r$-th cumulant is
 $$
   \kappa_r = K_X^{(r)}(0) = \left.\frac{d^r}{dt^r} K_X(t)\right|_{t=0}
 $$
-The first four cumulants\index{Cumulants} have direct interpretations (where $\mu_r = E[(X - \mu)^r]$ denotes the $r$-th central moment):\index{Central moments}
+The first four cumulants\index{Cumulants} have direct interpretations (where $\mu_r = \operatorname{E}[(X - \mu)^r]$ denotes the $r$-th central moment):\index{Central moments}
 
-* The first cumulant $\kappa_1$, is $\mu_1' = \operatorname{E}[X]$ (the mean).
+* The first cumulant, $\kappa_1$, is $\mu_1' = \operatorname{E}[X]$ (the mean).
 * The second cumulant, $\kappa_2$, is $\mu_2' - (\mu_1')^2 = \operatorname{var}[X]$ (the variance).
 * The third cumulant, $\kappa_3$, is $\mu_3$ (the third central moment) (related to skewness).\index{Skewness}
 * The fourth cumulant, $\kappa_4$, is $\mu_4 - 3\mu_2^2$ (the fourth central moment minus $3\sigma^4$), related to excess kurtosis.\index{Kurtosis}
@@ -1917,7 +1924,7 @@ This additivity is the reason cumulants are often more convenient than moments w
 
 
 :::{.example #PoissonCumulants name="Cumulants"}
-Supose the random variable\ $X$ has the probability mass function\index{Poisson distribution}
+Suppose the random variable\ $X$ has the probability mass function\index{Poisson distribution}
 $$
   p_X(x) = \frac{\exp(-\lambda)\lambda^x}{x!}\quad\text{for $x = 0, 1, 2, \dots$}.
 $$
@@ -1929,7 +1936,7 @@ The MGF is
   &= \exp(-\lambda) \exp(\lambda \exp t)\\
   &= \exp(\lambda(\exp t - 1))
 \end{align*}
-where Eq.~\@ref(eq:Exponential) has been used.
+where Eq.\ \@ref(eq:Exponential) has been used.
 Thus,
 $$
   K_X(t) = \log M_X(t) = \lambda(\exp t - 1).
@@ -1968,12 +1975,12 @@ For a discrete random variable\ $X$:
 $$
   \varphi_X(t) = \sum_x \exp(itx) p_X(x).
 $$
-The characteristic function is sometimes preferred over the MGF and CGF because it *always exists*, (i.e., $\varphi_X(t)$ is well-defined and bounded for every distribution), and it is *unique* for every distribution (i.e., if $\varphi_X(t) = \varphi_Y(t)$ for all $t \in \mathbb{R}$, then
+The characteristic function is sometimes preferred over the MGF and CGF because it *always exists* (i.e., $\varphi_X(t)$ is well-defined and bounded for every distribution), and it is *unique* for every distribution (i.e., if $\varphi_X(t) = \varphi_Y(t)$ for all $t \in \mathbb{R}$, then
 $X$ and $Y$ have the same distribution).
 The uniqueness property is the analogue of the uniqueness theorem for MGFs, but holds without any moment restrictions.
 
 
-When the MGF exists in a neighbourhood of zero, the characteristic function is obtained by formally substituting $t \to -it$:
+When the MGF exists in a neighbourhood of zero, the characteristic function is obtained by formally substituting $t \to it$:
 $$
   \varphi_X(t) = M_X(it).
 $$
@@ -1995,7 +2002,7 @@ The characteristic function always exists and is unique for every distribution.
 As a result, the characteristic function can be used to recover the PDF for a continuous random variable (also see Sect.\ \@ref(DistributionFromMGF) for recovering the PMF for a discrete random variable).\index{Characteristic function!inversion}
 
 Suppose the continuous random variable\ $X$ has the characteristic function $\varphi_X(t)$.
-Then the probability density function is (see @abramowitz1964handbook, \S26.1.10)
+If, in addition, $\int_{-\infty}^{\infty} |\varphi_X(t)|\,dt < \infty$, then the probability density function is (see @abramowitz1964handbook, \S26.1.10)
 \begin{equation}
    f_X(x) = 
    \frac{1}{2\pi} \int_{-\infty}^{\infty} \varphi_X(t) \exp(-itx)\, dt,
@@ -2005,51 +2012,46 @@ where $i = \sqrt{-1}$.
 While Eq.\ \@ref(eq:MGFtoPDFcontinuous) recovers the probability density function in theory, often the integrals produced are difficult to evaluate.
 
 
-:::{.example #DistFromMGFContinuous name="Distribution from the MGF"}
-In Example\ \@ref(exm:MGF), an MGF was found for a distribution:
+:::{.example #DistFromMGFContinuous name="Distribution from the characteristic function"}
+Suppose the random variable\ $X$ has the MGF
 $$
-  M_X(t) = \frac{1}{1 - t}.
+  M_X(t) = \frac{1}{1 - t^2}\quad\text{for $-1 < t < 1$}.
 $$
 The characteristic function is
 $$
-  \varphi_X(t) = \frac{1}{1 - it}.
+  \varphi_X(t) = M_X(it) = \frac{1}{1 - (it)^2} = \frac{1}{1 + t^2}.
 $$
-Using Eq.\ \@ref(eq:MGFtoPDFcontinuous), the density function can be recovered as
+Since $\int_{-\infty}^{\infty} |\varphi_X(t)|\,dt = \int_{-\infty}^{\infty} \frac{1}{1 + t^2}\,dt = \pi$ is finite, Eq.\ \@ref(eq:MGFtoPDFcontinuous) can be used:
 \begin{align*}
   f_X(x) 
-  &= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{1}{1 - it} \exp(-itx)\, dt,\\
-  &= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{1 + it}{1 + t^2} \left( \cos(tx) - i\sin(tx) \right) \, dt
+  &= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{\exp(-itx)}{1 + t^2}\, dt\\
+  &= \frac{1}{2\pi} \int_{-\infty}^{\infty} \frac{\cos(tx)}{1 + t^2}\, dt 
+   - \frac{i}{2\pi} \int_{-\infty}^{\infty} \frac{\sin(tx)}{1 + t^2}\, dt.
 \end{align*}
-multiplying the top and bottom of the fraction by the complex conjugate $1 + it$.
-By symmetry, the imaginary parts must integrate to zero.
-Then, since $f_X(x)$ is real, take the real parts:
-\begin{align*}
-  f_X(x) 
-  &= \frac{1}{2\pi} \int_{-\infty}^{\infty}  \frac{\cos(tx) + t\sin(tx)}{1 + t^2} \, dt.
-\end{align*}
-This is not an easy integral to complete without using complex analysis; using tabulated integral results (Sect.\ \@ref(CFIntegrals)), we obtain
+The second integrand is an odd function of\ $t$, so the second integral is zero.
+Using tabulated integral results (Sect.\ \@ref(CFIntegrals)), $\int_{-\infty}^{\infty} \cos(tx)/(1 + t^2)\, dt = \pi\exp(-|x|)$, so
 $$
-  f_X(x) = \exp(-x),
+  f_X(x) = \frac{1}{2}\exp(-|x|)\quad\text{for $x\in\mathbb{R}$}.
 $$
-the original density function in Example\ \@ref(exm:MGF).
+(This is the density in Exercise\ \@ref(exr:ContinuousDifferent2); computing the MGF of this density directly confirms the result.)
 :::
 
 
 In practice, using Eq.\ \@ref(eq:MGFtoPDFcontinuous) can become tedious or intractable for producing a closed form expression for the PDF.
 However, Eq.\ \@ref(eq:MGFtoPDFcontinuous) has been used in practice to compute numerical values of the probability density function.
-For example, @mypapers:Dunn:fourier used Eq.\ \@ref(eq:MGFtoPDFcontinuous) to evaluate the PDF for the *Tweedie distributions*\index{Tweedie distribution} [@mypapers:DunnSmyth:IWSM:2001], which includes the compound Poisson--gamma distributions\index{Compound Poisson--gamma distributions} as a special case (Sect.\ \@ref(TweedieModels)).
-The Tweedie distributions (in general) have no closed for the PDF, but they do have a simple MGF.
+For example, @mypapers:Dunn:fourier used Eq.\ \@ref(eq:MGFtoPDFcontinuous) to evaluate the PDF for the *Tweedie distributions*\index{Tweedie distribution} [@mypapers:DunnSmyth:IWSM:2001], which include the compound Poisson--gamma distributions\index{Compound Poisson--gamma distributions} as a special case (Sect.\ \@ref(TweedieModels)).
+The Tweedie distributions (in general) have no closed form for the PDF, but they do have a simple MGF.
 \index{Characteristic function|)}
 
-The MGF, when it exists, is most useful when and moments are the main interest.
+The MGF, when it exists, is most useful when moments are the main interest.
 The CGF is most useful when working with cumulants, or sums of independent random variables.
-The characteristic function is useful when dealing with heavy-tailed distributions (as it always exist).
+The characteristic function is useful when dealing with heavy-tailed distributions (as it always exists).
 
 
 
 ## Numerical approaches {#ExpectationNumerical}
 
-Some distributions cannot be written in closed form (i.e., a neat function of standard mathematical functions), which makes (for example) evaluation of probability and computation of means difficult.
+For some distributions, the integrals needed to compute probabilities, means or normalising constants cannot be written in closed form (i.e., in terms of standard mathematical functions).
 In these cases, numerical methods, such as numerical integration, may be needed.
 
 Consider the random variable\ $X$ with density function
@@ -2057,7 +2059,7 @@ $$
   f_X(x) = \frac{c}{\sqrt{x}}\exp( -x - \sqrt{2x}\,)\quad \text{for $x > 0$}.
 $$
 for some normalising constant\ $c$.
-This density function has no closed form, and the value of\ $c$ cannot be found via integration.
+Finding\ $c$ requires $\int_0^\infty x^{-1/2}\exp(-x - \sqrt{2x}\,)\,dx$, which cannot be evaluated in terms of elementary functions.
 However, the value of\ $c$ could be found using numerical integration in **R** using `integrate()`:\index{function()@\texttt{function()}}\index{integrate()@\texttt{integrate()}}\index{ifelse()@\texttt{ifelse()}}
 
 ```{r}
@@ -2087,14 +2089,14 @@ That is, $c = 1.0784\dots$.
 The distribution function can be found:
 
 ```{r}
-F <- function(x){
-  F <- array(dim = length(x) )
+FX <- function(x){
+  FX <- array(dim = length(x) )
   for (i in 1:length(x)){
-    F[i] <- integrate( f, 
+    FX[i] <- integrate( f, 
                        lower = 0,
                        upper = x[i])$value
   }
-  return(F)
+  return(FX)
 }
 
 ```
@@ -2120,7 +2122,7 @@ curve(f2,
       main = "Density function",
       xlab = expression(italic(x)),
       ylab = "Density fn.")
-curve(F,
+curve(FX,
       from = 0.00001, to = 2,
       type = "l", ylim = c(0, 1),
       las = 1, lwd = 3,
@@ -2272,11 +2274,11 @@ for a constant\ $c$.
 An ecologist records fish biomass\ $X$ at sampling sites.
 Suppose $\Pr(X = 0) = 0.6$ and 
 $$
-  f_X(x \mid X > 0) = exp(-x)\quad\text{for $x > 0$)}.
+  f_X(x \mid X > 0) = \exp(-x)\quad\text{for $x > 0$)}.
 $$
 
 1. Find the expected biomass.
-2. Find the variance of the the biomass.
+2. Find the variance of the biomass.
 3. Find the MGF of\ $X$.
 4. Compute the mean and variance of\ $X$ from the MGF.
 :::
@@ -2284,21 +2286,24 @@ $$
 
 
 :::{.exercise #ExpectedMixedRainfall}
-<!-- labmda = 1/20 -->
-Suppose the true daily rainfall\ $X$ follows a distribution with probability function $f_X(x) = \exp( -x/20)/20$.
-A rainfall gauge records
+<!-- lambda = 1/20 -->
+Suppose the true daily rainfall\ $X$ (in mm) has the probability density function $f_X(x) = \exp( -x/20)/20$ for $x > 0$.
+A rain gauge cannot detect less than $0.1\mms$ of rain, and overflows when more than $70\mms$ falls, so the gauge records
 $$
   R =
   \begin{cases}
-    0  & \text{for $X < 0.1$}\\
-    X  & \text{for $0.1 \le X\le 70$}\\
+    0  & \text{for $X < 0.1$};\\
+    X  & \text{for $0.1 \le X\le 70$};\\
     70 & \text{for $X>70$}.
   \end{cases}
 $$
+The recorded rainfall\ $R$ is a mixed random variable with *two* point masses, at $r = 0$ and at $r = 70$.
+(This extends the mixed random variables in Sect.\ \@ref(RVsMixed), which have a single point mass at zero; the same ideas apply, summing over both point masses.)
 
+1. Find $\Pr(R = 0)$ and $\Pr(R = 70)$.
 1. Find the expected value of\ $R$.
-1. Find the variance of $R$.
-3. Find the MGF of\ $X$, and write down the expression for evaluating the MGF of\ $R$.
+1. Find the variance of\ $R$.
+1. Find the MGF of\ $X$, and write down the expression for evaluating the MGF of\ $R$.
 :::
 
 
@@ -2316,7 +2321,7 @@ $$
 :::{.exercise #C3DiscreteB2}
 The MGF of the discrete random variable\ $W$ is
 $$
-   M_W(t) = \frac{p}{1 - (1 - p)\,\exp(w)}\quad\text{for $t < -\log(1 - p)$}.
+   M_W(t) = \frac{p}{1 - (1 - p)\,\exp(t)}\quad\text{for $t < -\log(1 - p)$}.
 $$
 
 1. Compute the mean and variance of\ $W$.
@@ -2348,7 +2353,7 @@ $$
 :::{.exercise #C3Moments2}
 Suppose that the PDF of\ $X$ is
 $$
-   f_X(x) = 1/x^2 \qquad \text{for $1 < x < \infty$}.
+   f_X(x) = 3/x^4 \qquad \text{for $x > 1$}.
 $$
 
 1. Find the $r$th *raw* moment of\ $X$.
@@ -2364,7 +2369,7 @@ $$
 :::{.exercise #MGFcont1}
 Find the MGF for the continuous random variable\ $Y$ with probability density function
 $$
-  f_X(x) = 1/2\quad\text{for $3 < x < 5$}.
+  f_Y(y) = 1/2\quad\text{for $3 < y < 5$}.
 $$
 :::
 
@@ -2380,17 +2385,17 @@ $$
 :::{.exercise #C3NoMean}
 Consider the PDF
 $$
-  f_Y(y) = \frac{2}{y^2}\qquad y\ge 2.
+  f_Y(y) = \frac{2}{y^2}\qquad \text{for $y\ge 2$}.
 $$
 
-1. Show that the mean of the distribution is not defined.
+1. Show that $\operatorname{E}[Y] = \infty$.
 2. Show that the variance does not exist.
 3. Plot the probability density function over a suitable range.
 4. Plot the distribution function over a suitable range.
 5. Determine the median of the distribution.
 6. Determine the interquartile range of the distribution.
   (The interquartile range is a measure of spread, and is calculated as the difference between the third quartile and the first quartile. 
-   The first quartile is the value below which $25$% of the data lie; the third quartile is the value below which $75$% of the data lie.
+   The first quartile is the value below which $25$% of the distribution lies; the third quartile is the value below which $75$% of the distribution lies.
    The median is the second quartile.)
 7. Find $\Pr(Y > 4 \mid Y > 3)$.
 :::
@@ -2407,7 +2412,7 @@ The Cauchy distribution\index{Cauchy distribution} has the PDF
 1. Compute the distribution function for\ $X$.
    Again, use **R** to draw the function.
 1. Show that the mean of the Cauchy distribution is not defined.
-1. Find the variance and the mode of the Cauchy distribution.
+1. Explain why the variance of the Cauchy distribution does not exist, and find the mode.
 :::
 
 
@@ -2424,8 +2429,11 @@ $$
 
 
 :::{.exercise #SkewDiscreteCentralMomentsZero}
-Prove that for a continuous random variable\ $X$ which has a distribution that is symmetric about\ $0$ then $M_X(t) = M_{-X}(t)$.
-Hence prove that for such a random variable, all odd moments about the origin are zero.
+Suppose the distribution of\ $X$ is symmetric about its mean\ $\mu$ (Def.\ \@ref(def:Symmetry)), and that its moments exist.
+
+1. Show that $Y = X - \mu$ and $-Y$ have the same distribution.
+2. Hence show that all odd central moments of\ $X$ are zero.
+3. Show that, if the MGF of\ $Y$ exists, then $M_Y(t) = M_Y(-t)$, and use this to prove the result in Part\ 2 again.
 :::
 
 
@@ -2451,8 +2459,8 @@ $$
 $$
 for some real value\ $a$.
 
-1. Find the possible values for\ $a$ such that $f_X(x)$ is a valid probability function.
-2. If $\operatorname{E}[X] = 4/3$, find the values of\ $a$ such that $f_X(x)$ is a valid probability function.
+1. Find the possible values for\ $a$ such that $f_X(x)$ is a valid probability density function.
+2. If $\operatorname{E}[X] = 4/3$, find the value of\ $a$
 :::
 
 
@@ -2463,7 +2471,7 @@ $$
 $$
 for some real value\ $a$.
 
-1. Find the possible values for\ $a$ such that $f_X(x)$ is a valid probability function.
+1. Find the possible values for\ $a$ such that $f_X(x)$ is a valid probability density function.
 2. If $\operatorname{E}[X] > 1/2$, find the values of\ $a$ such that  $f_X(x)$ is a valid probability function.
 :::
 
@@ -2473,7 +2481,7 @@ for some real value\ $a$.
 In a study modelling waiting times at a hospital [@khadem2008evaluating], patients are classified into one of three categories:
 Red (critically ill or injured patients), Yellow (moderately ill or injured patients), or Green (injured or uninjured patients).
 
-For Yellow patients, the service time of doctors are modelled using a triangular distribution, with a minimum at $3.5\mins$, a maximum at $30.5\mins$ and a mode at $5\mins$.
+For Yellow patients, the service time of doctors is modelled using a triangular distribution, with a minimum at $3.5\mins$, a maximum at $30.5\mins$ and a mode at $5\mins$.
 
 1. Compute the mean of the service times.
 1. Compute the variance of the service times.
@@ -2504,7 +2512,7 @@ App.\ \@ref(InfiniteSeriesLimits) will prove useful.
 
 1. Write down the first three terms and general term of the expansion of $(1 - a)^{-1}$.
 1. Write down the first three terms and general term of the expansion of $\operatorname{E}\left[(1 - tX)^{-1}\right]$.
-1. Suppose $\mathcal{R}_X(t) = \operatorname{E}\left [(1 - tX)^{-1} \right]$, called the geometric generating function of\ $X$.
+1. Suppose $G_X(t) = \operatorname{E}\left [(1 - tX)^{-1} \right]$, called the geometric generating function of\ $X$.
    Suppose the random variable\ $Y$ has a uniform distribution on $(0, 1)$; i.e., $f_Y(y) = 1$ for $0 < y < 1$.
    Determine the geometric generating function of\ $Y$ from the definition of the expected value.
    Your answer will involve a term $\log(1 - t)$.
@@ -2541,30 +2549,30 @@ $$
 
 
 :::{.exercise #FindBits}
-Suppose the random variable\ $Y$ is defined as
+Suppose the random variable\ $Y$ has the probability density function
 $$
-   f_Y(y) = \exp(-y^2)  \qquad \text{for $0 < y < k$}.
+   f_Y(y) = c\exp(-y^2)  \qquad \text{for $0 < y < k$},
 $$
 and $\operatorname{E}[Y] = 1/2$.
-What is the value of\ $k$?
+Using a computer, find the values of\ $c$ and\ $k$.
 :::
 
 
 :::{.exercise #FindBits2}
-Suppose the random variable\ $X$ is defined as
+Suppose the random variable\ $X$ has the probability density function
 $$
-   f_X(x) = x^r   \qquad \text{for $0 < x < 5$}.
+   f_X(x) = \frac{(r + 1)\,x^r}{5^{r + 1}}   \qquad \text{for $0 < x < 5$},
 $$
-and $\operatorname{E}[X] = 625$.
+where $r > -1$, and $\operatorname{E}[X] = 4$.
 What is the value of\ $r$?
 :::
 
 
 
 :::{.exercise #BenfordsLawMean}
-Benford's law\index{Benford's Law} (also see Exercise\ \@ref(exr:BenfordsLaw)) describes the distribution of the leading digits of numbers that span many orders of magnitudes (e.g., lengths of rivers) as
+Benford's law\index{Benford's Law} (also see Exercise\ \@ref(exr:BenfordsLaw)) describes the distribution of the leading digits of numbers that span many orders of magnitude (e.g., lengths of rivers) as
 $$
-   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right) \quad\text{for $d\in\{1, 2, \dots 9\}$},
+   p_D(d) = \log_{10}\left( \frac{d + 1}{d} \right) \quad\text{for $d\in\{1, 2, \dots, 9\}$},
 $$
 Find the mean of\ $D$ (i.e., the mean leading digit).
 :::
@@ -2574,9 +2582,9 @@ Find the mean of\ $D$ (i.e., the mean leading digit).
 The *von Mises* distribution is used to model angular data.
 The probability function is
 $$
-  p_Y(y) = k \exp\{ \lambda\cos(y - \mu) \}
+  f_Y(y) = k \exp\{ \lambda\cos(y - \mu) \}
 $$
-for $0\le y < 2\pi$, $0 \le \mu < 2\pi$ where\ $\mu$ is the mean, and with $\lambda > 0$.
+for $0\le y < 2\pi$, $0 \le \mu < 2\pi$ where\ $\mu$ is the mean directionb, and with $\lambda > 0$.
 
 1. Show that the constant\ $k$ is a function of\ $\lambda$ only.
 2. Find the median of the distribution.
@@ -2589,14 +2597,14 @@ for $0\le y < 2\pi$, $0 \le \mu < 2\pi$ where\ $\mu$ is the mean, and with $\lam
 :::{.exercise #inverseGaussian}
 The *inverse Gaussian* distribution has the PDF
 $$
-   P_Y(y) = \frac{1}{\sqrt{2\pi y^3\phi}} \exp\left\{ -\frac{1}{2\phi} \frac{(y - \mu)^2}{y\mu^2}\right\}
+   f_Y(y) = \frac{1}{\sqrt{2\pi y^3\phi}} \exp\left\{ -\frac{1}{2\phi} \frac{(y - \mu)^2}{y\mu^2}\right\}
 $$
 for $y > 0$, $\mu > 0$ and $\phi > 0$.
 
 1. Plot the distribution for $\mu = 1$ for various values of\ $\phi$; comment.
 2. The MGF is
 $$
-   M_Y(t) = \exp\left\{ \frac{\lambda}{\mu} \left( 1 - \sqrt{1 - \frac{2\mu^2 t}{\lambda}} \right) \right\}.
+   M_Y(t) = \exp\left\{ \frac{1}{\phi\mu} \left( 1 - \sqrt{1 - 2\mu^2\phi\, t} \right) \right\}.
 $$
    Use the MGF to deduce the mean and variance of the inverse Gaussian distribution.
 :::
@@ -2623,7 +2631,7 @@ $$
       1 - \left(\frac{k}{x}\right)^\alpha & \text{for $x > k$}
    \end{cases}
 $$
-for $\alpha > 0$ and parameter\ $k$,
+for $\alpha > 0$ and parameter\ $k$.
 
 1. What values of\ $k$ are possible?
 1. Find the density function for the Pareto distribution.
@@ -2645,8 +2653,8 @@ $$
    f_X(x) = \sum_{i = 1}^n w_i p^{(i)}_X(x).
 $$
 
-1. Compute the distribution function for $p_X(x)$.
-1. Compute the mean and variance of $f_X(x)$.
+1. Compute the distribution function for\ $X$.
+1. Compute the mean and variance of\ $X$.
 1. Consider the case where $p^{(i)}_X(x)$ has a normal distribution for $i = 1, 2, 3$, where the means are $-1$, $2$, and $4$ respectively, and the variances are $1$, $1$ and $4$ respectively.
    Plot the probability density function of $f_X(x)$ for various instructive values of the weights.
 1. Suppose heights of female adults have a normal distribution with mean $163\cms$ and a standard deviation of $5\cms$, and adult males have heights with a mean of $175\cms$ with standard deviation of $7\cms$, and constitute $48$% of the population [@data:ABS1995:MeasureUp].
@@ -2674,7 +2682,7 @@ for $K > 2$.
 :::{.exercise #ExpectedGeometricShifted}
 The random variable\ $V$ has the PMF
 $$
-   f_V(v) = (1 - p)^{v - 1} p\quad\text{for $v = 1, 2, \dots$}.
+   p_V(v) = (1 - p)^{v - 1} p\quad\text{for $v = 1, 2, \dots$, where $0 < p < 1$}.
 $$
 
 1. Show that this is a valid PMF.
@@ -2685,59 +2693,20 @@ $$
 
 :::{.exercise #TwoDiceAreRolled}
 Two dice are rolled.
-Deduce the PMF for the absolute difference between the two numbers that appear uppermost.
+Deduce the PMF for the absolute difference between the two numbers that appear uppermost, and find its mean and variance.
 :::
 
-
-:::{.exercise #ExpectedPoisson}
-The random variable\ $Y$ has the PMF
-$$
-   p_Y(y) = \frac{\exp(-\lambda)\lambda^y}{y!}\quad\text{for $y = 0, 1, 2, \dots$},
-$$
-where $\lambda > 0$.
-Find the MGF of\ $Y$, and hence show that $\operatorname{E}[Y] = \operatorname{var}[Y]$.
-:::
-
-
-:::{.exercise #InvertMGFcontinuous}
-In practice, some distributions cannot be written in closed form, but can be given by writing their moment generating function. 
-To evaluate the density then requires an infinite summation or an infinite integral. 
-Given a moment generating function $M(t)$, the probability density function can be reconstructed numerically from
-the integral using the *inversion formula* in Eq.\ \@ref(eq:MGFtoPDFcontinuous).
-
-The evaluation of the integral generally requires advanced numerical techniques. 
-In this question, we just consider the exponential distribution as a simple example to demonstrate the use of the inversion formula.
-
-1. Write down the expression in Eq.\ \@ref(eq:MGFtoPDFcontinuous) in the case of the *exponential distribution*, for which $M_X(t) = \lambda/(\lambda - t)$ for $t < \lambda$. 
-2. Only the real part of the integral is needed.
-   Extract the real parts of this expression, and simplify the integrand. 
-   (The integrand is the expression to be integrated.) 
-3. Plot the integrand from the last part from $t = -50$ to $t = 2$ in the case $\lambda = 2$ and $x = 1$.
-:::
-
-
-:::{.exercise #ExpectedXeX}
-The density function for the random variable\ $X$ is given as
-$$
-   f(x) =  x \exp(-x) \quad\text{for $x > 0$}.
-$$
-
-1. Determine the moment generating function (MGF) of\ $X$.
-1. Use the MGF to verify that $\operatorname{E}[X] = \operatorname{var}[X]$.
-1. Suppose that $Y = 1 - X$.
-   Determine $\operatorname{E}[Y]$.
-:::
 
 
 :::{.exercise #GumbelOslo}
 The *Gumbel distribution*\index{Gumbel distribution} has the cumulative distribution function
 \begin{equation}
-   F(x; \mu, \beta) = \exp\left[ -\exp\left( -\frac{x - \mu}{\sigma}\right)\right]
+   F(x; \mu, \sigma) = \exp\left[ -\exp\left( -\frac{x - \mu}{\sigma}\right)\right]
    (\#eq:Gumbel)
 \end{equation}
-(for $\mu > 0$ and $\sigma > 0$) and is often used to model extremes values (such as the distribution of the maximum river height).
+(for $-\infty < \mu < \infty$ and $\sigma > 0$) and is often used to model extreme values (such as the distribution of the maximum river height).
 
-1. Deduce the probability function for the Gumbel distribution.
+1. Deduce the probability density function for the Gumbel distribution.
 1. Plot the Gumbel distribution for a variety of parameters.
 1. The maximum daily precipitation (in mm) in Oslo, Norway, is well-modelled using a Gumbel distribution with $\mu = 2.6\mms$ and $\sigma = 1.86\mms$.
    Draw this distribution, and explain what it means.
@@ -2764,16 +2733,16 @@ If the disease is uncommon, however, an alternative method is often more efficie
 In the alternative method (called a *pooled test*), blood from\ $n$ individuals is combined, and one test is conducted.
 If the test returns a negative result, then none of the\ $n$ people have the disease; if the test returns a positive result, all\ $n$ individuals are then tested individually to identify which individual(s) have the disease.
 
-Suppose a disease occurs in an unknown proportion of people\ $p$ of people.
+Suppose a disease occurs in an unknown proportion\ $p$ of people, independently from person to person.
 Let $X$ be the number of tests to be performed for a group of\ $n$ individuals.
 
 1. What is the expected number of tests needed in a group of\ $n$ people using the pooled method?
 1. What is the variance of the number of tests needed in a group of\ $n$ people using the pooled method?
-1. Explain what happens to the mean and variance as $p \to 1$ and as $p \to 0$, and how these results make sense *in the context of the question*
+1. Explain what happens to the mean and variance as $p \to 1$ and as $p \to 0$, and how these results make sense *in the context of the question*.
 1. If pooling was *not* used with a group of $n$\ people, the number of tests would be\ $n$: one for each person.
    Deduce an expression for the value of\ $p$ for which the expected number of tests using the pooled approach *exceeds* the non-pooled approach.
 1. Produce a well-labelled plot showing the expected number of tests that are *saved* by using the pooled method when $p = 0.1$ for values of $n$ from $2$ to $10$, and comment on what this shows practically.
-1. Suppose a test costs \$$15$.
+1. Suppose a test costs \$15.
    What is the expected cost-saving for using the pooled-testing method with $n = 4$ and $p = 0.1$, if $200$ people must be tested?
 :::
 
@@ -2833,10 +2802,10 @@ for some normalising constant\ $k$, where $\alpha > 0$ and $\beta > 0$.
 4. Using a computer, find the variance of the distribution.
 5. Using a computer, find $\Pr(Y < 1)$.
 
-The mean is not defined if $\beta < 1$.
+The mean is infinite if $\beta \le 1$.
 
 6. What happens if you use a computer to produce the density function for $\alpha = 0.5$ and $\beta = 0.5$?
-7. What does the simulation suggest for the value of $\operatorname{E}[Y]$ for $\alpha = 0.5$ and $\beta = 0.5$?
+7. What does a simulation suggest for the value of $\operatorname{E}[Y]$ for $\alpha = 0.5$ and $\beta = 0.5$?
 :::
 
 
@@ -2853,7 +2822,7 @@ $$
 4. Compute the kurtosis, and then show that the excess kurtosis is a negative value.
 5. The text states that distributions with *negative* excess kurtosis (*platykurtic* distributions)\index{Platykurtic}
    have fewer, or less extreme, observations in the tail compared to the normal distribution.
-   Explain why this distribution has a negative kurtosis.
+   Explain why this distribution has a negative excess kurtosis.
 :::
 
 
@@ -2872,24 +2841,24 @@ $$
 
 
 :::{.exercise #CauchyCharacteristic}
-The Cauchy distribution\index{Caucy distribution} has the density function
+The Cauchy distribution\index{Cauchy distribution} has the density function
 $$
-  f_X(x) = \{\pi(1 + x^2)\}^{-1}\quad\text{for $x\in\mathbb{R}$.s}
+  f_X(x) = \{\pi(1 + x^2)\}^{-1}\quad\text{for $x\in\mathbb{R}$.}
 $$
 
-1. Show that the Cauchy distribution has *no finite moments*; specifically, $\operatorname{E}|X|$ does not exist, so the MGF is nowhere finite.
+1. Show that the Cauchy distribution has *no finite moments*; specifically, show that $\operatorname{E}[\,|X|\,] = \infty$, and that the MGF is finite only at $t = 0$.
 1. Show that the Cauchy distribution does not have a cumulant generating function.
 1. Show that the Cauchy distribution has a well-defined  characteristic function.
 :::
 
 
 :::{.exercise #InvertCharacteristicFn}
-A probability density function can be determined from its MGF as shown in Eq.\ \@ref(eq:MGFtoPDFcontinuous).
-Show that the PDF can also be determined using the characteristic function, using
-$$
-  f(x) = \frac{1}{2\pi} \int_{-\infty}^{\infty} \exp(-itx) \varphi_X(t)\, dt.
-$$
+The random variable\ $X$ has the characteristic function $\varphi_X(t) = \exp(-|t|)$ for $t\in\mathbb{R}$.
 
+1. Show that $\int_{-\infty}^{\infty} |\varphi_X(t)|\,dt$ is finite, so that Eq.\ \@ref(eq:MGFtoPDFcontinuous) can be used.
+2. Use Eq.\ \@ref(eq:MGFtoPDFcontinuous) to show that $f_X(x) = 1/\{\pi(1 + x^2)\}$, the Cauchy density (Exercise\ \@ref(exr:C3Cauchy)).
+   (Hint: explain why the imaginary part integrates to zero; then use $\int_0^\infty \exp(-t)\cos(tx)\,dt = 1/(1 + x^2)$, which can be found using integration by parts twice.)
+3. Explain why $\varphi_X(t)$ is not differentiable at $t = 0$, and how this is consistent with the Cauchy distribution having no mean (Exercise\ \@ref(exr:CharacteristicMoments)).
 :::
 
 
@@ -2903,33 +2872,12 @@ $$
 
 
 :::{.exercise #CharacteristicMoments}
-The random variable\ $X$ has the characteristic functions $\varphi_X(t)$.
-If $E|X|^r < \infty$, show that $\varphi_X$ is $r$ times differentiable and that
+The random variable\ $X$ has the characteristic function $\varphi_X(t)$.
+If $\operatorname{E}[\,|X|^r\,] < \infty$, show that $\varphi_X$ is $r$ times differentiable and that
 $$
   \operatorname{E}[X^r] = \frac{1}{i^r} \varphi_X^{(r)}(0).
 $$
 
-:::
-
-
-
-:::{.exercise #ConditionalExpectationMixed}
-A factory produces items that are defective with probability\ $0.10$.
-Each item is inspected: if defective, the repair cost\ $C$ has a mean \$100 and standard deviation \$70.71; if not defective, $C = 0$.
-
-1. Find $\operatorname{E}[C]$ using the law of total expectation.
-2. Find $\operatorname{var}[C]$ using the law of total variance.
-:::
-
-
-:::{.exercise #ConditionalExpectationMixed2}
-A courier company delivers parcels.
-On any given delivery attempt, the parcel is successfully delivered with probability\ $0.85$.
-If unsuccessful, a redelivery fee\ $F$ is charged, where $\operatorname{E}[F] = 8$ and $\operatorname{var}[F] = 25$.
-If successful, $F = 0$.
-
-1. Find $\operatorname{E}[F]$ using the law of total expectation.
-2. Find $\operatorname{var}[F]$ using the law of total variance.
 :::
 
 
@@ -2938,6 +2886,7 @@ The MGF of a random variable\ $X$ is
 $$
   M_X(t) = \left(\frac{0.4}{1 - 0.6\exp t}\right)^3.
 $$
+
 1. Find $\operatorname{E}[X]$ and $\operatorname{var}[X]$.
 1. Find $\Pr(X = 5)$.
 :::
@@ -2956,7 +2905,7 @@ $$
 
 :::{.exercise #TchebysheffApplied}
 A machine fills bags of rice.
-The fill weight\ $X$ has mean $\mu = 1000\gs$ and standard deviation standard deviation $\sigma = 10\gs$.
+The fill weight\ $X$ has mean $\mu = 1000\gs$ and standard deviation $\sigma = 10\gs$.
 
 1. Use Tchebysheff's inequality to find a lower bound for $\Pr(970 < X < 1030)$.
 1. A bag is rejected if it weighs less than $975\gs$ or more than $1025\gs$.
@@ -2975,18 +2924,10 @@ variance $\sigma^2 = 16$.
 :::{.exercise #MomentsFromCGF}
 The CGF of a random variable\ $X$ is $K_X(t) = \mu t + \frac{1}{2}\sigma^2 t^2$.
 
-1. Find all four cumulants $\kappa_1$, $\kappa_2$, $\kappa_3$ and\ $\kappa_4$.
+1. Find the first four cumulants $\kappa_1$, $\kappa_2$, $\kappa_3$ and\ $\kappa_4$.
 1. Hence find the skewness and excess kurtosis of\ $X$.
 :::
 
-
-:::{.exercise #MomentsFromCGF2}
-The CGF of a random variable\ $X$ is $K_X(t) = \lambda(\exp t - 1)$.
-
-1. Find the first four cumulants $\kappa_1$, $\kappa_2$, $\kappa_3$ and\ $\kappa_4$.
-2. Hence find the skewness and excess kurtosis of\ $X$.
-3. Identify the distribution of\ $X$, and verify your answers using known properties of that distribution.
-:::
 
 
 
@@ -2995,19 +2936,18 @@ The CGF of a random variable\ $X$ is $K_X(t) = \lambda(\exp t - 1)$.
 Let\ $X$ be a positive random variable with $\operatorname{E}[X] = \mu$.
 
 1. State whether $g(x) = \log x$ is convex or concave for $x > 0$, justifying your answer.
-2. Hence show that
-$$
-  \operatorname{E}[\log X] \leq \log \mu.
-$$
-3. Let $X \sim \operatorname{Exponential}(\lambda)$. 
-   Verify the inequality in Part\ 2 directly by computing $\operatorname{E}[\log X]$ and $\log(\operatorname{E}[X])$ and confirming the correct relationship holds.
+2. Hence show that $\operatorname{E}[\log X] \leq \log \mu$.
+3. Suppose\ $X$ has the PDF $f_X(x) = 2x$ for $0 < x < 1$.
+   Compute $\operatorname{E}[\log X]$ and $\log(\operatorname{E}[X])$, and confirm that the inequality in Part\ 2 holds.
+4. For the same random variable\ $X$, use Jensen's inequality to decide whether $\operatorname{E}[1/X]$ is larger or smaller than $1/\operatorname{E}[X]$.
+   Then compute both quantities to confirm your answer.
 :::
 
 
 :::{.exercise #Jensen2}
 Let\ $X$ be a random variable with mean\ $\mu$ and let $M_X(t) = \operatorname{E}[\exp(tX)]$ be its moment generating function, which is assumed to exist.
 
-1. Show, using Jensen's inequality, that $M_X(t) \geq \exp(t\mu)$ for all $t$, with equality if and only if\ $X$ is degenerate.
+1. Show, using Jensen's inequality, that $M_X(t) \geq \exp(t\mu)$ for all\ $t$ where $M_X(t)$ exists, with equality for some $t \ne 0$ if and only if\ $X$ is degenerate.
 2. Hence show that $\log M_X(t) \geq t\mu$.
 3. The *cumulant generating function* is defined as $K_X(t) = \log M_X(t)$.
    Show that $K_X'(0) = \mu$, and interpret the result of Part\ 2 as a statement about $K_X(t)$.
@@ -3052,6 +2992,7 @@ Each morning, the number of new patients admitted is a random variable with the 
 
 Every patient currently in the ward has a\ $0.15$ probability of being discharged that day, independently of every other patient.
 If there are no empty beds, arriving patients are turned away.
+Discharges occur *before* the day's new admissions.
 Initially, the ward contains\ $10$ patients.
 
 Use a simulation of $365$\ days to estimate:

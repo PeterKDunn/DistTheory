@@ -47,18 +47,18 @@ If a random variable\ $X$ with range $\{a, a + 1, a + 2, \dots, b\}$, where the 
    (\#eq:DiscreteUniform)
 \end{equation}
 then\ $X$ has a *discrete uniform distribution*.
-We write $X\sim DU(a, b)$, $X\sim \text{DUniform}(a, b)$ or $X\sim \text{Discrete uniform}(a, b)$.
+We write $X\sim \text{DUnif}(a, b)$ or $X\sim \text{Discrete uniform}(a, b)$.
 :::
 
 
 ::: {.notationBox .notation data-latex="{iconmonstr-infinity-8-240.png}"}
 The notation $p_X(x; a, b)$ means that the probability function for\ $X$ depends on the parameters\ $a$ and\ $b$.
 
-The symbol $\sim$ means 'is distributed with'; hence, '$X\sim \text{DUniform}(a, b)$' means '$X$\ is distributed with a discrete uniform distribution with parameters\ $a$ and\ $b$'.
+The symbol $\sim$ means 'is distributed with'; hence, '$X\sim \text{DUnif}(a, b)$' means '$X$\ is distributed with a discrete uniform distribution with parameters\ $a$ and\ $b$'.
 :::
 
 
-A plot of the probability function for a discrete uniform distribution is shown in Fig. \@ref(fig:DiscreteUniform).
+A plot of the probability function for a discrete uniform distribution is shown in Fig.\ \@ref(fig:DiscreteUniform).
 
 
 ```{r DiscreteUniform, echo=FALSE, fig.align="center", fig.cap="The probability function for the discrete uniform distribution $\\text{Discrete uniform}(a, b)$.", fig.width=5, fig.height=3.5, out.width='50%'}
@@ -108,13 +108,13 @@ box()
 
 
 :::{.definition #DiscreteUniformDF name="Discrete uniform distribution: distribution function"}
-For a random variable\ $X$ with the uniform distribution given by the probability function in Eq.\ \@ref(eq:DiscreteUniform), the *distribution function* is
+For a random variable\ $X$ with the discrete uniform distribution given by the probability function in Eq.\ \@ref(eq:DiscreteUniform), the *distribution function* is
 $$
    F_X(x; a, b) = 
    \begin{cases}
       0                                                        & \text{for $x < a$}\\
-      \displaystyle \frac{\lfloor x\rfloor - a + 1}{b - a + 1} & \text{for $x = a, a + 1, \dots, b$}\\
-      1                                                        & \text{for $x > b$}
+      \displaystyle \frac{\lfloor x\rfloor - a + 1}{b - a + 1} & \text{for $a \le x < b$}\\
+      1                                                        & \text{for $x \ge b$}
    \end{cases}
 $$
 where $\lfloor z \rfloor$ is the *floor function*\index{Floor function} (i.e., round\ $z$ to the nearest integer in the direction of\ $-\infty$).
@@ -139,15 +139,15 @@ If $X\sim \text{DUnif}(a, b)$ then
 
 1. $\displaystyle \operatorname{E}[X] = (a + b)/2$.
 2. $\displaystyle \operatorname{var}[X] = \frac{(b - a)(b - a + 2)}{12}$.
-3. $\displaystyle M_X(t) = \frac{\exp(at) - \exp\{ (b + 1)t\})}{(b - a + 1)(1 - \exp\{t\})}$.
+3. $\displaystyle M_X(t) = \frac{\exp(at) - \exp\{ (b + 1)t\}}{(b - a + 1)(1 - \exp\{t\})}$ for $t \ne 0$ (and $M_X(0) = 1$).
 4. The median is $(a + b) / 2$ when $b - a$ is even.
 
 ::::{.proof}
-The mean and variance are easier to find by working with  $Y = X - a$ rather than\ $X$ itself (as\ $Y$ is defined on $0 < y < (b - a)$), using that $\operatorname{E}[X] = \operatorname{E}[Y] + a$ and $\operatorname{var}[Y] = \operatorname{var}[X]$.
+The mean and variance are easier to find by working with  $Y = X - a$ rather than\ $X$ itself (as\ $Y$ takes the values $y = 0, 1, \dots, b - a$), using that $\operatorname{E}[X] = \operatorname{E}[Y] + a$ and $\operatorname{var}[Y] = \operatorname{var}[X]$.
 Since $Y\sim\text{DUnif}(0, b - a)$:
 \begin{align*}
   \operatorname{E}[Y]
-  &= \sum_{y = 0}^{b - a} i\frac{1}{b - a + 1}\\
+  &= \sum_{y = 0}^{b - a} y\frac{1}{b - a + 1}\\
   &= \frac{1}{b - a + 1}\big(0 + 1 + 2 + \dots + (b - a)\big)\\
   &= \frac{(b - a)(b - a + 1)}{2(b - a + 1)} = (b - a)/2
 \end{align*}
@@ -156,7 +156,7 @@ Therefore,
 $$
    \operatorname{E}[X]= \operatorname{E}[Y] + a = \frac{b - a}{2} + a = \frac{a + b}{2}.
 $$
-The variance of\ $Y$ can be found similarly (Exercise \@ref(exr:DiscreteUniformVar)).
+The variance of\ $Y$ can be found similarly (Exercise\ \@ref(exr:DiscreteUniformVar)).
 
 To find the MGF:
 \begin{align*}
@@ -186,7 +186,7 @@ $$
     0.45 & \text{for $y = 1$ (i.e., Type\ O blood);}\\
     0.40 & \text{for $y = 2$ (i.e., Type\ A blood);}\\
     0.11 & \text{for $y = 3$ (i.e., Type\ B blood);}\\
-    0.04 & \text{for $y = 4$ (i.e., Type\ AB blood).}\\
+    0.04 & \text{for $y = 4$ (i.e., Type\ AB blood).}
   \end{cases}
 $$
 The random-number generator can be used to produce an integer value, say\ $U$, such that $U\sim \text{Discrete uniform}(1, 100)$.
@@ -244,7 +244,7 @@ $$
       p     & \text{if $x = 1$},
     \end{cases}
 $$
-where the parameter\ $p$ represents the probability of $x = 1$, and called a 'success' (and $x = 0$ is called a 'failure').
+where the parameter\ $p$ is the probability that $x = 1$ (called a 'success'; $x = 0$ is called a 'failure').
 Equivalently, but more succinctly,
 \begin{equation}
    p_X(x; p) = p^x (1 - p)^{1 - x} \quad\text{for $x = 0, 1$}.
@@ -269,7 +269,7 @@ $$
 
 
 
-A plot of the probability function is shown in Fig. \@ref(fig:Bernoulli).
+A plot of the probability function is shown in Fig.\ \@ref(fig:Bernoulli).
 The Bernoulli distribution is rarely useful by itself, but forms the foundation for the binomial (Sect.\ \@ref(BinomialDistribution)), geometric (Sect.\ \@ref(GeometricDistribution)) and negative binomial (Sect.\ \@ref(NegativeBinomialDistribution)) distributions.
 
 
@@ -297,25 +297,25 @@ plotDiscrete(x,
 The following are the basic properties of the Bernoulli distribution.
 
 :::{.theorem #BernoulliProperties name="Bernoulli distribution properties"}
-If $X\sim\text{Bern}(p)$ then
+If $X\sim\text{Bernoulli}(p)$ then
 
 1. $\operatorname{E}[X] = p$.
 2. $\operatorname{var}[X] = p(1 - p) = pq$ where $q = 1 - p$.
 3. $M_X(t) = p\exp t + q$.
-4. The median is\ $0$ if $p < 0.5$, $1$ if $p > 0.5$, and every values in $[0, 1]$ is a median if $p = 0.5$.
+4. The median is\ $0$ if $p < 0.5$, $1$ if $p > 0.5$, and every value in $[0, 1]$ is a median if $p = 0.5$.
 
 ::::{.proof}
 By definition:
 $$
      \operatorname{E}[X] = \sum^1_{x = 0} x\cdot p_X(x) = 0\times (1 - p) + 1\times p = p.
 $$
-To find the variance, use the computational formula $\operatorname{var}[X] = \operatorname{E}[X^2] - \operatorname{E}[X]^2$.
+To find the variance, use the computational formula $\operatorname{var}[X] = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2$.
 Then,
 $$
      \operatorname{E}[X^2] = \sum^1_{x = 0} x^2\cdot p_X(x) = 0^2\times (1 - p) + 1^2\times p = p,
 $$
 and so $\operatorname{var}[X] 
-   = \operatorname{E}[X^2] - \operatorname{E}[X]^2 
+   = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2 
    = p - p^2
    = p (1- p)$.
 
@@ -337,9 +337,9 @@ Proving the third result first, and then using it to prove the others, is easier
 ## Binomial distribution {#BinomialDistribution}
 
 \index{Binomial distribution|(}
-A binomial distribution is used to model the number of successes in\ $n$ independent Bernoulli trials (Def. \@ref(def:BernoulliTrials)).
+A binomial distribution is used to model the number of successes in\ $n$ independent Bernoulli trials (Def.\ \@ref(def:BernoulliTrials)).
 A simple example is tossing a coin ten times and observing how often a head falls. 
-The same random process (the Bernoulli trial) is repeated (tossing the coin), only two outcomes are possible on each trial (a head or a tail), and the probability of a head remains constant on each trial (i.e., the tosses are independent).
+The same random process (the Bernoulli trial) is repeated (tossing the coin), only two outcomes are possible on each trial (a head or a tail), the probability of a head remains constant on each trial, and the tosses are independent.
 
 ### Derivation and definition {#BinomialDerivation}
 
@@ -349,7 +349,7 @@ In the five tosses, a `r knitr::include_graphics("Dice/die2.png", dpi=1750)` mus
 In the five rolls, `r knitr::include_graphics("Dice/die2.png", dpi=1750)` must appear three times with probability\ $1/6$; the other two rolls must produce another number, with probability\ $5/6$.
 So the probability is
 $$
-   \Pr(\text{3 ones}) = \binom{5}{3} \cdot \left(\frac{1}{6}\right)^3 \cdot \left(\frac{5}{6}\right)^2 = 0.032,
+   \Pr(\text{three 2s}) = \binom{5}{3} \cdot \left(\frac{1}{6}\right)^3 \cdot \left(\frac{5}{6}\right)^2 = 0.032,
 $$
 assuming independence of the events.
 Using this approach, the probability function for the binomial distribution can be developed.
@@ -357,7 +357,7 @@ Using this approach, the probability function for the binomial distribution can 
 
 A binomial situation arises if a *sequence* of Bernoulli trials is observed, in each of which $\Pr(\{ s\} ) = p$ and $\Pr(\{ f\} ) = q = 1 - p$.
 For\ $n$ such independent trials, consider the random variable\ $X$, where\ $X$ is the number of successes in $n$\ trials. 
-Now\ $X$ will have value set $\mathcal{R}_X = \{ 0, 1, 2, \dots, n\}$.
+Now\ $X$ has range $\mathcal{R}_X = \{ 0, 1, 2, \dots, n\}$.
 $p$\ must be constant from trial to trial, and the $n$\ trials must be independent.
 
 Consider the event $X = r$ (where $0\leq r\leq n$). 
@@ -424,7 +424,7 @@ If $X\sim\text{Bin}(n,p)$ then
 
 
 ::::{.proof}
-Using \@ref(eq:BinomialSeries):
+Using Eq.\ \@ref(eq:BinomialSeries):
 \begin{align*}
      \operatorname{E}[X] 
      & = \sum^n_{x = 0} x\binom{n}{x} p^x (1 - p)^{n - x}\\
@@ -439,8 +439,8 @@ Thus,
 $$
    \operatorname{E}[X] = np.
 $$
-To find the variance, use the computational formula $\operatorname{var}[X] = \operatorname{E}[X^2] - \operatorname{E}[X]^2$.
-Then write $\operatorname{E}[X^2]$ as $\operatorname{E}[X(X - 1) + X]$, so that $\operatorname{E}[X(X - 1)] = \operatorname{E}[X]$; so:
+To find the variance, use the computational formula $\operatorname{var}[X] = \operatorname{E}[X^2] - \big(\operatorname{E}[X]\big)^2$.
+Then write $\operatorname{E}[X^2]$ as $\operatorname{E}[X(X - 1) + X]$, so that $\operatorname{E}[X^2] = \operatorname{E}[X(X - 1)] + \operatorname{E}[X]$; so:
 \begin{align*}
      \operatorname{E}[X^2] 
      &= \sum^n_{x = 0} x(x - 1)\Pr(X = x) + np\\
@@ -456,7 +456,7 @@ $$
 and hence
 $$ 
    \operatorname{var}[X]
-   = \operatorname{E}[X^2] - ([\operatorname{E}[X])^2 
+   = \operatorname{E}[X^2] - \big([\operatorname{E}[X]\big)^2 
    = np + n^2p^2 - np^2 - n^2 p^2
    = np (1 - p). 
 $$
@@ -464,12 +464,12 @@ $$
 The MGF of\ $X$ is
 \begin{align*}
    M_X(t)
-   &= \operatorname{E}\big(\exp(tX)\big)\\
+   &= \operatorname{E}\big[\exp(tX)\big]\\
    &= \sum^n_{x = 0} e^{tx}\binom{n}{x} p^x q^{n - x}\\
    &= \sum^n_{x = 0}\binom{n}{x} (p\exp t)^x q^{n - x}
     = (p\exp t + q)^n.
 \end{align*}
-Proving the third result first, and then using it to prove the others, is easier (using of the methods in Sect. \@ref(MGFMoments)---try this as an exercise.)
+Proving the third result first, and then using it to prove the others, is easier (using the methods in Sect.\ \@ref(MGFMoments)---try this as an exercise.)
 ::::
 :::
 
@@ -517,30 +517,30 @@ dbinom(2, prob = 1/6, size = 4)
 A binomial situation requires the trials to be *independent*, and the probability of success $p$ to be *constant* throughout the trials.
 
 For example, drawing cards from a pack *without* replacing them is **not** a binomial situation; after drawing one card, the probabilities change for the drawing of the next card.
-In this case, the *hypergeometric distribution* should be used (Sect. \@ref(HypergeometricDistribution)).
+In this case, the *hypergeometric distribution* should be used (Sect.\ \@ref(HypergeometricDistribution)).
 :::
 
 
 :::{.example #LakeFreees name="Freezing lake"}
-Based on @BIB:Wilks:statistical (p.\ 68), the number years that Cayuga Lake freezes can be modelled by a binomial distribution with $p = 0.05$.
+Based on @BIB:Wilks:statistical (p.\ 68), the number of years that Cayuga Lake freezes can be modelled by a binomial distribution with $p = 0.05$.
 
 Using this information, the number of times the lake will *not* freeze in $n = 10$ randomly chosen years is given by the random variable\ $X$, where $X \sim \text{Bin}(10, 0.95)$.
 The probability that the lake will *not* freeze in any of these ten years is $\Pr(X = 10) = \binom{10}{10} 0.95^{10} 0.05^{0} \approx 0.599$, or about 60%.
 
 In **R**:
 ```{r}
-dbinom(0, size = 10, prob = 0.95)
+dbinom(10, size = 10, prob = 0.95)
 ```
 
 We could define the random variable\ $Y$ as the number of times the lake *will* freeze in the ten randomly chosen years.
 Then, $Y\sim\text{Bin}(10, 0.05)$ and we would compute $\Pr(Y = 0)$ and get the same answer.
 ```{r}
-dbinom(10, size = 10, prob = 0.05)
+dbinom(0, size = 10, prob = 0.05)
 ```
 :::
 
 
-Binomial probabilities can sometimes be approximated using the normal distribution (Sect. \@ref(NormalApproxBinomial)) or the Poisson distribution (Sect. \@ref(PoissonBinomial)).
+Binomial probabilities can sometimes be approximated using the normal distribution (Sect.\ \@ref(NormalApproxBinomial)) or the Poisson distribution (Sect.\ \@ref(PoissonBinomial)).
 \index{Binomial distribution|)}
 
 
@@ -549,8 +549,6 @@ Binomial probabilities can sometimes be approximated using the normal distributi
 \index{Poisson distribution|(}
 
 ### Derivation and definition {#PoissonDerivation}
-(link the three process assumptions to the binomial limit!!!!!!!!!)
-
 
 When\ $n$ is large and\ $p$ is small, the binomial distribution is awkward to work with, and the number of successes is well approximated by a distribution with a single parameter $\lambda = np$.
 This is the *Poisson distribution*, which is commonly used to model counts of rare events.
@@ -565,9 +563,12 @@ The Poisson distribution arises as a result of assumptions made about a random p
 Whenever these assumptions are valid, or approximately so, the Poisson distribution is appropriate.
 Many natural phenomena fall into this category.
 
-The binomial distribution (Sect.\ \@ref(BinomialDistribution)) applies in situations where an event may occur a certain number of times in a fixed number of trials, say\ $n$.
-What if\ $n$ gets increasingly large though, so effectively there is no upper limit?
-Mathematically, we might say: what happens if $n\to\infty$?
+These three assumptions lead to the binomial distribution (Sect.\ \@ref(BinomialDistribution)).
+Divide an interval into\ $n$ small, non-overlapping sub-intervals.
+By the third assumption, each sub-interval contains either zero or one event, so each sub-interval is a Bernoulli trial.
+By the second assumption, each sub-interval has the same probability $p = \lambda/n$ of containing an event (where\ $\lambda$ is the mean number of events in the whole interval).
+By the first assumption, the sub-intervals are independent.
+Hence, the number of events in the interval has a $\text{Bin}(n, \lambda/n)$ distribution, and making the sub-intervals ever smaller corresponds to letting $n\to\infty$.
 
 Begin with the binomial probability function
 \begin{equation}
@@ -605,7 +606,7 @@ Looking at the first component, see that
   &= \lim_{n\to\infty} \frac{n}{n} \times \frac{n - 1}{n} \times \frac{n - 2}{n} \times\cdots\times \frac{n - x + 1}{n}\\
   &= 1 \times 1\times\cdots\times 1 = 1.
 \end{align*}
-For the next component, see that (using \@ref(eq:ExponentialLimit)):
+For the next component, see that (using Eq.\ \@ref(eq:ExponentialLimit)):
 $$
   \lim_{n\to\infty} \left(1 - \frac{\lambda}{n}\right)^{n} = \exp(-\lambda).
 $$
@@ -708,7 +709,7 @@ where `lambda`${} = \lambda$.
 :::{.example #Queues name="Queuing"}
 Customers enter a service line at random, at a rate of $4$\ per minute.
 Assume that the number of people entering the line in any given time interval has a Poisson distribution.
-To determine the probability that at least one customer enters the line in a given $\frac{1}{2}$-hour interval, use (since $\lambda = 2$ over half-hour):
+To determine the probability that at least one customer enters the line in a given $\frac{1}{2}$-minute interval, use (since $\lambda = 4\times\frac{1}{2} = 2$ for half a minute):
 $$
    \Pr(X\geq 1) = 1 - \Pr(X = 0) = 1 - e^{-2} = 0.865.
 $$
@@ -720,15 +721,15 @@ In **R**:
 
 
 :::{.example #Bombs name="Bomb hits"}
-@clarke1946application (quoted in @data:hand:handbook, Dataset\ 289) discusses the number of flying bomb hits on London during World War\ II in a $36$\ square kilometre area of South London.
-The area was gridded into $0.25$\ km squares and the number of bombs falling in each grid was counted (Table\ \@ref(tab:BombTable)).
+@clarke1946application (quoted in @data:hand:handbook, Dataset\ 289) discusses the number of flying bomb hits on London during World War\ II in a $144$\ square kilometre area of South London.
+The area was divided into $576$\ squares, each of area $0.25$\ km$^2$, and the number of bombs falling in each square was counted (Table\ \@ref(tab:BombTable)).
 Assuming random hits, the Poisson distribution can be used to model the data using $\lambda = 0.93$.
-The probabilityfunction for the Poisson distribution can be compared to the empirical probabilities\index{Empirical probability function} computed below; see Table\ \@ref(tab:BombTable).
+The probability function for the Poisson distribution can be compared to the empirical probabilities\index{Empirical probability function} computed below; see Table\ \@ref(tab:BombTable).
 For example, the probability of zero hits is
 $$
    \frac{\exp(-0.93) (0.93)^0}{0!} \approx 0.39.
 $$
-The two probabilities are very close; the Poisson distribution fits the data very well.
+This is very close to the empirical proportion $229/576 \approx 0.398$; the Poisson distribution fits the data very well.
 :::
 
 
@@ -755,7 +756,14 @@ BombTable[, 4] <- dpois(0:7,
 BombTable[, 4] <- round( BombTable[, 4], 4)
 BombTable[ 8, 4] <- 1 - sum( BombTable[1:7, 4])
 
-BombTable.caption <- "The number of flying bomb hits on London during World War II in a $36$\\ square kilometre area of South London. The proportion of the $576$\\ grid squares receiving $0, 1, ...$ hits was also computed. The observed and empirical probabilities are shown. The Poisson distribution fits the data well."
+# For display: label the last row "7+" and show four decimal places
+BombTable <- data.frame(Hits      = c(0:6, "7+"),
+                        Squares   = BombTable[, 2],
+                        Empirical = sprintf("%.4f", BombTable[, 3]),
+                        Poisson   = sprintf("%.4f", BombTable[, 4]))
+
+
+BombTable.caption <- "The number of flying bomb hits on London during World War II in a $144$\\ square kilometre area of South London. The proportion of the $576$\\ grid squares receiving $0, 1, ...$ hits was also computed. The empirical and Poisson probabilities are shown. The Poisson distribution fits the data well."
 
 if( knitr::is_latex_output() ) {
   knitr::kable( BombTable,
@@ -812,14 +820,14 @@ $$
    p_X(x) = \binom{2000}{x}(0.005)^x 0.995^{2000 - x}.
 $$
 Using the probability mass function, computing some probabilities, such as $\Pr(X > 15)$, is tedious.
-(Try computing $\binom{2000}{102}$ on your calculator, for example.)
+(Try computing $\binom{2000}{15}$ on your calculator, for example.)
 However, the Poisson distribution can be used to *approximate* this probability.
 
 Set the Poisson mean to equal the binomial mean (that is, $\lambda = \mu = np$).
-Since $\operatorname{E}[Y] = \operatorname{var}[Y] = \lambda$ for the Poisson distribution, this means the variance is also set to $\sigma^2 = np$.
+Since the Poisson mean and variance both equal\ $\lambda$, this means the variance is also set to $\sigma^2 = np$.
 Of course, the binomial variance is $np(1 - p)$, so this can only be (approximately) true if\ $p$ is close to zero (and so $1 - p\approx 1$).
 
-A general guideline is that the Poisson distribution can be used to approximate the binomial when $n$\ is large (recall, the derivation was for the case $n\to\infty$), $p$\ is small and $np \le 7$ (though numerous other similar heuristics exists, such as $np \le 5$ or $np \le 10$).
+A general guideline is that the Poisson distribution can be used to approximate the binomial when $n$\ is large (recall, the derivation was for the case $n\to\infty$), $p$\ is small and $np \le 7$ (though numerous other similar heuristics exist, such as $np \le 5$ or $np \le 10$).
 
 
 ::: {.linkBox .link data-latex="{iconmonstr-link-1-240.png}"}
@@ -828,7 +836,7 @@ The approximation is good when\ $n$ is large, $p$\ is small, and $np\le 7$.
 :::
 
 
-```{r BinomialPoisson, echo=FALSE, fig.align="center", fig.cap="The Poisson distribution as an approximation to the binomial distribution when $p$ is small and $n$ is large. The binomial probability function is shown using circles; the Poisson probability function using crosses.", fig.height = 7, fig.width=7, out.width='80%'}
+```{r BinomialPoisson, echo=FALSE, fig.align="center", fig.cap="The Poisson distribution as an approximation to the binomial distribution when $p$ is small and $n$ is large. The binomial probability function is shown using solid dots; the Poisson probability function using crosses.", fig.height = 7, fig.width=7, out.width='80%'}
 par( mfrow = c(2, 2))
 
 n <- c(10, 50, 
@@ -873,7 +881,7 @@ for (i in (1:4)) {
   if (i == 4 ){
     legend("topright",
            pch = c(19, 4),
-           pt.cex = c(1.5, 1),
+           pt.cex = c(1, 1.5),
            legend = c("Binomial",
                       "Poisson approx."))
   }
@@ -893,18 +901,18 @@ $$
 $$
 where the parameter is $\lambda > 0$.
 This is called the *shifted Poisson distribution*.\index{Poisson distribution!shifted}
-In this case, $\operatorname{E}[X] = \lambda + 1$ and $\operatorname{var}[X] = \lambda$ (Ex. \@ref(exr:PoissonShifted)).
+In this case, $\operatorname{E}[X] = \lambda + 1$ and $\operatorname{var}[X] = \lambda$ (Ex.\ \@ref(exr:PoissonShifted)).
 
 In some cases, the random variable is a count, but has an upper limit (usually a large value) on the possible number of counts.
 Suppose the random variable $X$ has a Poisson distribution, but is defined only over $X = \{0, 1, 2, \dots, m\}$; then the probability mass function is
 $$
-   P(X = x \mid X \le m) 
+   \Pr(X = x \mid X \le m) 
     = \frac{\exp(-\lambda)\,\lambda^x / x!}{\sum_{j=0}^{m} \exp(-\lambda)\,\lambda^j / j!}
     = \frac{\lambda^x / x!}{\sum_{j=0}^{m} \lambda^j / j!}\quad\text{for $x = 0, 1, \ldots, m$}.
 $$
 This is the *truncated Poisson distribution* (or the *right-truncated Poisson distribution*).\index{Poisson distribution!truncated}
 
-Other situations exist where the proportions of zeros exceed the proportions expected by the Poisson distribution (e.g., $\exp(-\lambda)$), but the Poisson distribution seems to otherwise be suitable.
+Other situations exist where the proportions of zeros exceed the proportions expected by the Poisson distribution (i.e., $\exp(-\lambda)$), but the Poisson distribution seems to otherwise be suitable.
 In these situations, the *zero-inflated Poisson distribution* may be suitable.\index{Poisson distribution!zero-inflated}
 \index{Poisson distribution|)}
 
@@ -942,7 +950,7 @@ We write $X\sim\text{Geom}(p)$ or $X\sim\text{Geometric}(p)$.
 
 
 :::{.definition #GeometricDistributionDF name="Geometric distribution: distribution function"}
-For a random variable\ $X$ with the geometric distribution given in \@ref(eq:GeometricPMF), the distribution function is
+For a random variable\ $X$ with the geometric distribution given in Eq.\ \@ref(eq:GeometricPMF), the distribution function is
 $$
   F_X(x; p) = 
   \begin{cases}
@@ -1000,11 +1008,11 @@ Suppose a netball goal shooter has a probability of $p = 0.2$ of *missing* a goa
 In this case a 'success' refers to *missing* the shot with $p = 0.2$.
 
 Let\ $X$ be the number of shots taken up to and including the first miss.
-Then, $X = \{1, 2, 3, \dots \}$, since the first miss may occur on the first shot, or any subsequent shot.
+Then $\mathcal{R}_X = \{1, 2, 3, \dots \}$, since the first miss may occur on the first shot, or any subsequent shot.
 *This is **not** the parameterisation used by **R***.
 
-Instead, let\ $Y$ be the number of goals *scored* until the shooter first *misses*.
-Notice that $Y = \{0, 1, 2, \dots \}$ so this parameterisation *does* correspond to that used by **R**, and $Y\sim \text{Geom}(0.2)$.
+Instead, let\ $Y$ be the number of goals *scored* before the shooter first *misses*.
+Notice that $\mathcal{R}_Y = \{0, 1, 2, \dots \}$, so this parameterisation *does* correspond to that used by **R**, and $Y\sim \text{Geom}(0.2)$.
 
 The probability that the shooter makes\ $4$ goals before the first miss is:
 ```{r}
@@ -1033,11 +1041,11 @@ A random variable\ $X$ has a *geometric distribution* if the probability functio
    (\#eq:GeometricPMFAlternative)
 \end{equation}\index{Geometric distribution!alternative parameterisation}
 where $q = 1 - p$ and $0 < p < 1$ is the parameter of the distribution.
-We write $X\sim\text{Geom}(p)$.
+We also write $X\sim\text{Geom}(p)$, so the parameterisation in use must always be stated.
 :::
 
 
-:::{.theorem #GeometricPropertiesALT name="Geometric distribution properties"}
+:::{.theorem #GeometricPropertiesALT name="Geometric distribution properties: alternative parameterisation"}
 If $X\sim\text{Geom}(p)$ as defined in Eq.\ \@ref(eq:GeometricPMFAlternative), then
 
 1. $\operatorname{E}[X] = 1/p$.
@@ -1045,7 +1053,7 @@ If $X\sim\text{Geom}(p)$ as defined in Eq.\ \@ref(eq:GeometricPMFAlternative), t
 3. $M_X(t) = p\exp(t) /\{ 1 - (1 - p)\exp t \}$ for $t < -\log(1 - p)$.
 
 ::::{.proof}
-The first two results can be proven from Theorem\ \@ref(thm:GeometricProperties).
+These results follow from Theorem\ \@ref(thm:GeometricProperties), using $X = Y + 1$ (Exercise\ \@ref(exr:SpecGeomAltDispersion)).
 ::::
 :::
 
@@ -1055,7 +1063,7 @@ Consider Example\ \@ref(exm:GeometricNetball) again, where the random variable\ 
 In this case a 'success' refers to *missing* the shot with $p = 0.2$.
 Then, $X = \{1, 2, 3, \dots \}$, since the first miss may occur on the first shot, or any subsequent shot, hence $X$ can be modelled using the *alternative* parameterisation in Def.\ \@ref(def:GeometricDistributionALT).
 
-However, this is *not* the parameterisation used by **R**, so the scenario must be reparameterised in terms of\ $Y$, the number of goals scored until the shooter first misses (so that $Y = \{0, 1, 2, \dots\})$ as in Example\ \@ref(exm:GeometricNetball), if **R** is to be used to compute probabilities.
+However, this is *not* the parameterisation used by **R**, so the scenario must be reparameterised in terms of\ $Y$, the number of goals scored until the shooter first misses (so that $\mathcal{R}_Y = \{0, 1, 2, \dots\}$) as in Example\ \@ref(exm:GeometricNetball), if **R** is to be used to compute probabilities.
 :::
 \index{Geometric distribution|)}
 
@@ -1068,7 +1076,7 @@ However, this is *not* the parameterisation used by **R**, so the scenario must 
 Consider a random process where independent Bernoulli trials are repeated until the $r$th\ success occurs. 
 Let the random variable\ $X$ be the number of *failures* before the $r$th success is observed, so that $X = 0, 1, 2, \dots$.
 
-To observe the $r$th\ success after $x$\ failures, there are $x$\ failures and $r - 1$ successes are observed first in these $x + r - 1$ trials.
+To observe the $r$th\ success after $x$\ failures, the first $x + r - 1$ trials must contain exactly $x$\ failures and $r - 1$ successes.
 There are $\binom{x + r - 1}{r - 1}$ ways in which to allocate these $r - 1$ successes among the first $x + r - 1$ trials.
 Each success occurs with probability\ $p$, and each failure with probability $1 - p$ (assuming events are independent).
 Then finally, the $r$th success occurs in the final trial with probability\ $p$.
@@ -1120,14 +1128,14 @@ If $X\sim \text{NB}(r, p)$ with the probability function in Eq.\ \@ref(eq:Negati
 3. $M_X(t) = \left[ p / \{1 - (1 - p)\exp(t)\} \right]^r$ for $t < -\log (1 - p)$.
 
 ::::{.proof}
-Proving the third statement is left as an exercise.
+Proving the third statement is left as an exercise (Ex.\ \@ref(exr:NegBinPropertiesProof)).
 Then the first two are derived from the MGF.
 ::::
 :::
 
 
 :::{.example #Demonstration name="Negative binomial"}
- A telephone marketer invites customers, over the phone, to a product demonstration. 
+A telephone marketer invites customers, over the phone, to a product demonstration. 
 Ten people are needed for the demonstration. 
 The probability that a randomly-chosen person accepts the invitation is only\ $0.15$.
 
@@ -1164,7 +1172,7 @@ When $r = 1$, the negative binomial distribution is the same as the geometric di
 
 
 :::{.example #DemonstrationNB name="Negative binomial"}
-Consider Example \@ref(exm:Demonstration), concerning a telephone marketer inviting customers, over the phone, to a product demonstration.
+Consider Example\ \@ref(exm:Demonstration), concerning a telephone marketer inviting customers, over the phone, to a product demonstration.
 Ten people are needed for the demonstration. 
 The probability that a randomly chosen person accepts the invitation is only\ $0.15$.
 
@@ -1172,9 +1180,9 @@ Consider finding the probability that the marketer will need to make more than $
 Let\ $Y$ be the number of failed calls before securing ten acceptances.
 In this situation, a 'success' is an acceptance to attend the demonstration.
 'More than $100$ calls' means $Y + 10 > 100$ and hence $Y > 90$.
-Then\ $Y$ has a negative binomial distribution such that $Y\sim\text{NBin}(p = 0.15, r = 10)$.
+Then\ $Y$ has a negative binomial distribution such that $Y\sim\text{NBin}(r = 10, p = 0.15)$.
 
-To determine $\Pr(Y > 100) = 1 - \Pr(Y\le 100)$, using a computer is the easiest approach. 
+To determine $\Pr(Y > 90) = 1 - \Pr(Y\le 90)$, using a computer is the easiest approach. 
 In **R**, the command `dnbinom()` returns probabilities from the probability function of the negative binomial distribution, and `pnbinom()` returns the cumulative distribution probabilities:
 
 
@@ -1191,11 +1199,11 @@ The probability is about\ $0.055$.
 Assuming each call takes an average of\ $5$ minutes, we can determine how long is the marketer expected to be calling to find ten acceptances.
 
 Let\ $N$ be the total number of calls made, and let\ $T$ be the time to make the calls in minutes; then $T = 5N = 5(Y + 10)$.
-Hence, $\operatorname{E}[T] = 5(\operatorname{E}[Y] + 10) = 5 \times (56.7 + 10) = 333.5$, or about $5.56\hs$.
+Hence, $\operatorname{E}[T] = 5(\operatorname{E}[Y] + 10) = 5 \times (56.67 + 10) = 333.3$, or about $5.56\hs$.
 
 Assume each call costs $25$\ cents, and that the company pays the marketer \$$30$\ per hour.
 Let\ $C$ be the total cost in dollars.
-The cost of employing the marketer is, on average, $30\times 5.56 = \$166.75$.
+The cost of employing the marketer is, on average, $30\times 5.556 = \$166.67$.
 Then $C = 0.25 N + 30 (T/ 60) = 2.75N$, so $\operatorname{E}[C] = 2.75 \times 66.67 = \$183.33$.
 :::
 
@@ -1213,7 +1221,7 @@ A random variable\ $X$ with probability function
    p_X(x; p, r) = \frac{\Gamma(x + r)}{\Gamma(r)\, x!} p^r (1 - p)^x\quad\text{for $x = 0, 1, 2, \dots$}
    (\#eq:NegativeBinomialPMFContinuousR)
 \end{equation}
-has a *negative binomial distribution* with parameters\ $r > 0$ and\ $p$ ($0\le p\le 1$).
+has a *negative binomial distribution* with parameters\ $r > 0$ and\ $p$ ($0 < p < 1$).
 We write $X\sim\text{NB}(r, p)$, $X\sim\text{NBin}(r, p)$ or $X\sim\text{Negative binomial}(r, p)$.
 :::
 
@@ -1250,6 +1258,17 @@ For the first property, use integration by parts with $u = x^{r}$ and $dv = \exp
    &= 0 + r\,\Gamma(r).
 \end{align*}
 The boundary term is zero at $\infty$ because $\exp(-x)$ decays faster than any power of $x$ grows, and zero at $x = 0$ because $r > 0$.
+
+For the second property, substitute $x = t^2$ (so that $dx = 2t\,dt$):
+$$
+   \Gamma(1/2)
+   = \int_0^\infty x^{-1/2}\exp(-x)\,dx
+   = \int_0^\infty \frac{1}{t}\exp(-t^2)\,2t\,dt
+   = 2\int_0^\infty \exp(-t^2)\,dt
+   = \int_{-\infty}^\infty \exp(-t^2)\,dt
+   = \sqrt{\pi},
+$$
+since $\exp(-t^2)$ is an even function, and using the standard result $\int_{-\infty}^\infty \exp(-t^2)\,dt = \sqrt{\pi}$ (Exercise\ \@ref(exr:GaussianIntegral)).
 
 Property\ 3 follows from Property\ 1: $\Gamma(r) = \Gamma(r + 1)/r$, and $\Gamma(r + 1) \to \Gamma(1) = 1$ as $r \to 0^+$ (by continuity), so $\Gamma(r) \sim 1/r \to \infty$.
 
@@ -1301,8 +1320,8 @@ text(x = xPoints,
 Consider a computer system that fails with probability $p = 0.02$ on any given day (so that a system failure is a 'success').
 After five failures, the system is upgraded.
 
-To find the probability that an upgrade will happen within one year, let\ $D$ be the number of days before the fifth failure.
-So, we seek $\Pr(X \le 365)$; the fifth failure occurs by day\ $365$ if $X + 5\le 365$.
+To find the probability that an upgrade will happen within one year, let\ $D$ be the number of failure-free days before the fifth failure, so that $D\sim\text{NB}(r = 5, p = 0.02)$.
+The fifth failure occurs by day\ $365$ if $D + 5\le 365$, so we seek $\Pr(D \le 360)$.
 Using **R**:
 
 ```{r echo=TRUE}
@@ -1362,7 +1381,7 @@ where `size` is\ $1/\alpha$ and `mu` is\ $\mu$.
 
 :::{.example #NBMites name="Mites"}
 @BIB:Bliss:negbin gives data from the counts of adult European red mites on $150$\ leaves selected at random from six similar apple trees (Table\ \@ref(tab:MitesTable)).
-The mean and variance of the number of mites per leaf is:\index{Empirical mean}\index{Empirical variance}
+The mean and variance of the number of mites per leaf are:\index{Empirical mean}\index{Empirical variance}
 
 ```{r}
 mites <- 0:7
@@ -1419,7 +1438,6 @@ if( knitr::is_latex_output() ) {
                booktabs = TRUE,
                longtable = FALSE,
                align = "c",
-               digits = c(0, 0, 3, 3),
                linesep = c("", "", "\\addlinespace"),
                col.names = c("mites per leaf", 
                              "with that many mites",
@@ -1640,7 +1658,7 @@ $$
    \Pr(X = 3) =\frac{ \binom{6}{3}\times \binom{4}{0} }{\binom{10}{3}}.
 $$
 
-In general, suppose a bag contains $N$\ balls, and\ $m$ of them are light-coloured and\ $n$ and *not* light-coloured; then $N = m + n$.
+In general, suppose a bag contains $N$\ balls, and\ $m$ of them are light-coloured and\ $n$ are *not* light-coloured; then $N = m + n$.
 Suppose a sample of size\ $k$ is drawn from the bag *without replacement*; then the probability of finding\ $x$ light-coloured balls in the sample of size\ $k$ is
 $$
    \Pr(X = x) 
@@ -1648,13 +1666,13 @@ $$
    = \frac{ \binom{m}{x}{ \binom{n}{k - x}}}{\binom{m + n}{k}}
 $$
 where\ $X$ is the number of light-coloured balls in sample of size\ $k$.
-(In the example, $k = 3$, $m = 6$ and $N = 10$.)
+(In the example, $k = 3$, $m = 6$, $n = 4$ and $N = 10$.)
 
 In the formula, $\binom{m}{x}$ is the number of ways of selecting\ $x$ light-coloured balls from the\ $m$ light-coloured balls in the bag; $\binom{n}{k - x}$ is the number of ways of selecting all the remaining $k - x$ to be the other colour (and there are $n = N - m$ of those in the bag); and $\binom{N}{k}$ is the number of ways of selecting a sample of size\ $k$ if there are $N$\ balls in the bag in total.
 
 
 :::{.definition #HypergeometricDistribution name="Hypergeometric distribution"}
-Consider a set of $N = m + n$ items of which\ $m$ are of one kind (call them 'successes') and other $n = N - m$ are of another kind (call them 'failures').
+Consider a set of $N = m + n$ items of which\ $m$ are of one kind (call them 'successes') and the other $n = N - m$ are of another kind (call them 'failures').
 We are interested in the probability of $x$\ successes in $k$\ trials, when the selection (or drawing) is made *without* replacement. 
 Then the random variable\ $X$ is said to have a *hypergeometric distribution* with probability function
 \begin{equation}
@@ -1675,7 +1693,7 @@ The following are the basic properties of the hypergeometric distribution.
 
 
 :::{.theorem #HypergeometricDistributionProperties name="Hypergeometric distribution properties"}
-If\ $X$ has a hypergeometric distribution with probability function\ \@ref(eq:HypergeometricPMF), then (writing $N = m + n$)
+If\ $X$ has a hypergeometric distribution with probability function in Eq.\ \@ref(eq:HypergeometricPMF), then (writing $N = m + n$)
 
 1. $\operatorname{E}[X] = km/N$.
 2. $\displaystyle
@@ -1690,7 +1708,7 @@ The four **R** functions for working with the hypergeometric distribution have t
 * `dhyper(x, m, n, k)` computes the PMF at $X = {}$`x`;
 * `phyper(q, m, n, k)` computes the CDF at $X = {}$`q`;
 * `qhyper(p, m, n, k)` computes the quantile for cumulative probability `p`; and
-* `rhyper(n, m, n, k)` generates `n` random numbers,
+* `rhyper(nn, m, n, k)` generates `nn` random numbers,
 
 where `k`${} = k$, `m`${} = m$ and `m`${} + {}$`n`${} = N$, so that `n`${}={}$`N`${}-{}$`m`.
 :::
@@ -1704,10 +1722,10 @@ If the population is much larger than the sample size (that is, $N$\ is much lar
 Consider the example at the start of this section.
 The probability of drawing a light-coloured ball initially is $6/10 = 0.6$, and the probability that the next ball is light-coloured is $5/9 = 0.556$.
 But suppose there are $10\,000$\ balls in the bag, of which $6\,000$ are light-coloured.
-The probability of drawing a light-coloured ball initially is $6000 / 10,000 = 0.6$, and the probability that the next ball is light-coloured becomes $5999/9999 = 0.59996$; the probability is almost the same.
+The probability of drawing a light-coloured ball initially is $6\,000 / 10\,000 = 0.6$, and the probability that the next ball is light-coloured becomes $5999/9999 = 0.59996$; the probability is almost the same.
 In this case, we might consider using the binomial distribution with $p\approx 0.6$.
 
-In general, if\ $N$ is much larger than $k$, the population proportion is $p m/N$, and so $1 - p = (N - m)/N$.
+In general, if\ $N$ is much larger than $k$, the population proportion is $p = m/N$, and so $1 - p = (N - m)/N$.
 Using this information,
 $$
    \operatorname{E}[X] = k \times (m/N) \approx kp
@@ -1773,7 +1791,7 @@ Many applications (in finance, epidemiology, engineering, machine learning) rely
 This book introduces the distributions that provide the building blocks for these more complex simulations.
 
 Distributions can be used to *simulate* practical situations, using random numbers generated from specific distributions.
-In **R**, these functions start with the letter `r` (see Sect.\ \@ref(UseRDistributions) for details for specific distributions); for example: \index{rpois()@\texttt{rpois()}}\index{rgeom()@\texttt{rgeom()}}\index{rbinom()@\texttt{rbinom()}}
+In **R**, these functions start with the letter `r` (see App.\ \@ref(UseRDistributions) for details for specific distributions); for example: \index{rpois()@\texttt{rpois()}}\index{rgeom()@\texttt{rgeom()}}\index{rbinom()@\texttt{rbinom()}}
 
 ```{r echo=FALSE}
 set.seed(107283)
@@ -1811,7 +1829,7 @@ By using random numbers from appropriate distributions, accurate models can be u
 Consider a study of insects where a female lays $E$\ eggs, only some of which are fertile (based on @ito1977model).
 Suppose $E \sim \text{Poisson}(8.5)$, and the probability that any given egg is fertile is $p = 0.6$ (and assume the fertility of the eggs from any one female is independent of other females).
 
-The fertility for one females can be modelled in **R**:
+The fertility for one female can be modelled in **R**:
 
 ```{r echo=FALSE}
 set.seed(17283)
@@ -1845,7 +1863,7 @@ NumberFertileEggs <- array( dim = numberSims )
 
 # Now we use a loop:
 for (i in (1:numberSims)){       # For *each* simulation/insect...
-  NumberOfEggs[i] <- rpois(1,    # ... this many eggs are layed...
+  NumberOfEggs[i] <- rpois(1,    # ... this many eggs are laid...
                            lambda = 8.5)
   
                                  # ... and this many are fertile
@@ -1855,20 +1873,20 @@ for (i in (1:numberSims)){       # For *each* simulation/insect...
 }
 ```
 
-We can then draw the empirical probability mass function\index{Empirical probability function} (Sect.\ \@ref(EmpiricalProbFunctions))\index{Empirical probability function} of the simulated number of fertile eggs laid by females (Fig. \@ref(fig:EggsSimulation)):\index{barplot()@\texttt{barplot()}}
+We can then draw the empirical probability mass function\index{Empirical probability function} (Sect.\ \@ref(EmpiricalProbFunctions))\index{Empirical probability function} of the simulated number of fertile eggs laid by females (Fig.\ \@ref(fig:EggsSimulation)):\index{barplot()@\texttt{barplot()}}
 
 
 ```{r EggsSimulation, fig.cap="The empirical probability mass function of the number of fertile eggs laid, over $5\\,000$\\ simulations.", fig.height=4, fig.width=5, out.width='56%', fig.align="center"}
 barplot( table(NumberFertileEggs)/numberSims,
      las = 1, # Horizontal tick mark labels
      xlab = "Number of fertile eggs",
-     ylab = "Count",
+     ylab = "Proportion",
      main = "Number of fertile eggs:\n5000 simulations")
 ```
 
 The fertile-egg count here has an exact $\text{Poisson}(8.5\times 0.6 = 5.1)$ distribution.
-Using this information, questions can be answered about the number of fertile eggs layed.
-For example, what is the probability that a females lays more than six fertile eggs?
+Using this information, questions can be answered about the number of fertile eggs laid.
+For example, what is the probability that a female lays more than six fertile eggs?
 
 ```{r echo=TRUE}
 sum( NumberFertileEggs > 6) / numberSims
@@ -1881,7 +1899,7 @@ var( NumberFertileEggs )
 ```
 
 A sensitivity analysis (Sect.\ \@ref(SimulationSensitivityAnalysis)) can also be conducted.
-What happens if the number of eggs laid per females decreases to $\lambda = 7.0$, but the probability that an egg is fertile increases to $p = 0.65$?
+What happens if the number of eggs laid per female decreases to $\lambda = 7.0$, but the probability that an egg is fertile increases to $p = 0.65$?
 
 ```{r echo=FALSE}
 set.seed(2091)
@@ -1896,7 +1914,7 @@ NumberFertileEggs <- array( dim = numberSims )
 
 # Now we use a loop:
 for (i in (1:numberSims)){       # For *each* simulation/insect...
-  NumberOfEggs[i] <- rpois(1,    # ... this many eggs are layed...
+  NumberOfEggs[i] <- rpois(1,    # ... this many eggs are laid...
                            lambda = 7.0)
   
                                  # ... and this many are fertile
@@ -1917,8 +1935,9 @@ Three quantities are of interest to management:
 
 - The *number of calls*\ $C$ arriving in a one-hour period, modelled as $C \sim \text{Poisson}(\lambda = 12)$.
 - Whether each call is *resolved* on the first attempt, modelled as $\text{Bernoulli}(p = 0.7)$.
-  Thus, the *number of calls resolved* in an hour is $R \sim \text{Bin}(C, 0.7)$, but since\ $C$ is random, this cannot be modelled using a simple binomial distribution.
-- The *number of calls until the first unresolved call*, modelled as $X \sim \text{Geom}(p = 0.3)$.
+  Thus, given\ $C$, the *number of calls resolved* in an hour is $R \sim \text{Bin}(C, 0.7)$. 
+  Since\ $C$ is random, $R$ is not binomial; but (as in the egg-laying example) $R\sim\text{Poisson}(12\times 0.7 = 8.4)$.
+- The *number of resolved calls before the first unresolved call*, modelled as $X \sim \text{Geom}(p = 0.3)$.
 
 To simulate $n = 10\,000$ hours of call centre operation, we can use:
 \index{rpois()@\texttt{rpois()}}\index{rbinom()@\texttt{rbinom()}}\index{rgeom()@\texttt{rgeom()}}
@@ -1939,18 +1958,18 @@ first_fail <- rgeom(n, prob = 1 - p_res)
 The simulated summaries can be compared to theoretical values:\index{cat()@\texttt{cat()}}\index{round()@\texttt{round()}}
 
 ```{r}
-cat("--- Number of calls ---\n",
+cat("--- Number of calls per hour ---\n",
     "Theoretical mean:    ", lambda, "\n",
-    "Simulated mean:      ", round(mean(n_calls), 2), "\n\n")
-
-cat("--- First unresolved call ---\n",
-    "Theoretical mean:    ", p_res / (1 - p_res), "\n")
-
-
-cat("Simulated mean:      ", round(mean(first_fail), 2), "\n",
-    "--- Resolved calls per hour ---\n",
+    "Simulated mean:      ", round(mean(n_calls), 2), "\n\n",
+    "--- Resolved calls before first unresolved call ---\n",
+    "Theoretical mean:    ", round(p_res / (1 - p_res), 2), "\n",
+    "Simulated mean:      ", round(mean(first_fail), 2), "\n\n",
+    "--- Resolved calls per hour: Poisson(", lambda * p_res, ") ---\n",
+    "Theoretical mean:    ", lambda * p_res, "\n",
+    "Theoretical var.:    ", lambda * p_res, "\n",
     "Simulated mean:      ", round(mean(n_resolved), 2), "\n",
-    "Simulated variance:  ", round(var(n_resolved), 2), "\n")
+    "Simulated variance:  ", round(var(n_resolved), 2), "\n",
+    sep = "")
 ```
 
 
@@ -2022,7 +2041,10 @@ round(1 - ppois(20, lambda = lambda)^8, 3)
 ```
 
 
-```{r echo=FALSE, fig.cap="Left: the empirical probability mass functions from the call center modelling: the number of calls per hour. Right: the empirical density of the handling time per hour.", out.width='100%', fig.width=8, fig.height=4, fig.align="center" }
+The empirical distributions of the number of calls per hour, and of the total handling time per hour, are shown in Fig.\ \@ref(fig:CallCentreSim).
+
+
+```{r CallCentreSim, echo=FALSE, fig.cap="Left: the empirical probability mass function of the number of calls per hour, from the call centre simulation. Right: the empirical density of the total handling time per hour.", out.width='100%', fig.width=8, fig.height=4, fig.align="center"}
 par(mfrow = c(1, 2))
 barplot(table(n_calls) / n,
         main   = "Calls per hour",
@@ -2099,7 +2121,7 @@ Briefly justify your choice.
 :::{.exercise #SpecDiscreteIndependenceA}
 For each scenario below:
 
-a. Determine which named discrete distribution (Bernoulli, Binomial, Uniform, Geometric, Negative Binomial, Poisson, Hypergeometric) would be the natural first choice to model the quantity described.
+a. Determine which named discrete distribution (Bernoulli, Binomial, Discrete uniform, Geometric, Negative binomial, Poisson, Hypergeometric) would be the natural first choice to model the quantity described.
 b. Determine if the individual trials/events are genuinely (or approximately) independent.
 c. Based on your previous answer, is the named distribution actually a suitable model here, or does the dependence structure break the assumptions it relies on?
 
@@ -2123,7 +2145,7 @@ The scenarios are:
 :::{.exercise #SpecDiscreteIndependenceB}
 For each scenario below:
 
-a. Determine which named discrete distribution (Bernoulli, Binomial, Uniform, Geometric, Negative Binomial, Poisson, Hypergeometric) would be the natural first choice to model the quantity described.
+a. Determine which named discrete distribution (Bernoulli, Binomial, Discrete uniform, Geometric, Negative binomial, Poisson, Hypergeometric) would be the natural first choice to model the quantity described.
 b. Determine if the individual trials/events are genuinely (or approximately) independent.
 c. Based on your previous answer, is the named distribution actually a suitable model here, or does the dependence structure break the assumptions it relies on?
 
@@ -2151,8 +2173,8 @@ A study by @data:Sutherland:SaltIntake found that about\ $30$% of Britons 'gener
 1. In a group of $25$\ randomly-chosen Britons, what is the probability that at least\ $10$ generally added salt?
 1. In a group of $25$\ randomly-chosen Britons, what is the probability that no more than\ $9$ generally added salt?
 1. In a group of $25$\ randomly-chosen Britons, what is the probability that between\ $5$ and\ $10$ (inclusive) generally added salt?
-1. What is the probability that $6$\ randomly-chosen Britons would need to be selected to find one that generally adds salt?
-1. What is the probability that at least $8$\ randomly-chosen Britons would need to be selected to find the first that generally add salt?
+1. What is the probability that exactly $6$\ randomly-chosen Britons would need to be selected to find the first one that generally adds salt?
+1. What is the probability that at least $8$\ randomly-chosen Britons would need to be selected to find the first one that generally add salt?
 1. What is the probability that at least $8$\ randomly-chosen Britons would need to be selected to find three that generally add salt?
 1. What assumptions are being made in the above calculations?
 :::
@@ -2162,12 +2184,12 @@ A study by @data:Sutherland:SaltIntake found that about\ $30$% of Britons 'gener
 :::{.exercise #DiscreteSitting}
 @alleyImpactIncreasingSocial2017 (p.\ 91) state that 'In Australia, $70$% of adults sit for more than $8$\ h per day'.
 
-1. In a group of $20$\ randomly-chosen Australians, what is the probability that at least\ $15$ sat for more than $8\hs$ per day?
-1. In a group of $20$\ randomly-chosen Australians, what is the probability that more than\ $10$ sat for more than $8\hs$ per day?
-1. In a group of $20$\ randomly-chosen Australians, what is the probability that between\ $10$ and $15$ (inclusive) sat for more than $8\hs$ per day?
-1. What is the probability that $5$\ randomly-chosen Australians would need to be selected to find one that sat for *less* than $8\hs$ per day?
-1. What is the probability that at least $5$\ randomly-chosen Australians would need to be selected to find the first sat for *more* than $8\hs$ per day?
-1. What is the probability that at least $10$\ randomly-chosen Australians would need to be selected to find\ $5$ that sat for more than $8\hs$ per day?
+1. In a group of $20$\ randomly chosen Australians, what is the probability that at least\ $15$ sat for more than $8\hs$ per day?
+1. In a group of $20$\ randomly chosen Australians, what is the probability that more than\ $10$ sat for more than $8\hs$ per day?
+1. In a group of $20$\ randomly chosen Australians, what is the probability that between\ $10$ and $15$ (inclusive) sat for more than $8\hs$ per day?
+1. What is the probability that $5$\ randomly chosen Australians would need to be selected to find the first one who sat for *less* than $8\hs$ per day?
+1. What is the probability that at least $5$\ randomly chosen Australians would need to be selected tto find the first one who sat for *more* than $8\hs$ per day?
+1. What is the probability that at least $10$\ randomly chosen Australians would need to be selected to find\ $5$ that sat for more than $8\hs$ per day?
 1. What assumptions are being made in the above calculations?
 :::
 
@@ -2218,7 +2240,7 @@ Assume $X$ can be modelled using a Poisson distribution with a mean of\ $12$ cla
 
 1. What is the probability of more than $15$\ claims being made in a year?
 1. What is the probability of fewer than $8$\ claims being made in a year?
-1. What is the probability of between\ $10$ and\ $15$ claims being made in a year?
+1. What is the probability of between\ $10$ and\ $15$ (inclusive) claims being made in a year?
 1. What is the probability of more than $50$\ claims being made over a five-year period?
 1. Sixty percent of years would be expected to receive more than what number of claims?
 :::
@@ -2244,8 +2266,8 @@ A certain number of animals in an area are trapped and tagged, then released.
 At a later point, more animals are trapped, and the number tagged is noted.
 
 Define\ $p$ as the probability that an animal is captured zero times during the study, and\ $n_x$ as the number of animals captured $x$\ times (for $x = 0, 1, 2, \dots$).
-($n_0$, which we write as\ $N$, is unknown.)
-The study consists of $s$\ trapping events, so we have $n_1$, $n_2, \dots n_s$ where\ $s$ is sufficiently 'large' that the truncation is negligible.
+($n_0$, the number of animals never captured, is unknown, so the population size\ $N$ is also unknown.)
+The study consists of $s$\ trapping events, so we have $n_1, n_2, \dots n_s$ where\ $s$ is sufficiently 'large' that the truncation is negligible.
 Then,
 \begin{equation}
    n_x = N p (1 - p)^x \quad \text{for $x = 0, 1, 2, \dots$}.
@@ -2253,10 +2275,10 @@ Then,
 \end{equation}
 While\ $p$ and\ $N$ are both unknown, the value of\ $N$ (effectively, the population size) is of interest.
 
-1. Explain *how* \@ref(eq:GeomCapture) arises from understanding the problem.
-1. Take logarithms of both sides of \@ref(eq:GeomCapture), and hence write this equation in the form of a linear (regression) equation.
+1. Explain *how* Eq.\ \@ref(eq:GeomCapture) arises from understanding the problem.
+1. Take logarithms of both sides of Eq.\ \@ref(eq:GeomCapture), and hence write this equation in the form of a linear (regression) equation.
 1. Identify *how* to estimate\ $p$ from knowing an estimate of the slope of the line (say, $\beta_1$), and then how to estimate\ $N$ from the $y$-intercept (say, $\beta_0$).
-1. Use the data in Table \@ref(tab:RabbitPop), from a study of rabbits in an area of Michigan [@eberhardt1963problems], to produce the appropriate plot to show the linear relationship.
+1. Use the data in Table\ \@ref(tab:RabbitPop), from a study of rabbits in an area of Michigan [@eberhardt1963problems], to produce the appropriate plot to show the linear relationship.
    On this plot, draw a sensible regression line (by eye is fine), and hence estimate the rabbit population.
 
 
@@ -2274,7 +2296,7 @@ if( knitr::is_latex_output() ) {
                align = "r",
                longtable = FALSE,                
                escape = FALSE,
-               caption = "The number of rabbits $n_x$ at each trapping who had been previously trapped.") %>%
+               caption = "The number of rabbits $n_x$ captured exactly $x$ times.") %>%
     kable_styling(font_size = 10) %>%
     row_spec(0, bold = TRUE) 
 }
@@ -2285,7 +2307,7 @@ if( knitr::is_html_output() ) {
                align = "r",
                longtable = FALSE,                
                escape = FALSE,
-               caption = "The number of rabbits $n_x$ at each trapping who had been previously trapped.") 
+               caption = "The number of rabbits $n_x$ captured exactly $x$ times.") 
 }
 
 ```
@@ -2316,14 +2338,14 @@ Define\ $p$ as the probability that a single day records more than this threshol
 A negative binomial distribution\index{Negative binomial distribution} was used to model the number of parasites on feral cats on Kerguelen Island [@hwang2016estimating].
 The model used is parameterised so that $\mu = 8.7$ and $k = 1/\alpha = 0.4$, where $\operatorname{var}[X] = \mu + \mu^2/k$.
 
-1. Use the above information to determine the negative binomial parameters used for the parameterisation in Sect. \@ref(NegBinAlternativeParameterisation).
+1. Use the above information to determine the negative binomial parameters used for the parameterisation in Sect.\ \@ref(NegBinAlternativeParameterisation).
 1. Determine the probability that a feral cat has more than\ $10$ parasites.
 1. The cats with the largest\ $10$% of parasites have how many parasites?
 :::
 
 :::{.exercise #DiscreteSingleCells}
 A study investigating bacterial sample preparation procedures for single-cell studies  [@koyama2016bacterial] studied, among other bacteria, *E.\ coli\ 110*.
-The number of bacteria in 2$\mu$L samples was modelled using a Poisson distribution\index{Poisson distribution} with $\lambda = 1.04$.
+The number of bacteria in 2$\,\mu$L samples was modelled using a Poisson distribution\index{Poisson distribution} with $\lambda = 1.04$.
 
 1. What is the probability that a sample has more than\ $4$ bacteria? 
 1. What is the probability that a sample has more than\ $4$ bacteria, given it has bacteria? 
@@ -2341,10 +2363,10 @@ A study of accidents in coal mines [@sari2009stochastic] used a Poisson distribu
 
 
 :::{.exercise #DiscreteHeatSpells}
-In a study of heat spells [@furrer2010statistical] examined three cities.
+A study of heat spells [@furrer2010statistical] examined three cities, including Paris and Phoenix.
 In Paris, a 'hot' day was defined as a day with a maximum over\ $27$^$\circ$^C; in Phoenix, a 'hot' day was defined as a day with a maximum over $40.8$^$\circ$^C.
 
-The length of a heat spell\ $X$ was modelled using a geometric distribution,\index{Geometric distribution} with $p = 0.40$ in Paris, and $\lambda = 0.24$ in Phoenix.
+The length of a heat spell\ $X$ was modelled using a geometric distribution,\index{Geometric distribution} with $p = 0.40$ in Paris, and $p = 0.24$ in Phoenix (using the alternative parameterisation, since a heat spell lasts at least one day).
 
 1. On the same graph, plot both probability functions.
 1. For each city, what is the probability that a heat spell lasts longer than a week?
@@ -2353,15 +2375,15 @@ The length of a heat spell\ $X$ was modelled using a geometric distribution,\ind
 
 
 :::{.exercise #DiscreteIntersectionCrashes}
-A study of crashes [@lord2005poisson] examined high risk intersections, and modelled the number of crashes with a Poisson distribution\index{Poisson distribution} using $\lambda = 11.5$ per day.
+A study of crashes [@lord2005poisson] examined high risk intersections, and modelled the number of crashes with a Poisson distribution\index{Poisson distribution} using $\lambda = 11.5$ per year.
 
-1. What proportion of such intersection would be expected to have zero crashes per day?
-1. What proportion of such intersection would be expected to have more than five crashes per day?
+1. What proportion of such intersections would be expected to have zero crashes per year?
+1. What proportion of such intersections would be expected to have more than five crashes per year?
 :::
 
 
 :::{.exercise #LayDate}
-A *negative binomial* distribution\index{Negative binomial distribution!alternative parameterisation} was used to model the day on which eggs were layed by glaucous-winged gulls [@zador2006balancing].
+A *negative binomial* distribution\index{Negative binomial distribution!alternative parameterisation} was used to model the day on which eggs were laid by glaucous-winged gulls [@zador2006balancing].
 The authors used the mean--dispersion parameterisation of the negative binomial distribution (Sect.\ \@ref(NegBinAlternativeParameterisation)), with the two parameters\ $\mu$ (the mean) and\ $\phi = 1/\alpha$.
 (In\ **R**, these are called `mu` and `size` respectively when calling `dnbinom()` and friends.)
 The *expected* 'lay date' (from Day\ $0$) was $23.0$ in 1999, and $19.5$ in 2000;
@@ -2370,7 +2392,7 @@ the overdispersion parameter was $\phi = 20.6$ in 1999 and $\phi = 8.9$ in 2000.
 1. Using this information, plot the probability function for both years (on the same graph), and comment.
 1. For both years, compute the probability that the lay date exceeds $30$, and comment.
 1. For both years, find the lay date for the earliest $15$% of birds.
-1. The data in Table \@ref(tab:ClutchSize) shows the clutch size (number of eggs) found in the birds' nest.
+1. The data in Table\ \@ref(tab:ClutchSize) shows the clutch size (number of eggs) found in the birds' nest.
    Compute the mean and standard deviation of the number of eggs per clutch.
 :::
 
@@ -2436,7 +2458,7 @@ Suppose typos made by a typist on a typing test form a *Poisson process* with th
 
 
 :::{.exercise #RiverDepth}
-The depth of a river varies from the 'normal' level, say\ $Y$ (in metres), at a specific location with a PDF given by $f(y) = 1/4$ for $-2 \le y \le 2$.
+The depth of a river varies from the 'normal' level, say\ $Y$ (in metres), at a specific location with a PDF given by $f_Y(y) = 1/4$ for $-2 \le y \le 2$.
 
 1. Find the probability that\ $Y$ is greater than $1\ms$.
 2. If readings on four different days are taken what is the probability that exactly two are greater than $1\ms$?
@@ -2445,11 +2467,11 @@ The depth of a river varies from the 'normal' level, say\ $Y$ (in metres), at a 
 
 :::{.exercise #QueuingPois}
 Poisson distributions\index{Poisson distribution!queuing} are used in *queuing theory* to model the formation of queues.
-Suppose that arrivals at a certain queue is modelled with a Poisson distribution with a mean of $0.5$\ arrivals per minute.
+Suppose that arrivals at a certain queue are modelled with a Poisson distribution with a mean of $0.5$\ arrivals per minute.
 
 1. Use **R** to simulate the arrivals from 8AM to 9AM (for one simulation, plot the queue length after each minute).
    Produce $100$\ simulations, and hence compute the mean and standard deviation of people in the queue at 9AM.
-1. Suppose a server begins work at 8:30AM serving customers (e.g., removing them from the queue), and that the number of customers being served per minutes can be modelled with a Poisson distribution at the rate of $0.7$\ per minute.
+1. Suppose a server begins work at 8:30AM serving customers (e.g., removing them from the queue), and that the number of customers being served per minute can be modelled with a Poisson distribution at the rate of $0.7$\ per minute.
    Again, use **R** to simulate the arrivals for $60\mins$ (for one simulation, plot the queue length after each minute).
    Produce $100$\ simulations, and hence compute the mean and standard deviation of people in the queue at 9AM.
 1. Suppose one server begins work at 8:30AM as above, and another server begins at 8:45; together the two can serve customers (e.g., removing them from the queue) at the rate of $1.3$\ per minute.
@@ -2459,7 +2481,7 @@ Suppose that arrivals at a certain queue is modelled with a Poisson distribution
 
 
 :::{.exercise #PoissonEqualValues}
-For the Poisson distribution in \@ref(eq:PoissonPMF), determine the values of $\lambda$ such that $\Pr(X = x) = \Pr(X = x + 1)$.
+For the Poisson distribution in Eq.\ \@ref(eq:PoissonPMF), determine the values of $\lambda$ such that $\Pr(X = x) = \Pr(X = x + 1)$.
 :::
 
 
@@ -2467,21 +2489,27 @@ For the Poisson distribution in \@ref(eq:PoissonPMF), determine the values of $\
 Consider the mean and variance for the hypergeometric distribution.\index{Hypergeometric distribution}
 In this exercise, write $p = m/N$.
 
-1. Show that the mean of the hypergeometric and binomial distributions are the same.
-1. Show that the variance of the hypergeometric and binomial distributions are by connected by the *finite population correction factor*:\index{Finite population correction factor} $(N - k)/(N - 1)$.
+1. Show that the means of the hypergeometric and binomial distributions are the same.
+1. Show that the variance of the hypergeometric and binomial distributions are connected by the *finite population correction factor*:\index{Finite population correction factor} $(N - k)/(N - 1)$.
 :::
 
 
 :::{.exercise #DiscreteUniformVar}
-In this exercise, we find the variance of the discrete uniform distribution,\index{Discrete uniform distribution} using the definitions of\ $Y$ and\ $X$ in Sect.\ \@ref(DiscreteUniform).
+In this exercise, we find the variance of the discrete uniform distribution,\index{Discrete uniform distribution} using the definitions of\ $Y$ and\ $X$ in the proof of Theorem\ \@ref(thm:DiscreteUniformProperties).
 
-1. First find $\operatorname{E}[Y^2]$ 
+1. First find $\operatorname{E}[Y^2]$.
 1. Then find $\operatorname{var}[X]$.
 :::
 
 
 :::{.exercise #GeometricPropertiesProof}
 Prove the results in Theorem\ \@ref(thm:GeometricProperties), by first finding the MGF.
+:::
+
+
+:::{.exercise #NegBinPropertiesProof}
+Prove the results in Theorem\ \@ref(thm:NegBinomialProperties), by first finding the MGF.
+(Hint: use $\sum_{x = 0}^\infty \binom{x + r - 1}{r - 1} a^x = (1 - a)^{-r}$ for $|a| < 1$.)
 :::
 
 
@@ -2496,7 +2524,16 @@ Derive the probability mass function for the truncated Poisson distribution, as 
 
 
 :::{.exercise #GammaSpecificValues}
-Prove this result from Theorem\ \@ref(thm:GammaFunctionProperties): $\Gamma(1) = \Gamma(2) = 1$.
+Using Def.\ \@ref(def:GammaFunction) and Theorem\ \@ref(thm:GammaFunctionProperties), show that $\Gamma(1) = \Gamma(2) = 1$.
+:::
+
+
+:::{.exercise #GaussianIntegral}
+Let $I = \int_{-\infty}^{\infty} \exp(-t^2)\,dt$.
+
+1. Explain why $I^2 = \int_{-\infty}^{\infty}\int_{-\infty}^{\infty} \exp\{-(s^2 + t^2)\}\,ds\,dt$.
+2. Change to polar coordinates ($s = \rho\cos\theta$, $t = \rho\sin\theta$, so that $ds\,dt = \rho\,d\rho\,d\theta$) to show that $I^2 = \pi$.
+3. Hence show that $\Gamma(1/2) = \sqrt{\pi}$.
 :::
 
 
@@ -2627,7 +2664,7 @@ Use **R** to help answer the following questions.
 1. Compute the probability that the away team makes more than three of the five shots.
 1. Compute the probability that the away team's first goal occurs on their second shot.
 1. Compute the probability that the home team's third goal occurs on their fifth shot.
-1. Compute the probability that both teams scores their fourth goal on their fifth shot.
+1. Compute the probability that both teams score their fourth goal on their fifth shot.
 1. Compute the probability that each team scores the same number of goals in the shoot-out.
 1. Compute the probability that the home team wins the shoot-out after the initial five penalties each.
 :::
@@ -2668,12 +2705,12 @@ Before shipping, an inspector samples $10$\ items, without replacement, from the
   If this new item is defective, the batch is rejected; otherwise, the batch is shipped.
 * If $2$\ or more defectives are found in the original sample of\ $10$, the whole batch is rejected.
 
-Let  $N$ be the number of batches, out of $200$\ independently produced batches, that get rejected.
+Let\ $N$ be the number of batches, out of $200$\ independently produced batches, that get rejected.
 
 
 1. What distribution describes the number of defectives in the initial batch of\ $50$? 
 1. What distribution describes the number of defectives found in the sample of\ $10$, conditional on the batch's true defect count?
-1. Explain why the probability that a single batch is rejected is awkward to compute exactly manually : which two distributions are being mixed/chained together, and why does the one-replacement rule make it worse?
+1. Explain why the probability that a single batch is rejected is awkward to compute exactly by hand: which two distributions are being mixed/chained together, and why does the one-replacement rule make it worse?
 1. Describe how to simulate the inspection of a single batch, step by step, including how to generate the batch's true (unknown) defect count first, then simulate the sampling.
 1. Explain how simulating 200 batches lets you estimate $\Pr(N\ge 20)$, and how this relates to simulating\ $N$ directly as (approximately) $\text{Binomial}(200, p)$ once you have a good estimate of\ $p$; i.e., when is it fair to skip re-simulating all $200$ batches from scratch versus just simulating $N\sim\text{Bin}(200, p)$?
 :::
