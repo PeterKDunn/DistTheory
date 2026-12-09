@@ -6481,10 +6481,10 @@ tweedie_plot(seq(150000, 170000, length=100),
 1. Three free parameters.
     *Zero-modified gamma*: $p$, $\alpha$, $\beta$;
     *Compound Poisson--gamma*: $\lambda$, $\alpha$, $\beta$.
-2. CP-G has mass $\exp(-\lambda)$ at zero, and the positive part is an infinite sum of gamma distributions. 
+2. CPG has mass $\exp(-\lambda)$ at zero, and the positive part is an infinite sum of gamma distributions. 
    ZMG places mass\ $p$ at zero and the positive part is exactly $\text{Gamma}(\alpha, \beta)$.
    To match, need $p = \exp(-\lambda)$.
-   But the conditional distribution $S \mid S > 0$ in the CP-G is *not* a simple Gamma; it is an infinite sum $\sum_{k=1}^\infty w_k \,\text{Gamma}(k\alpha,\beta)$. 
+   But the conditional distribution $S \mid S > 0$ in the CPG is *not* a simple Gamma; it is an infinite sum $\sum_{k=1}^\infty w_k \,\text{Gamma}(k\alpha,\beta)$. 
    So the two models produce identical distributions only in *degenerate/limiting cases*, but not in general.
 :::
 
@@ -6501,7 +6501,7 @@ And so, $\operatorname{var}[Y] = \frac{(1 - p)(1 + p)}{\lambda_e^2}$.
 For overdispersion: $\frac{(1 - p)(1 + p)}{\lambda_e^2} > \frac{(1-p)}{\lambda_e}$, hence $\frac{1 + p}{\lambda_e} > 1 \Rightarrow \lambda_e < 1 + p$, so *overdispersion*.
 This holds whenever $\operatorname{E}[Y] > 0$ and $p > 0$ combined with a large enough mean, confirming overdispersion in practical settings.
 
-For CP-G: $\operatorname{E}[S] = \lambda \alpha/\beta$, $\operatorname{var}[S] = \lambda \alpha (\alpha + 1)/\beta^2$
+For CPG: $\operatorname{E}[S] = \lambda \alpha/\beta$, $\operatorname{var}[S] = \lambda \alpha (\alpha + 1)/\beta^2$
 and
 $\operatorname{var}[S] \ge \operatorname{E}[S]$ so that $\lambda\alpha(\alpha + 1)/\beta^2 \ge \lambda\alpha/\beta$ and hence $(\alpha + 1)/\beta > 1$.
 
@@ -6526,7 +6526,7 @@ As $\lambda \to \infty$ with $\alpha = \mu\beta/\lambda \to 0$, using $\log(1 + 
 \end{align*}
 This is the CGF of a Gamma$(\mu\beta,\, \beta)$ distribution (i.e., mean\ $\mu$, shape\ $\mu\beta$).
 
-As $\lambda \to \infty$ with mean fixed, the CP-G converges to a *Gamma distribution*; the zero mass vanishes and the distribution becomes continuous.
+As $\lambda \to \infty$ with mean fixed, the CPG converges to a *Gamma distribution*; the zero mass vanishes and the distribution becomes continuous.
 :::
 
 
@@ -6643,10 +6643,10 @@ cat("Theoretical E[S]:", lambda_fire * alpha_fire * beta_fire, "\n")
 **Exercise\ \@ref(exr:MixedSimCompare).**
 
 1. Matching mean and proportion of zeros.
-   Let ZM have $p_0$, $\mu^+ = \operatorname{E}[Y \mid Y>0]$, and CP-G have $\lambda$, $\alpha$, $\beta$.
+   Let ZM have $p_0$, $\mu^+ = \operatorname{E}[Y \mid Y>0]$, and CPG have $\lambda$, $\alpha$, $\beta$.
    Set $p_0 = \exp(-\lambda)$ (same zero probability) and $(1 - p_0)\mu^+ = \lambda\alpha/\beta$ (same mean).
    This gives us one equation relating parameters: infinitely many solutions exist, so *yes*, we can always find such parameters.
-2. If $\lambda = 1$, $\alpha = 2$, $\beta = 1$ for CP-G, then $\Pr(S = 0) = \exp(-1) \approx 0.368$, $\operatorname{E}[S] = 2$.
+2. If $\lambda = 1$, $\alpha = 2$, $\beta = 1$ for CPG, then $\Pr(S = 0) = \exp(-1) \approx 0.368$, $\operatorname{E}[S] = 2$.
    For the ZM, set $p_0 = \exp(-1)$, $\mu^+ = \operatorname{E}[S]/(1 - p_0) = 2/(1 - \exp(-1) \approx 3.164$.
    So, use $\text{Gamma}(\alpha^+=2, \beta^+ = 2/\mu^+)$ for ZM positive part.
 3. Variance comparison:
@@ -6678,7 +6678,7 @@ cat("CPG variance:", round(var_CPG, 4), "\n")
 ```{r simcompare_sim}
 n_sim <- 2000
 
-# CP-G simulation
+# CPG simulation
 S_cpg <- sapply(1:n_sim, function(i) {
   N <- rpois(1, lambda_c)
   if (N == 0) return(0)
@@ -6851,7 +6851,7 @@ points(0, p_obs, pch = 17, cex = 1.8)
 **Exercise\ \@ref(exr:MixedCPGrelationship).**
 
 1. Link between $\Pr(S = 0)$ and $\operatorname{E}[S]$
-   In CP-G: $\Pr(S = 0) = \exp(-\lambda)$ and $\operatorname{E}[S] = \lambda\alpha/\beta$.
+   In CPG: $\Pr(S = 0) = \exp(-\lambda)$ and $\operatorname{E}[S] = \lambda\alpha/\beta$.
    So $\lambda = \beta \operatorname{E}[S]/\alpha$, giving:
 $$
   \Pr(S = 0) = \exp\!\left(-\frac{\beta\,\operatorname{E}[S]}{\alpha}\right).
@@ -6927,7 +6927,7 @@ since $\alpha > 0$ and $\lambda > 0$.
 
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:MixedCPGevaluation).**
-CP-G with $N \sim \text{Poisson}(3)$, $X_k \sim \text{Gamma}(2, 0.01)$
+CPG with $N \sim \text{Poisson}(3)$, $X_k \sim \text{Gamma}(2, 0.01)$
 
 ```{r cpg_eval}
 lambda_e <- 3; alpha_e <- 2; beta_e <- 0.01  # rate parameterisation
@@ -6962,7 +6962,7 @@ cat("Pr(S > 1000) approx", round(mean(S_sim > 1000), 4), "\n")
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:MixedCPGparameters).**
 
-CP-G moment table and density for varying $\lambda$, $\alpha$ (fixed $\beta = 1$).
+CPG moment table and density for varying $\lambda$, $\alpha$ (fixed $\beta = 1$).
 
 ```{r cpg_params, fig.height=8}
 beta_p <- 1
@@ -7006,7 +7006,7 @@ par(mfrow = c(1, 1))
 **Exercise\ \@ref(exr:MixedCPGtweedie).**
 
 Tweedie power-variance relationship:
-For CP-G: $\operatorname{E}[S] = \lambda\alpha/\beta$ and $\operatorname{var}[S] = \lambda\alpha(\alpha + 1)/\beta^2$:
+For CPG: $\operatorname{E}[S] = \lambda\alpha/\beta$ and $\operatorname{var}[S] = \lambda\alpha(\alpha + 1)/\beta^2$:
 $$
   \operatorname{var}[S] = \frac{\alpha+1}{\beta} \cdot \frac{\lambda\alpha}{\beta} 
   = \frac{\alpha + 1}{\lambda\alpha/\beta} \cdot \left(\frac{\lambda\alpha}{\beta}\right)^2 \cdot \frac{1}{\lambda\alpha/\beta}.
@@ -7042,7 +7042,7 @@ cat("All p in (1,2)?", all(p_tw > 1 & p_tw < 2), "\n")
 
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:MixedCPGrandom).**
-**R** function for CP-G random sampling:
+**R** function for CPG random sampling:
 
 ```{r cpg_random}
 rCPG <- function(n, lambda, alpha, beta) {
@@ -7075,7 +7075,7 @@ cat("Pr(S=0):   theory =", round(exp(-lam_r), 4),
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:MixedCPGplots).**
 
-Probability plots for three CP-G distributions:
+Probability plots for three CPG distributions:
 
 ```{r cpg_plots, fig.height=8}
 configs <- list(
@@ -7095,7 +7095,7 @@ for (cfg in configs) {
   d <- density(S_pos, from = 0)
   ylim_max <- max(d$y, p0 / diff(range(S_pos)) * 5) * 1.1
 
-  plot(d, main = sprintf("CP-G(lambda=%.1f, alpha=%.1f, beta=%.1f)  |  Pr(S=0)=%.3f, E[S]=%.2f",
+  plot(d, main = sprintf("CPG(lambda=%.1f, alpha=%.1f, beta=%.1f)  |  Pr(S=0)=%.3f, E[S]=%.2f",
                           cfg$lambda, cfg$alpha, cfg$beta, p0, eS),
        xlab = "S", ylab = "Density", xlim = c(0, max(S_pos)), lwd = 2)
   segments(x0 = 0, y0 = 0, x1 = 0, y1 = p0 * 3, lwd = 4, lty = 2)
@@ -7114,10 +7114,10 @@ for (cfg in configs) {
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:MixedCPGZeroModified).**
 
-Matching CP-G and Zero-Modified-Gamma on mean, variance, and $\Pr(X = 0)$:
+Matching CPG and Zero-Modified-Gamma on mean, variance, and $\Pr(X = 0)$:
 
 ```{r cpg_zm_match, fig.height=6}
-# CP-G parameters
+# CPG parameters
 lam_m <- 2; alp_m <- 2; bet_m <- 1
 ES_m   <- lam_m * alp_m / bet_m          # = 4
 VarS_m <- lam_m * alp_m*(alp_m+1)/bet_m^2  # = 12
@@ -7153,24 +7153,58 @@ xlim  <- c(0, 20)
 ylim  <- c(0, max(d_cpg$y, d_zm$y) * 1.1)
 
 plot(d_cpg, col = "grey", lwd = 2, xlim = xlim, ylim = ylim,
-     main = "Density of positive part: CP-G vs Zero-Modified Gamma\n(matched on mean, variance, Pr(X=0))",
+     main = "Density of positive part: CPG vs Zero-Modified Gamma\n(matched on mean, variance, Pr(X=0))",
      xlab = "S", ylab = "Density")
 polygon(d_cpg, col = adjustcolor("grey", 0.3), border = NA)
 lines(d_zm, col = "coral", lwd = 2)
 polygon(d_zm, col = adjustcolor("coral", 0.3), border = NA)
-legend("topright", legend = c("CP-G", "Zero-Modified Gamma"),
+legend("topright", legend = c("CPG", "Zero-Modified Gamma"),
        col = c("grey", "coral"), lwd = 2, bty = "n")
 ```
 
 Even with the same mean, variance, and zero probability, the two models differ in the shape of the positive tail. 
-The CP-G tends to have heavier right tails and higher skewness due to the Poisson mixing, while the ZM model has a simpler Gamma positive part. 
+The CPG tends to have heavier right tails and higher skewness due to the Poisson mixing, while the ZM model has a simpler Gamma positive part. 
 The upper $5$% exceedance probabilities and skewness reveal these differences clearly.
 :::
 
 
 :::{.answer data-latex=""}
+**Exercise\ \@ref(exr:MixedCPGplots).**
+A histogram of the positive values drawn with `freq = FALSE` has total area\ $1$, so it estimates the density of $X\mid X > 0$, not the probability function of\ $X$.
+To show both parts of the distribution on the same scale, the histogram heights are multiplied by the proportion of non-zero values, $1 - \Pr(X = 0)$, so that the point at $x = 0$ and the histogram together represent a total probability of\ $1$.
+
+```{r cpg_plots, fig.width=8, fig.height=3, out.width='100%'}
+lambdas <- c(0.5, 2, 8)
+alpha   <- 2
+beta    <- 1
+n_sim   <- 8000
+
+par(mfrow = c(1, 3))
+for (lam in lambdas) {
+  X  <- rCPG(n_sim, lambda = lam, alpha = alpha, beta = beta)
+  p0 <- mean(X == 0)
+  h  <- hist(X[X > 0], breaks = 30, plot = FALSE)
+  h$density <- h$density * (1 - p0)    # Scale: point + bars total 1
+  plot(h, freq = FALSE, las = 1,
+       xlim = c(0, max(X)),
+       ylim = c(0, max(p0, h$density)),
+       main = bquote(lambda == .(lam)),
+       xlab = expression(italic(x)),
+       ylab = "Probability function")
+  points(x = 0, y = p0, pch = 19)
+  cat("lambda =", lam,
+      ": Pr(X = 0) sim =", round(p0, 4), " theory =", round(exp(-lam), 4),
+      "; E[X] sim =", round(mean(X), 3), " theory =", lam * alpha * beta, "\n")
+}
+```
+
+As\ $\lambda$ increases, $\Pr(X = 0) = \exp(-\lambda)$ shrinks rapidly (from $0.607$ to $0.135$ to $0.0003$), and the positive part becomes more symmetric: $X$ is then the sum of many gamma contributions, so its distribution approaches a normal shape (Exercise\ \@ref(exr:MixedLimiting)).
+:::
+
+
+:::{.answer data-latex=""}
 **Exercise\ \@ref(exr:MixedCPGReproductive).**
-Use the MGFs, the MGF of $T = X_1 + X_2$ is $M_T(t) = M_{X_1}(t) \cdot M_{X_2}(t)$.
+Since $X_1$ and\ $X_2$ are independent, the MGF of $T = X_1 + X_2$ is $M_T(t) = M_{X_1}(t) \cdot M_{X_2}(t)$.
 Substituting the MGFs for the CPG, 
 $$
   M_T(t) 
@@ -7181,37 +7215,39 @@ This is the MGF of a CPG$(\lambda_1 + \lambda_2, \alpha, \beta)$ distribution.
 Since the MGF uniquely determines the distribution, $T$ has a CPG$(\lambda_1 + \lambda_2, \alpha, \beta)$. 
 
 
-Reproductive property of CP-G:
+Reproductive property of CPG:
 
 ```{r cpg_repro}
 n_r <- 50000
 S1 <- rCPG(n_r, lambda=2, alpha=1.5, beta=0.5)
 S2 <- rCPG(n_r, lambda=3, alpha=1.5, beta=0.5)
-T_sum <- S1 + S2  # should behave like CP-G(5, 1.5, 0.5)
+T_sum <- S1 + S2  # should behave like CPG(5, 1.5, 0.5)
 
 lam_T <- 5; alp_T <- 1.5; bet_T <- 0.5
 
-cat("--- T = S1 + S2 vs CP-G(5, 1.5, 0.5) theory ---\n")
-cat("E[T]:    theory =", lam_T*alp_T/bet_T,
+cat("--- T = S1 + S2 vs CPG(5, 1.5, 0.5) theory ---\n")
+cat("E[T]:    theory =", lam_T * alp_T * bet_T,
     "  sim =", round(mean(T_sum), 3), "\n")
-cat("Var(T):  theory =", lam_T*alp_T*(alp_T+1)/bet_T^2,
+cat("Var(T):  theory =", lam_T * alp_T * (alp_T+1)*bet_T^2,
     "  sim =", round(var(T_sum), 3), "\n")
 cat("Pr(T=0): theory =", round(exp(-lam_T),4),
     "  sim =", round(mean(T_sum==0), 4), "\n")
 
 # CDF comparison
 x_pts <- quantile(T_sum, probs = seq(0.1, 0.9, 0.1))
-T_theory <- rCPG(n_r, lam_T, alp_T, bet_T)
+xi_T  <- (alp_T + 2) / (alp_T + 1)                          # Tweedie index
+mu_T  <- lam_T * alp_T * bet_T                              # Mean
+phi_T <- lam_T * alp_T * (alp_T + 1) * bet_T^2 / mu_T^xi_T  # Dispersion
 cat("\nCDF comparison at deciles:\n")
 df_cdf <- data.frame(
   x      = round(x_pts, 2),
   sim    = round(sapply(x_pts, function(x) mean(T_sum <= x)), 3),
-  theory = round(sapply(x_pts, function(x) mean(T_theory <= x)), 3)
+   theory = round(sapply(x_pts, function(x) mean(T_theory <= x)), 3)
 )
 print(df_cdf)
 ```
 
-The CP-G is reproductive: $S_1 + S_2 \sim \text{CP-G}(\lambda_1+\lambda_2, \alpha, \beta)$ when $\alpha$ and $\beta$ are shared.
+The CPG is reproductive: $S_1 + S_2 \sim \text{CPG}(\lambda_1+\lambda_2, \alpha, \beta)$ when $\alpha$ and $\beta$ are shared.
 :::
 
 
