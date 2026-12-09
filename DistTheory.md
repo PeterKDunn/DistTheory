@@ -1,7 +1,7 @@
 --- 
 title: "The Theory of Statistical Distributions"
 author: "Peter K. Dunn and Taryn Axelsen"
-date: "Last updated: 2026-12-08"
+date: "Last updated: 2026-12-09"
 knit: "bookdown::render_book"
 documentclass: krantz
 classoption: krantz2
@@ -3573,7 +3573,7 @@ We can check if this function works for one replication:
 
 ```{.r .mycode}
 P_cancer()        # This uses all the default values
-#> [1] 0.1119792
+#> [1] 0.106203
 ```
 
 This probability will change each time the function is run, since it uses random numbers.
@@ -14802,27 +14802,28 @@ The continuous distribution is sometimes an exponential distribution\index{Expon
 Other distributions can also be used.
 Zero-modified distributions are also called *zero-altered distributions* or *hurdle models*.
 
-The standard assumption is that the "did an event happen at all" outcome is independent across the units being modelled (different policies, different individuals, different periods); i.e., no shared mechanism is pushing several zero/nonzero outcomes to move together.
+The standard assumption is that the 'did an event happen at all' outcome is independent across the units being modelled (different policies, different individuals, different periods); i.e., no shared mechanism is pushing several zero/nonzero outcomes to move together.
 
 
 ### Definitions {#ZeroModifiedModelsDefinitions}
 
 \index{Zero-modified distribution|(}
-A zero-modified distributions treats zeros and positive values as arising from two separate processes. 
+A zero-modified distribution treats zeros and positive values as arising from two separate processes. 
 The first process is a binary model that determines whether an event occurs or not. 
-The second process that describes the distribution of values, conditional on the values being positive. 
+The second process describes the distribution of values, conditional on the values being positive. 
 A zero-modified distribution is useful when the zero-generating process is believed to be distinct from the process driving variation among positive values; for example, whether a household buys alcohol is a different process than how much a household spends on alcohol if they do buy alcohol.
 
 
 A *zero-modified distribution*\index{Zero-modified distribution} treats the values of the random variable\ $X$ as emerging from a two-step process.
 The first step uses a Bernoulli distribution (Sect.\ \@ref(BernoulliDistribution))\index{Bernoulli distribution} to model a random variable\ $Y$ that defines whether an event of interest occurs:
 $$
-  \Pr(Y) = 
+  \Pr(Y = y) = 
   \begin{cases}
-    p       & \text{if $Y = 0$; i.e., the event of interest does not occur;}\\
-    1 - p   & \text{if $Y = 1$; i.e., the event of interest does occur.}
+    p       & \text{if $y = 0$; i.e., the event of interest does not occur;}\\
+    1 - p   & \text{if $y = 1$; i.e., the event of interest does occur;}
   \end{cases}
 $$
+that is, $Y\sim\text{Bernoulli}(1 - p)$, so that\ $p$ is the probability of a zero.
 If the event does occur (i.e., conditional on $X > 0$), with probability $1 - p$, then the continuous component is modelled using a probability density function $f^+_X(x)$ defined for positive real values only (such as an exponential distribution\index{Exponential distribution}\index{Zero-modified distribution!exponential modified}, a gamma distribution\index{Gamma distribution}\index{Zero-modified distribution!Gamma modified} or a log-normal distribution)\index{Log-normal distribution}\index{Zero-modified distribution!log-normal modified}.
 
 
@@ -14844,9 +14845,10 @@ $$
    \begin{cases}
       0                          & \text{if $x < 0$}\\
       p                          & \text{if $x = 0$}\\
-      p + (1-p)\cdot F^+_X(x)    & \text{if $x > 0$.}
+      p + (1-p)\cdot F^+_X(x)    & \text{if $x > 0$}
    \end{cases}
 $$
+where $F^+_X(x)$ is the distribution function corresponding to $f^+_X(x)$.
 Common choices for the continuous component $f^+_X(x)$ include the 
 exponential (Sect.\ \@ref(ExponentialDistribution)), 
 gamma (Sect.\ \@ref(GammaDistribution)), and 
@@ -14913,7 +14915,7 @@ $$
   \begin{cases}
     0                                     & \text{if $ x < 0$}\\ 
     0.3                                   & \text{if $x = 0$}\\
-    0.7\cdot \left(1 - \exp(-x/2)\right)  & \text{if $x > 0$.}
+    0.3 + 0.7\cdot \left(1 - \exp(-x/2)\right)  & \text{if $x > 0$.}
   \end{cases}
 $$
 The probability function and distribution function are shown in Fig.\ \@ref(fig:ZeroModifiedPic).
@@ -14941,14 +14943,14 @@ If $X\sim\text{ZM}(p)$ and $\mu_c$ denotes $\operatorname{E}[X\mid X > 0]$ (the 
  
 1. $\operatorname{E}[X] = (1 - p)\mu_c$.
 2. $\operatorname{var}[X] = (1 - p) \sigma^2_c + p(1 - p)\mu_c^2$.
-3. $M_X(t) = p + (1 - p)\cdot M_{X\mid X > 0}(t)$, where $M_{X_c}(t)$ is the MGF of the conditional distribution $X\mid X > 0$.
+3. $M_X(t) = p + (1 - p)\cdot M_{X\mid X > 0}(t)$, where $M_{X\mid X > 0}(t)$ is the MGF of the conditional distribution $X\mid X > 0$.
 
 ::::{.proof}
-To compute the expected value of the random variable\ $X$, first separate the discrete and continuous parts of the distribution:
+Using the definition of the expected value for a mixed random variable (Def.\ \@ref(def:Expectation)), with the discrete part at $x = 0$ and the continuous part on $x > 0$:
 \begin{align*}
   \operatorname{E}[X] 
-  &= p\cdot \operatorname{E}[X\mid X = 0]  + (1 - p)\cdot \operatorname{E}[X\mid X > 0]\\
-  &= (p\times 0)                    + (1 - p) \operatorname{E}[X\mid X > 0]\\
+  &= 0\times p + \int_0^\infty x\,(1 - p) f^+_X(x)\,dx\\
+  &= (1 - p) \int_0^\infty x\, f^+_X(x)\,dx\\
   &= (1 - p) \mu_c,
 \end{align*}
 where $\mu_c$ denotes $\operatorname{E}[X\mid X > 0]$, the expected value of the (conditional) distribution defined for $X > 0$.
@@ -15007,7 +15009,7 @@ Then
   \operatorname{var}[X] 
    &= (1 - p) \sigma_c^2 + p(1 - p)\mu_c^2
    = (0.75\times 2) + (0.75\times 0.25\times 2^2)
-   \approx 2.25.
+   = 2.25.
 \end{align*}
 The probability function and distribution function are shown in Fig.\ \@ref(fig:ZeroModifiedGamma).
 :::
@@ -15053,7 +15055,7 @@ $$
 is the probability that zero events are observed (i.e., $N = 0$).
 If, however, $N > 0$, then for each $i = 1, 2, \dots, N$, a continuous random variable\ $Y_i$ is observed that follows a gamma distribution,\index{Gamma distribution} such that
 $$
-   Y_i \sim \text{Gamma}(\alpha, \beta).
+   Y_i \sim \text{Gamma}(\alpha, \beta),
 $$
 where\ $\alpha$ is the shape parameter and\ $\beta$ is the scale parameter.
 If $N = 0$, then no events\ $Y_i$ are observed at all; however, if $N > 0$ then\ $N$ events are observed and
@@ -15077,7 +15079,7 @@ In general, the probability function for the compound Poisson--gamma distributio
 The standard assumptions are:
 
 1. The event times/occurrences are independent of one another (so $N$\ genuinely has a Poisson distribution).
-2. The severities $X_1, X_2, \ldots$ are independent of each other.
+2. The severities $Y_1, Y_2, \ldots$ are independent of each other, and identically distributed.
 3. The severities are independent of $N$ itself: knowing *how many* events occurred tells you nothing about how big each one is.
 
 
@@ -15086,11 +15088,11 @@ A random variable\ $X$ has a *compound Poisson--gamma distribution* if its MGF i
 $$
   M_X(t)
   =
-  \exp\left\{ \lambda \left[ \left( \frac{\beta}{\beta - t}\right)^\alpha - 1\right]\right\} \quad \text{for $t < 1/\beta$}
+    \exp\left\{ \lambda \left[ (1 - \beta t)^{-\alpha} - 1\right]\right\} \quad \text{for $t < 1/\beta$}
 $$
 where $\lambda > 0$, $\alpha > 0$ is the shape parameter and $\beta > 0$ is the scale parameter.
 We write $X\sim \text{CPG}(\lambda, \alpha, \beta)$.
-The support is $\{0\}\cup (0, \infty)$.
+The support is $[0, \infty)$.
 :::
 
 
@@ -15118,7 +15120,7 @@ In any given month, $N$ rainfall events may occur (and for some months, $N$ may 
 $$
   N \sim \text{Poisson}(\lambda = 2.3).
 $$
-So, for example, that probability that a given month has no rainfall is
+So, for example, the probability that a given month has no rainfall is
 $$
   \Pr(N = 0) = \exp(-2.3) = 0.10,
 $$
@@ -15126,13 +15128,13 @@ or about $10$%.
 
 When a rainfall event does occur, the amount of rainfall is described by a gamma distribution
 $$
-  Y_i \sim \text{Gamma}(\alpha_i, 2),
+  Y_i \sim \text{Gamma}(\alpha_m, 2),
 $$
-where $\alpha_i$ may be different for each month\ $i$.
+where the shape parameter $\alpha_m$ may be different for each month\ $m$.
 
-Suppose $\alpha_1 = 1.75$ in January and $\alpha_6 = 0.3$ in June.
+Suppose $\alpha_{\text{Jan}} = 1.75$ in January and $\alpha_{\text{Jun}} = 0.9$ in June.
 The Poisson distribution remains the same for both months (Fig.\ \@ref(fig:CPGrain), left panel), meaning that the distribution of the *number* of rainfall events is the same in January and in June.
-However, since the value of $\alpha$ is different for each month, the distributions of the amount of rainfall in each rainfall event changes (Fig.\ \@ref(fig:CPGrain), center panel).
+However, since the value of $\alpha$ is different for each month, the distributions of the amount of rainfall in each rainfall event changes (Fig.\ \@ref(fig:CPGrain), centre panel).
 The distribution of *total* rainfall for the January and June rainfall using this model are shown in Fig.\ \@ref(fig:CPGrain) (right panel).
 :::
 
@@ -15144,7 +15146,7 @@ The distribution of *total* rainfall for the January and June rainfall using thi
 
 }
 
-\caption{A compound Poisson--gamma model for rainfall. Left: the distribution of the number of rainfall events per month. Center: the distribution of rainfall per event for each month. Right: the distribution of the total rainfall for each month.}(\#fig:CPGrain)
+\caption{A compound Poisson--gamma model for rainfall. Left: the distribution of the number of rainfall events per month. Centre: the distribution of rainfall per event for each month. Right: the distribution of the total rainfall for each month.}(\#fig:CPGrain)
 \end{figure}
 
 
@@ -15163,12 +15165,11 @@ If $X\sim\text{CPG}(\lambda, \alpha, \beta)$ then:
 6. The reproductive property: If $X_1\sim \text{CPG}(\lambda_1, \alpha, \beta)$ and $X_2\sim\text{CPG}(\lambda_2, \alpha, \beta)$ independently, then $X_1 + X_2 \sim\text{CPG}(\lambda_1 + \lambda_2, \alpha, \beta)$.
 
 ::::{.proof}
-The proofs rely on the Laws of total expectation and variance (Sect.\ \@ref(TotalExpectation)). 
-The proof for the expected value appears in Example\ \@ref(exm:LawTotalExpectationCPG).
-The proof for the variance appears in Example\ \@ref(exm:LawTotalVarianceCPG).
-The proof of the MGF is given below.
+The MGF is derived below; the mean and variance then follow by differentiating the MGF (Theorem\ \@ref(thm:Moments)).
+(Alternative proofs of the mean and variance, using the laws of total expectation and variance, appear in Examples\ \@ref(exm:LawTotalExpectationCPG) and\ \@ref(exm:LawTotalVarianceCPG).)
+Since $X = 0$ exactly when $N = 0$, $\Pr(X = 0) = \Pr(N = 0) = \exp(-\lambda)$.
 The proof of $\operatorname{E}[X\mid X > 0]$ is Exercise\ \@ref(exr:CGFConditionMean).
-The proof of the reproductive property is Exercise\ \@ref(exr:MixedCPGReproductive)).
+The proof of the reproductive property is Exercise\ \@ref(exr:MixedCPGReproductive).
 ::::
 :::
 
@@ -15178,7 +15179,7 @@ However, the probability function can be expressed as an infinite sum [@dunn2005
 Likewise, the distribution function has no closed form and must be evaluated using numerical methods [@mypapers:Dunn:DF].
 
 The probability function as an infinite series can be determined from the development of the compound Poisson--gamma distribution above.
-If $N = 1$, which occurs with $\Pr(N = 1) = \exp(-\lambda)$ (from the Poisson distribution), then, $X = Y$ has the $\text{Gamma}(\alpha, \beta)$ distribution.
+If $N = 1$, which occurs with $\Pr(N = 1) = \lambda\exp(-\lambda)$ (from the Poisson distribution), then $X = Y_1$ has the $\text{Gamma}(\alpha, \beta)$ distribution.
 That is,
 $$
   f_{X\mid N = 1}(x) 
@@ -15214,31 +15215,18 @@ $$
   
 
 Even though the probability function has no closed form, the MGF is reasonably simple.
-To find the MGF, first consider the value of\ $N$ as fixed; then, $X = Y_1 + Y_2 + \cdots + Y_N$ the MGF of\ $X$ is 
-$$
-  M_{X\mid N}(t) = \operatorname{E}[\exp(tX)\mid N].
-$$
-Since the MGF of a sum of independent random variables is the product of their MGFs (Theorem\ \@ref(thm:MGFIndependent)), we can assume that\ $N$ takes some specific value\ $n$ and write
+Using the series form of the probability function above, together with $\Pr(X = 0) = \exp(-\lambda)$,
 \begin{align*}
-  M_{X\mid N}(t) 
-  &= \operatorname{E}\left[ \exp\big(t(Y_1 + Y_2 + \cdots + Y_n)\big)\right] \\
-  &= \prod_{i = 1}^n \operatorname{E}[\exp(t Y_i)] \\
-  &= M_Y(t)^n
+  M_X(t)
+  &= \exp(-\lambda) + \sum_{n = 1}^\infty \frac{\exp(-\lambda)\lambda^n}{n!} \int_0^\infty \exp(tx)\, f_{X\mid N = n}(x)\,dx\\
+  &= \exp(-\lambda) + \sum_{n = 1}^\infty \frac{\exp(-\lambda)\lambda^n}{n!}\, (1 - \beta t)^{-n\alpha}\\
+  &= \exp(-\lambda)\sum_{n = 0}^\infty \frac{\left\{\lambda (1 - \beta t)^{-\alpha}\right\}^n}{n!}\\
+  &= \exp\left\{\lambda\left[(1 - \beta t)^{-\alpha} - 1\right]\right\}, \qquad\text{for $t < 1/\beta$},
 \end{align*}
-So the MGF of $X$ (rather than $X\mid N$ as above) is
-\begin{align*}
-  M_X(t) 
-  &= \operatorname{E}\left[ \operatorname{E}[ \exp(tX) \mid N]\right] \\
-  &= \operatorname{E}\left[ M_{X\mid N}(t)\right] \\
-  &= \operatorname{E}\left[ M_Y(t)^N\right].
-\end{align*}
-Substituting the MGF of a $\text{Gamma}(\alpha, \beta)$ random variable, $M_Y(t) = \left(\frac{1}{1 - \beta t}\right)^{\!\alpha}$, and then applying the MGF of a $\text{Poisson}(\lambda)$ random variable, $M_N(s) = \exp\{\lambda(s - 1)\}$ with $s = M_Y(t)$, gives
-$$
-  M_X(t)=\exp\!\left\{\lambda\left[\Big(\frac{1}{1 - \beta t}\Big)^{\!\alpha}-1\right]\right\},\qquad\text{for $t < 1/\beta$}.
-$$
+since each integral is the MGF of a $\text{Gamma}(n\alpha, \beta)$ distribution, and using Eq.\ \@ref(eq:Exponential).
+(The $n = 0$ term of the sum in the third line is the $\exp(-\lambda)$ term in the second line.)
 
-From the MGF we can deduce
-\begin{align*}
+Differentiating the MGF (Theorem\ \@ref(thm:Moments)) gives\begin{align*}
   \operatorname{E}[X] 
   &= \lambda\alpha\beta\\
   \operatorname{var}[X]
@@ -15254,7 +15242,7 @@ $$
   Y_i \sim\text{Gamma}(\alpha = 1/2, \beta = 2/3)
 $$
 (where $\beta$ is the scale parameter).
-The mean and variance of\ $X$ is
+The mean and variance of\ $X$ are
 \begin{align*}
   \operatorname{E}[X]
   &= \lambda\alpha\beta
@@ -15272,10 +15260,10 @@ $$
 
 <!-- The parameters in the (alpha, beta, lambda) space:
 \alpha = (2 - \xi)/(\xi - 1) [Not a function of (phi, mu)]
-\beta = \phi(\xi - 1) / \mu^{\xi - 1}
+\beta = \phi(\xi - 1) \mu^{\xi - 1}
 \lambda = \mu^(2-\xi) / ( \phi (2-\xi))
 So for instance:
-alpha = 12 => xi = 5/3
+alpha = 12 => xi = 14/13
 alpha = 20 => xi = 22/21
 -->
 
@@ -15294,21 +15282,21 @@ $$
 $$
 when
 \begin{equation}
-  \operatorname{var}[X] = \mu^\xi.
+  \operatorname{var}[X] = \phi\mu^\xi.
   (\#eq:TweedieMeanVar)
 \end{equation}
-Distributions with the mean--variance relationship shown in Eq.\ \@ref(eq:TweedieMeanVar) are defined for $\xi = (-\infty, 0] \cup [1,  \infty)$ and are called *Tweedie distributions*.\index{Tweedie distributions}
+Distributions with the mean--variance relationship shown in Eq.\ \@ref(eq:TweedieMeanVar) are defined for $\xi \in (-\infty, 0] \cup [1,  \infty)$ and are called *Tweedie distributions*.\index{Tweedie distribution}
 The compound Poisson--gamma distributions are a special case of the Tweedie distributions, where $1 < \xi < 2$.
-The compound Poisson–gamma parameters ($\lambda$, $\alpha$, $\beta$) describe how the data are generated, while the Tweedie parameters ($\mu$, $\phi$, $\xi$) describe the relationship between the mean and variance of the same distribution.
+The compound Poisson--gamma parameters ($\lambda$, $\alpha$, $\beta$) describe how the data are generated, while the Tweedie parameters ($\mu$, $\phi$, $\xi$) describe the relationship between the mean and variance of the same distribution.
 
 
 
 ::: {.softwareBox .software data-latex="{iconmonstr-laptop-4-240.png}"}
 Accurate evaluation and plotting of the compound Poisson--gamma distributions can be facilitated by installing, loading and using the `tweedie` package in **R** [@Dunntweediepackage], which uses the $(\mu, \phi, \xi)$ parameterisation.
 
-The four **R** functions for working with the compound Poisson--gamma distributions have the form `[dpqr]tweedie(., xi, mu, phi)` (see App.\ \@ref(UseRDistributions)):\index{dexp()@\texttt{dexp()}}
+The four **R** functions for working with the compound Poisson--gamma distributions have the form `[dpqr]tweedie(., xi, mu, phi)` (see App.\ \@ref(UseRDistributions)):\index{dtweedie()@\texttt{dtweedie()}}
 
-* `dtweedie(x, xi, mu, phi)` computes the PDF at $X = {}$`x`;
+* `dtweedie(x, xi, mu, phi)` computes the PDF at $X = {}$`x` (and `dtweedie(0, ...)` returns the probability $\Pr(X = 0)$);
 * `ptweedie(q, xi, mu, phi)` computes the CDF at $X = {}$`q`;
 * `qtweedie(p, xi, mu, phi)` computes the quantile for cumulative probability `p`; and
 * `rtweedie(n, xi, mu, phi)` generates `n` random numbers,
@@ -15318,7 +15306,7 @@ where `mu`${} = \mu$, `phi`${} = \phi$, `xi`${} = \xi$.
 
 
 :::{.example #TweediePlot name="Plotting compound Poisson--gamma distributions"}
-Plotting compound Poisson-gamma distribution is achieved using the `tweedie` package in **R**; the function `tweedie_plot()` makes this easy (Fig.\ \@ref(fig:TweediePlot)):
+Plotting compound Poisson--gamma distributions is achieved using the `tweedie` package in **R**; the function `tweedie_plot()` makes this easy (Fig.\ \@ref(fig:TweediePlot)):
 
 
 ```{.r .mycode}
@@ -15353,16 +15341,17 @@ The zeros in a compound Poisson--gamma distributions are a natural outcome of th
 If a physical argument can be provided that the observed value is the sum of a random number of independent gamma-distributed contributions, a compound Poisson--gamma distribution may be an appropriate model. 
 
 In contrast, a zero-modified distribution model treats zeros and positive values as structurally distinct, potentially generated by different processes: a separate model governs whether an observation is zero, and another governs an observation's magnitude given it is positive.
+The two approaches are compared in Table\ \@ref(tab:MixedCompare).
 
 
 \begin{table}
 \centering
-\caption{(\#tab:unnamed-chunk-6)Comparing the zero-modified and compound Poisson--gamma models.}
+\caption{(\#tab:MixedCompare)Comparing the zero-modified and compound Poisson--gamma models.}
 \centering
 \fontsize{10}{12}\selectfont
 \begin{tabular}[t]{lcc}
 \toprule
-\textbf{ } & \textbf{Zero-modified} & \textbf{Poisson-Gamma}\\
+\textbf{ } & \textbf{Zero-modified} & \textbf{Poisson--gamma}\\
 \midrule
 Zeros & Different process & No events occurred\\
 Parameters & Two separate models & One unified model\\
@@ -15379,7 +15368,7 @@ Uses & Healthcare spend & Insurance, rainfall\\
 
 
 :::{.example #InsuranceModelling name="Insurance modelling"}
-Insurance companies have some days when zero claims are lodged, but most days record numerous claims, each of which are for positive, right-skewed amounts.
+Insurance companies have some days when zero claims are lodged, but most days record numerous claims, each of which is for positive, right-skewed amounts.
 
 A compound Poisson--gamma model could be considered. 
 The daily claim total is the aggregate of a random number of individual claim events (accidents or incidents), each generating a gamma-distributed payout amount.
@@ -15398,7 +15387,7 @@ The zero (no-claim day) and positive values are structurally different; a no-cla
 
 ### Simulating mixed distributions {#MixedSimulation}
 
-Simulating mixed distribution is usually more involved than sampling for discrete and continuous distributions, as functions for generating random numbers are not always easily available for mixed distributions.
+Simulating mixed distributions is usually more involved than sampling for discrete and continuous distributions, as functions for generating random numbers are not always easily available for mixed distributions.
 However, an understanding of the process behind the mixed random variable can be used to generate random numbers.
 
 For example, to generate data from a zero-modified exponential distribution with $p = 0.3$ and $\lambda = 5$, we can first simulate whether or not the continuous event will occur using a Bernoulli distribution:\index{Bernoulli distribution}\index{rbinom()@\texttt{rbinom()}}\index{==@\texttt{==}}
@@ -15410,17 +15399,17 @@ For example, to generate data from a zero-modified exponential distribution with
 
 ```{.r .mycode}
 n <- 10                             # How many random numbers to generate
-is_zero <- rbinom(n,                # Generate three random numbers...
+is_zero <- rbinom(n,                # Generate n random numbers...
                   size = 1,         # ... from 0 and 1 (i.e., Bernoulli)....
                   prob = 0.3)       # ... with prob = 0.3
 is_zero
 #>  [1] 0 0 0 1 0 0 0 0 1 0
-where_zero <- (is_zero == 0)       # Where the zeros are in the vector 
-where_pos  <- (is_zero == 1)       # Where the positive values are located
+where_zero <- (is_zero == 1)       # Where the zeros are in the vector 
+where_pos  <- (is_zero == 0)       # Where the positive values are located
 ```
 
 
-Then, when the random value is\ $1$, generate a random exponential value:\index{rexp()@\texttt{rexp()}}\index{sum()@\texttt{sum()}}
+Then, when the random value is\ $0$, generate a random exponential value:\index{rexp()@\texttt{rexp()}}\index{sum()@\texttt{sum()}}
 
 
 
@@ -15431,12 +15420,12 @@ cont_values <- rexp(n_pos,         # For each non-zero value use rexp()...
 
 ###   Now combine zeros and positive values
 rnos <- numeric(n)                 # Create a vector to hold all random numbers
-rnos[where_pos] <- cont_values     # Place continuous values where ones occur
-rnos[where_zero] <- 0              # Please zeros where zeros occur
+rnos[where_pos] <- cont_values     # Place continuous values where positive values occur
+rnos[where_zero] <- 0              # Place zeros where zeros occur
 
 rnos
-#>  [1] 0.00000000 0.00000000 0.00000000 0.04366418 0.00000000
-#>  [6] 0.00000000 0.00000000 0.00000000 0.24204531 0.00000000
+#>  [1] 0.04366418 0.24204531 0.27326387 0.00000000 0.05165948
+#>  [6] 0.02686031 0.25615755 0.03301986 0.00000000 0.05058423
 ```
 
 If the random numbers are used frequently, using a function is easier:\index{function()@\texttt{rbinom()}}\index{rbinom()@\texttt{rbinom()}}\index{numeric()@\texttt{numeric()}}
@@ -15447,7 +15436,7 @@ If the random numbers are used frequently, using a function is easier:\index{fun
 ```{.r .mycode}
 rzm_exp <- function(n, lambda, p0) {
   is_zero <- rbinom(n,            # Generate n Bernoulli random numbers
-                    size = 1,     # size = 1 ensure Bernoulli random numbers
+                    size = 1,     # size = 1 ensures Bernoulli random numbers
                     prob = p0)    # Use the given probability
   n_exp <- sum(!is_zero)          # This counts how many random numbers are not-zero
   out <- numeric(n)               # Prepare a vector to hold the random numbers
@@ -15468,7 +15457,7 @@ For example:
 ```{.r .mycode}
 rzm_gamma <- function(n, shape, scale, p0) {
   is_zero <- rbinom(n,            # Generate n Bernoulli random numbers
-                    size = 1,     # size = 1 ensure Bernoulli random numbers
+                    size = 1,     # size = 1 ensures Bernoulli random numbers
                     prob = p0)    # Use the given probability
   n_gm <- sum(!is_zero)           # This counts how many random numbers are not-zero
   out <- numeric(n)               # Prepare a vector to hold the random numbers
@@ -15493,9 +15482,9 @@ This time, we write a function directly:\index{rpois()@\texttt{rpois()}}\index{r
 ```{.r .mycode}
 rCPG_first <- function(n, lambda, alpha, beta) {
   N <- rpois(n,                       # For each n, N is how many events occur...
-             lambda = lambda)         # ... based on the Piosson mean (lambda)
+             lambda = lambda)         # ... based on the Poisson mean (lambda)
   out <- numeric(n)                   # Prepare a vector to hold the random numbers
-  for (i in which(N > 0)) {           # If i is greater than zero...
+  for (i in which(N > 0)) {           # # For each simulation where N > 0...
     out[i] <- sum(rgamma(N[i],        # ... add up that many gamma random numbers
                          shape = alpha, 
                          scale = beta))
@@ -15526,31 +15515,6 @@ rCPG(10, lambda = 1, alpha = 1.25, beta = 5)
 #>  [1] 6.822064 1.434700 0.000000 8.236198 7.321114 8.783520
 #>  [7] 2.041468 4.808624 0.000000 0.000000
 ```
-
-<!-- 
-
-\begin{figure}
-
-{\centering \includegraphics[width=0.9\linewidth]{08-MixedDistributions_files/figure-latex/ZeroModifiedSim-1} 
-
-}
-
-\caption{A simulation of the zero-modified model. FIX!!!!! The solid dot at $X = 0$ represents the discrete probability.}(\#fig:ZeroModifiedSim)
-\end{figure}
-
-
-
-\begin{figure}
-
-{\centering \includegraphics[width=0.9\linewidth]{08-MixedDistributions_files/figure-latex/PoissonGammaSim-1} 
-
-}
-
-\caption{A simulation of the compound Poisson--gamma models, both with mean and variance set to $1$. The solid dot at $X = 0$ represents the discrete probability.}(\#fig:PoissonGammaSim)
-\end{figure}
-
--->
-
 
 
 ### Example: rainfall {#MixedSimulationRainfall}
@@ -15618,7 +15582,7 @@ cat("Theoretical P(R = 0):  ", pi0, "\n",
 
 The zero-modified exponential distribution is a convenient starting point, but imposes a monotonically decreasing density on the positive part, which may be unrealistic; observed rainfall amounts often have a mode above zero. 
 A gamma distribution for the positive part is more flexible, allowing a range of shapes, and is generally preferred in practice.
-The values of\ $\alpha$ and\ $\beta$ can be chosen to match the (unconditional) mean $\mu^+ = 8.5$ and the (unconditional) variance $\operatorname{var}[R] = 56$.
+The values of\ $\alpha$ and\ $\beta$ can be chosen to match the (unconditional) mean $\operatorname{E}[R] = 8.5$ and the (unconditional) variance $\operatorname{var}[R] = 56$.
 Then
 \begin{align*}
   \operatorname{E}[R]   &= (1 - p_0)\alpha\beta = 8.5, \text{and}\\
@@ -15682,7 +15646,7 @@ $$
 This leaves two free parameters: $\alpha$ and\ $\beta$ of the gamma distribution.
 Since $\lambda\alpha\beta = 8.5$ and $\lambda\alpha\beta^2(\alpha + 1) = 56$, some algebra gives
 $$
-  \alpha \approx 2.127\quad\text{and}\quad\beta \approx 2.107.
+  \alpha \approx 2.126\quad\text{and}\quad\beta \approx 2.108.
 $$
 
 
@@ -15708,7 +15672,8 @@ cat("Theoretical P(R = 0):  ", pi0, "\n",
 
 
 The empirical probability functions\index{Empirical probability function} from each model are shown in Fig.\ \@ref(fig:MixedRainEmp).
-The zero-modified expinential distribution looks different than the other empirical probability functions, as it is a two-parameter distribution rather than a three-parameter distribution so has less flexibility.
+The zero-modified exponential distribution looks different from the other two, because it has only two parameters ($p$ and $\lambda$) rather than three.
+Once $p$ and\ $\lambda$ are chosen to match $\Pr(R = 0) = 0.15$ and $\operatorname{E}[R] = 8.5\mms$, no parameter remains to match the variance: the zero-modified exponential has $\operatorname{var}[R] = 97.75\mms^2$, rather than $56\mms^2$.
 
 
 \begin{figure}
@@ -15717,7 +15682,7 @@ The zero-modified expinential distribution looks different than the other empiri
 
 }
 
-\caption{The empirical probability functions for rainfall from $1000$ simulations, each with $\Pr(R) = 0.15$, $\operatorname{E}[R] = 8.5\mms$ and $\operatorname{var}[R] = 56\mms^2$ (apart from the zero-modified exponential). Left:a zero-modified exponential distribution. Centre: zero-modified gamma distribution. Right: compound Poisson--gamma distribution.}(\#fig:MixedRainEmp)
+\caption{The empirical probability functions for rainfall from $1000$ simulations, each with $\Pr(R)=0 = 0.15$, $\operatorname{E}[R] = 8.5\mms$ and $\operatorname{var}[R] = 56\mms^2$ (apart from the zero-modified exponential). Left: a zero-modified exponential distribution. Centre: zero-modified gamma distribution. Right: compound Poisson--gamma distribution.}(\#fig:MixedRainEmp)
 \end{figure}
 
 
@@ -15733,13 +15698,13 @@ In each case, the goal is to propagate uncertainty in rainfall through to uncert
 cat("Estimated drought probability (R < 5mm):\n",
     "- using ZM-exponential model:",
     round(mean(Rain_zme < 5), 3), "\n",
-    "- using ZM_Gamma model:",
+    "- using ZM-gamma model:",
     round(mean(Rain_zmg < 5), 3), "\n",
     "- using CP-G model:",
     round(mean(Rain_cpg < 5), 3), "\n")
 #> Estimated drought probability (R < 5mm):
 #>  - using ZM-exponential model: 0.488 
-#>  - using ZM_Gamma model: 0.357 
+#>  - using ZM-gamma model: 0.357 
 #>  - using CP-G model: 0.376
 ```
 
@@ -15766,8 +15731,9 @@ where $p = \Pr(C = 0) = 0.70$ (i.e., injury-free days are common) and the positi
 Hence, the mean cost is \$10\,000 on days when injuries do occur.
 The unconditional mean daily cost is therefore
 $$
-  \operatorname{E}[C] = (1 - p) \cdot \alpha\beta = 0.30 \times 10 = \$3\,000.
+  \operatorname{E}[C] = (1 - p) \cdot \alpha\beta = 0.30 \times 10 = 3,
 $$
+which is $\$3\,000$,
 
 We can simulate $n = 10\,000$ days of operation:\index{rgamma()@\texttt{rgamma()}}\index{rbinom()@\texttt{rbinom()}}
 
@@ -15779,9 +15745,9 @@ alpha   <- 2             # Gamma shape
 beta    <- 5             # Gamma scale: E[C | C > 0] = alpha * beta = 10
 
 injury_day <- rbinom(n_days, size = 1, prob = 1 - p0)
-C <- numeric(n_days)
+Cvar <- numeric(n_days)
 pos <- injury_day == 1
-C[pos] <- rgamma(sum(pos), shape = alpha, scale = beta)
+Cvar[pos] <- rgamma(sum(pos), shape = alpha, scale = beta)
 ```
 
 We can verify the simulated properties against their theoretical values:
@@ -15792,11 +15758,11 @@ theo_var  <- (1 - p0) * alpha * beta^2 + p0 * (1 - p0) * (alpha * beta)^2
 
 results <- c(
   "Theoretical P(C = 0)" = p0,
-  "Simulated P(C = 0)"   = round(mean(C == 0), 3),
+  "Simulated P(C = 0)"   = round(mean(Cvar == 0), 3),
   "Theoretical E[C]"     = theo_mean,
-  "Simulated E[C]"       = round(mean(C), 3),
+  "Simulated E[C]"       = round(mean(Cvar), 3),
   "Theoretical Var[C]"   = round(theo_var, 2),
-  "Simulated Var[C]"     = round(var(C), 2)
+  "Simulated Var[C]"     = round(var(Cvar), 2)
 )
 print(results)
 #> Theoretical P(C = 0)   Simulated P(C = 0)     Theoretical E[C] 
@@ -15810,8 +15776,8 @@ For example, what is the distribution of daily costs?
 
 
 ```{.r .mycode}
-pData <- mean(C == 0)
-x_seq <- seq(0.01, max(C), length.out = 500)
+pData <- mean(Cvar == 0)
+x_seq <- seq(0.01, max(Cvar), length.out = 500)
 cont_dens <- (1 - p0) * dgamma(x_seq, shape = alpha, scale = beta)
 
 par(mfrow = c(1, 2))
@@ -15839,7 +15805,9 @@ text(x = 1,
 
 ###
 
-plot(x_seq, cont_dens,
+plot(x_seq, 
+     dgamma(x_seq, 
+            shape = alpha, scale = beta),
      type = "l", 
      lwd = 2, 
      xlim = c(-1, 60),
@@ -15855,7 +15823,7 @@ plot(x_seq, cont_dens,
 
 }
 
-\caption{Distribution of daily injury costs. The point shows the probability mass at zero (injury-free days); the histogram shows the distribution of costs on injury days, scaled by $(1-p)$.}(\#fig:InjuryDailyDist)
+\caption{Distribution of daily injury costs. The point shows the probability mass at zero (injury-free days); the curve on the left is the continuous component scaled by $(1-p)$; the right panel shows the conditional density of costs on injury days.}(\#fig:InjuryDailyDist)
 \end{figure}
 
 ```{.r .mycode}
@@ -15867,7 +15835,7 @@ The model also can be used to find answers to questions that are difficult or im
 One question is: what is the distribution of total annual costs?
 
 Annual cost is the sum of $250$\ daily costs (assuming $250$ working days per year).
-The distribution of this sum is analytically intractable; it is a compound distribution mixing a point mass at zero with a continuous component.
+The distribution of this sum has no closed form: the number of injury days $K\sim\text{Bin}(250, 0.3)$, and given\ $K$, the annual cost is $\text{Gamma}(2K, 5)$, a compound binomial--gamma distribution.
 This is straightforward using simulation:
 
 
@@ -15886,17 +15854,20 @@ cat("Simulated mean annual cost ($000s):  ",
     "Theoretical mean annual cost ($000s):", 
     250 * (1 - p0) * alpha * beta, "\n\n",
     "Simulated sd annual cost ($000s):    ", 
-    round(sd(annual_costs), 1), "\n")
+    round(sd(annual_costs), 1), "\n",
+    "Theoretical sd annual cost ($000s):  ", 
+    round(sqrt(250 * ((1 - p0) * alpha * beta^2 + p0 * (1 - p0) * (alpha * beta)^2)), 1), "\n")
 #> Simulated mean annual cost ($000s):   750.9 
 #>  Theoretical mean annual cost ($000s): 750 
 #> 
-#>  Simulated sd annual cost ($000s):     95.3
+#>  Simulated sd annual cost ($000s):     95.3 
+#>  Theoretical sd annual cost ($000s):   94.9
 ```
 
 We could also ask: what premium should an insurer charge to cover annual costs with 95% probability?
 
 The insurer needs the 95th percentile of annual costs.
-Quantile like this are easy to extract from simulations, but analytically intractable:
+Quantiles like this are easy to extract from simulations, but analytically intractable:
 
 
 ```{.r .mycode}
@@ -15910,7 +15881,7 @@ cat("95th percentile of annual costs ($000s):",
 ```
 
 
-Suppose the employer holds a monthly reserve of \$50{,}000.
+Suppose the employer holds a monthly reserve of \$50\,000.
 What is the probability that costs in any single month exceed a fixed reserve?
 
 The probability that monthly costs exceed this reserve is:
@@ -15999,36 +15970,36 @@ Assume $X \sim \text{Exponential}(\text{rate} = 1/20)$, where\ $X$ is the monthl
 1. Is\ $Y$ a discrete, continuous, or mixed random variable? 
    Explain.
 1. Sketch the probability function of\ $Y$, showing any point masses.
-1. Write down the cumulative distribution function of\ $Y$.
+1. Write down the distribution function of\ $Y$.
 1. Sketch the distribution function of\ $Y$, showing any point masses.
 1. Find the probability that the rain gauge overflows in a randomly chosen month.
 :::
 
 
 :::{.exercise #MixedRainGauges2}
-A rainfall gauge has a physical capacity of $70\mms$. 
+A rainfall gauge has a physical capacity of $80\mms$. 
 When $X > 80$, the gauge overflows, and is recorded as $R = 80$. 
-Rainfall less than $0.25$mm is too small to record, so is recorded as $R = 0$.
+Rainfall less than $0.25\mms$ is too small to record, so is recorded as $R = 0$.
 Assume $X \sim \text{Exponential}(\text{rate} = 1/40)$, where\ $X$ is the monthly rainfall at a given weather station.
 
 1. Is $X$ a discrete, continuous or mixed random variable?
    Explain.
 1. Define the support for\ $X$.
-1. Define\ $Y$ in terms of\ $X$.
+1. Define\ $R$ in terms of\ $X$.
 1. Define the support for\ $R$.
 1. Is\ $R$ a discrete, continuous, or mixed random variable? 
    Explain.
 1. Sketch the probability function of\ $R$, showing any point masses.
 1. Write down the cumulative distribution function of\ $R$.
 1. Sketch the distribution function of\ $R$, showing any point masses.
-1. Find the probability that the rain gauge overflows in a randomly chosen month..
+1. Find the probability that the rain gauge overflows in a randomly chosen month.
 1. Find the probability that the rain gauge records zero rainfall in a randomly chosen month..
 :::
 
 
 :::{.exercise #MixedIntroInsuranceExp}
 Let\ $X$ be the amount (in thousands of dollars) claimed on an insurance policy in a year.
-The probability of no claim is $\Pr(X = 0) = 0.4$, and the amount per claim, when claims are made, follow an exponential distribution with mean\ $3$.
+The probability of no claim is $\Pr(X = 0) = 0.4$, and the amount claimed, when a claim is made, follows an exponential distribution with mean\ $3$.
 
 1. Plot the probability function for\ $X$.
 1. Find and plot the distribution function for\ $X$.
@@ -16037,13 +16008,13 @@ The probability of no claim is $\Pr(X = 0) = 0.4$, and the amount per claim, whe
 1. What is the probability that the amount claimed on an insurance policy is greater than \$$1\,500$?
 1. What is the probability that the amount claimed on an insurance policy is less than \$$2\,000$?
 1. What is the probability that the amount claimed on an insurance policy is between \$$1\,000$ and \$$5\,000$?
-1. Ninety-five percent of claims are less than what amount?
+1. Ninety-five percent of policies claim less than what amount?
 :::
 
 
 :::{.exercise #MixedIntroRainfallExp}
-Let\ $R$ be the annual rainfall (in millimetres) at a weather station.
-The probability of receiving no annual rainfall is $\Pr(R = 0) = 0.1$, and the amount of rain (when rain falls) follows an exponential distribution with mean\ $85$.
+Let\ $R$ be the monthly rainfall (in millimetres) at a weather station.
+The probability of receiving no rainfall in a month is $\Pr(R = 0) = 0.1$, and the amount of rain (when rain falls) follows an exponential distribution with mean\ $85$.
 
 1. Plot the probability function for\ $R$.
 1. Find and plot the distribution function for\ $R$.
@@ -16057,24 +16028,24 @@ The probability of receiving no annual rainfall is $\Pr(R = 0) = 0.1$, and the a
 
 
 :::{.exercise #MixedIntroInsuranceGamma}
-Repeat Exercise\ \@ref(exr:MixedIntroInsuranceExp), when the amount per claim (when claims are made) follow a $\text{Gamma}(\alpha = 0.75, \beta=2)$ distribution.
+Repeat Exercise\ \@ref(exr:MixedIntroInsuranceExp), when the amount claimed (when a claim is made) follows a $\text{Gamma}(\alpha = 0.75, \beta=2)$ distribution.
 :::
 <!-- shape=0.75; scale = 2) -->
 
 
 :::{.exercise #MixedIntroRainfallGamma}
-Repeat Exercise\ \@ref(exr:MixedIntroRainfallExp), when the amount of rain claim (when rain falls) follow a $\text{Gamma}(\alpha = 0.9, \beta=80)$ distribution.
+Repeat Exercise\ \@ref(exr:MixedIntroRainfallExp), when the amount of rain (when rain falls) follows a $\text{Gamma}(\alpha = 0.9, \beta=80)$ distribution.
 :::
 <!-- shape=0.9; scale = 80) -->
 
 
 :::{.exercise #MixedIntroInsuranceLognormal}
-Repeat Exercise\ \@ref(exr:MixedIntroInsuranceExp), when the amount per claim (when claims are made) follow a $\text{LogNormal}(\mu = 0.75, \sigma^2 = 0.70)$ distribution.
+Repeat Exercise\ \@ref(exr:MixedIntroInsuranceExp), when the amount claimed (when a claim is made) follows a $\text{Log-normal}(\mu = 0.75, \sigma^2 = 0.70)$ distribution.
 :::
 
 
 :::{.exercise #MixedIntroRainfallLognormal}
-Repeat Exercise\ \@ref(exr:MixedIntroRainfallExp), when the amount of rain claim (when rain falls) follow a $\text{LogNormal}(\mu = 4, \sigma^2 = 0.70)$ distribution.
+Repeat Exercise\ \@ref(exr:MixedIntroRainfallExp), when the amount of rain (when rain falls) follows a $\text{Log-normal}(\mu = 4, \sigma^2 = 0.70)$ distribution.
 :::
 
 <!-- Now: some compound P-G -->
@@ -16093,13 +16064,13 @@ where $\beta$ is the scale parameter.
 
 1. Determine the values of $\mu$, $\phi$ and $\xi$ for this model in the mean--variance parameterisation.
 1. What is the probability of zero cost to the hospital in any given month for this procedure? 
-1. Find the mean and variance of the total cost\ $C$.
+1. Find the mean and variance of the monthly total cost\ $C$.
 1. Plot the probability function for the monthly total cost\ $T$.
 1. Plot the distribution function for\ $T$.
-1. What is the probability that the monthly costs exceeds \$$155\,000$?
-1. What is the probability that the monthly costs is less than \$$165\,000$?
-1. What is the probability that the monthly costs is between \$$158\,000$ and \$$160\,000$?
-1. Thirty-five percent of monthly will have costs exceeding what amount?
+1. What is the probability that the monthly cost exceeds \$$10\,000$?
+1. What is the probability that the monthly costs is less than \$$5\,000$?
+1. What is the probability that the monthly cost is between \$$2\,000$ and \$$6\,000$?
+1. Thirty-five percent of months will have cost exceeding what amount?
 :::
 
 
@@ -16111,25 +16082,25 @@ $$
 $$
 When the procedure is requested, the costs\ $C$ are modelled using
 $$
-  C \sim\text{Gamma}(\alpha=4, \beta=0.002)
+  C \sim\text{Gamma}(\alpha=4, \beta=500)
 $$
 where $\beta$ is the scale parameter.
 
 1. Determine the values of $\mu$, $\phi$ and $\xi$ for this model in the mean--variance parameterisation.
-1. Find the mean and variance of the total cost\ $C$.
+1. Find the mean and variance of the monthly total cost\ $C$.
 1. Plot the probability function for the monthly total cost\ $T$.
 1. What simpler distribution could be used to model the monthly costs?
 1. Plot the distribution function for\ $T$.
-1. What is the probability that the monthly costs exceeds \$$155\,000$?
-1. What is the probability that the monthly costs is less than \$$165\,000$?
-1. What is the probability that the monthly costs is between \$$158\,000$ and \$$160\,000$?
-1. Forty percent of monthly will have costs exceeding what amount?
+1. What is the probability that the monthly cost exceeds \$$155\,000$?
+1. What is the probability that the monthly cost is less than \$$165\,000$?
+1. What is the probability that the monthly cost is between \$$158\,000$ and \$$160\,000$?
+1. Forty percent of months will have costs exceeding what amount?
 1. Compute Parts\ 6 to\ 9 again using the approximate distribution identified in Part\ 4, and compare.
 :::
 
 
 :::{.exercise #MixedIdentifiability}
-Consider a zero-modified gamma distribution with $\Pr(X = 0) = p$ and $X \mid (X > 0) \sim \text{Gamma}(\alpha, \beta)$, and a compound Poisson--gamma model with a Poisson parameters $\lambda$ and gamma parameters $(\alpha, \beta)$.
+Consider a zero-modified gamma distribution with $\Pr(X = 0) = p$ and $X \mid (X > 0) \sim \text{Gamma}(\alpha, \beta)$, and a compound Poisson--gamma model with a Poisson parameter $\lambda$ and gamma parameters $(\alpha, \beta)$.
 
 1. How many free parameters does each model have?
 2. Can the two models produce identical distributions? 
@@ -16138,15 +16109,20 @@ Consider a zero-modified gamma distribution with $\Pr(X = 0) = p$ and $X \mid (X
 
 
 :::{.exercise #MixedOverdispersion}
-Show that both the zero-modified exponential distributions and compound Poisson--gamma distributions are *over-dispersed* relative to a Poisson distribution, in the sense that $\operatorname{var}[X] > \operatorname{E}[X]$ whenever $\operatorname{E}[X] > 0$.
+The coefficient of variation is $\operatorname{CV} = \sqrt{\operatorname{var}[X]}/\operatorname{E}[X]$.
+
+1. Show that a zero-modified exponential distribution always has $\operatorname{CV} > 1$.
+2. Find the CV of a compound Poisson--gamma distribution, and show that it can be greater or less than\ $1$.
+3. Explain why comparing $\operatorname{var}[X]$ with $\operatorname{E}[X]$ (as for the Poisson distribution) is not meaningful for a continuous random variable measured in units such as mm or dollars.
 :::
 
 
+:::{.exercise #MixedLimiting}
+Let $X\sim\text{CPG}(\lambda, \alpha, \beta)$ with $\alpha$ and\ $\beta$ fixed.
 
-<!-- IS THIS OK????? -->
-:::{.exercise #MixedLimiting}  
-For the compound Poisson--gamma, fix the value of $\operatorname{E}[X] = \mu$, and let $\lambda \to \infty$ with $\alpha/\beta = \mu/\lambda$ held constant. 
-What does the distribution of\ $X$ converge to, and why?
+1. Find the cumulant generating function of $Z = \big(X - \lambda\alpha\beta\big)/\sqrt{\lambda\alpha(\alpha + 1)\beta^2}$.
+2. Show that, as $\lambda\to\infty$, the cumulant generating function of\ $Z$ converges to $t^2/2$, and hence identify the limiting distribution of\ $Z$.
+3. Explain this result in terms of the number of events\ $N$.
 :::
 
 
@@ -16164,7 +16140,7 @@ $\Pr(Y = 0) = 0.4$ and for $y > 0$, $f_Y(y) = 0.6 \exp(-y)$.
 
 
 :::{.exercise #MixedOrchids}
-An ecologist is modelling the density of a rare orchids species in one-hectare quadrats of a national forest, where\ $X$ is the orchid density in a randomly-selected quadrat. 
+An ecologist is modelling the density of a rare orchid species in one-hectare quadrats of a national forest, where\ $X$ is the orchid density in a randomly-selected quadrat. 
 
 In many quadrats, the orchid is absent with $\Pr(X = 0) = 0.75$. 
 If the orchid is present, the density is modelled as $X \mid X > 0 \sim \text{Gamma}(\alpha = 2, \beta = 1)$, where $\alpha$ is the shape parameter, and $\beta$ is the scale parameter.
@@ -16188,16 +16164,17 @@ where\ $\alpha$ is the shape parameter and\ $\beta$ is the scale parameter.
 1. Find the mean fish biomass per site.
 1. Find the variance of the fish biomass per site.
 1. Find the probability that the biomass catch per site exceeds $5\kgs$.
-1. Find the fish biomass\ $c$ such that $80$% of all sites have a biomass exceeding\ $c$.
+1. Find the fish biomass\ $c$ such that $20$% of all sites have a biomass exceeding\ $c$.
 :::
 
 
 
 :::{.exercise #MixedInsuranceClaims}
 Assume number of car insurance claims $N \sim \text{Poisson}(0.5)$. 
-The individual claim sizes (in dollars) are $X_i \sim \text{Gamma}(2, 1)$.
+The individual claim sizes (in thousands of dollars) are $X_i \sim \text{Gamma}(2, 1)$.
 
-Use **R** to simulate $1\,000$ realizations of the total claim amount $S = \sum_{i=1}^N X_i$.
+Use **R** to simulate $1\,000$ realisations of the total claim amount $S = \sum_{i=1}^N X_i$.
+Estimate $\Pr(S = 0)$, $\operatorname{E}[S]$ and $\Pr(S > 3)$, and compare with the theoretical values where possible.
 :::
 
 
@@ -16216,24 +16193,23 @@ The total damage per month is denoted\ $Y$.
 
 
 :::{.exercise #MixedSimCompare}
-Consider a zero-modified distribution and a compound Poisson--gamma distribution.
+Consider $X_1\sim\text{CPG}(\lambda = 1, \alpha = 2, \beta = 3)$, and a zero-modified gamma distribution $X_2$ whose positive part has shape\ $2$.
 
-1. Show that it is possible to find parameters for both models, so that both have the same mean and the same proportion of zeros.
-1. For the two comparable model just found, how do the variances compare?
-1. Simulate $2000$\ observations from each model, using parameters chosen so that both have the same mean and the same proportion of zeros.
-   Simulate both and verify your conclusion about the variances.
+1. Find $\Pr(X_2 = 0)$ and the scale of the positive part of\ $X_2$ so that $X_1$ and\ $X_2$ have the same mean and the same probability of a zero.
+1. Compare the variances of\ $X_1$ and\ $X_2$.
+1. Simulate $2\,000$\ observations from each model, and verify your conclusion about the variances.
 :::
 
 
 
 :::{.exercise #MixedZeroModifiedQuantile}
-For the zero-modified distribution in Sect.\ \@ref(ZeroModifiedModelsDefinitions), derive the quantile function $Q_Y(\tau) = F_Y^{-1}(\tau)$.
+For the zero-modified distribution in Sect.\ \@ref(ZeroModifiedModelsDefinitions), derive the quantile function $Q_X(\tau)$ (using the definition in Eq.\ \@ref(eq:QuantileFunction)).
 Using the quantile function, what is the median when $p > 0.5$?
 :::
 
 
 :::{.exercise #MixedZeroModifiedPractice}
-Let $p = 0.4$ and $Y \mid Y > 0 \sim \text{Gamma}(3, 2)$.
+Let $p = 0.4$ and $Y \mid Y > 0 \sim \text{Gamma}(\alpha = 3, \beta=2)$ (scale parameterisation).
 
 1. Compute $\operatorname{E}[Y]$.
 1. Compute $\operatorname{var}[Y]$.
@@ -16253,7 +16229,7 @@ In a zero-modified distribution, fix the positive component as $\text{Gamma}(2, 
 
 :::{.exercise #MixedZeroModifiedEstimate}
 Suppose you observe $\Pr(Y = 0) = 0.5$, $\operatorname{E}[Y] = 3$ and $\operatorname{var}[Y] = 30$.
-Find $\mu^+$ and $\sigma^{+2}$.  
+Find $\mu_c = \operatorname{E}[Y\mid Y > 0]$ and $\sigma^2_c = \operatorname{var}[Y\mid Y > 0]$.
 
 Is a Gamma distribution consistent with this information?
 Plot the resulting distribution.
@@ -16290,13 +16266,14 @@ Let $N \sim \text{Poisson}(3)$ and $X_k \sim \text{Gamma}(2, \text{scale} = 100)
 
 :::{.exercise #MixedCPGparameters}
 For a compound Poisson--gamma distribution, fix $\beta = 1$.
-For $\lambda \in \{0.5, 2, 8\}$ and $\alpha \in \{0.5, 2\}$, compute the moment table and plot the density of $S \mid S>0$.
+For $\lambda \in \{0.5, 2, 8\}$ and $\alpha \in \{0.5, 2\}$, compute a table containing $\operatorname{E}[S]$, $\operatorname{var}[S]$, $\Pr(S=0)$ and $\operatorname{E}[S\mid S>0]$.
+Plot the density of $S \mid S>0$.
 :::
 
 
 :::{.exercise #MixedCPGtweedie}
-Show $\operatorname{var}[S] = \phi (\operatorname{E}[S])^p$ where $p = (\alpha + 2)/(\alpha + 1)$.
-Show $p \in (1, 2)$ for all $\alpha > 0$, then verify numerically.\index{Tweedie distribution}
+Show $\operatorname{var}[S] = \phi (\operatorname{E}[S])^\xi$ where $\xi = (\alpha + 2)/(\alpha + 1)$.
+Show $\xi \in (1, 2)$ for all $\alpha > 0$, then verify numerically.\index{Tweedie distribution}
 :::
 
 
@@ -16307,8 +16284,11 @@ Use the **R** function `rCPG(n, lambda, alpha, beta)` to simulate\ $10^5$ draws 
 
 
 :::{.exercise #MixedCPGplots}
-Simulate $n = 8\,000$ from three CP-G distributions.
-Produce probability plots and report $\Pr(S = 0)$ and $\operatorname{E}[S]$.
+Consider the compound Poisson--gamma distributions $\text{CPG}(\lambda, \alpha = 2, \beta = 1)$ for $\lambda = 0.5$, $2$ and\ $8$.
+
+1. For each distribution, simulate $n = 8\,000$ values, and plot the empirical probability function (Sect.\ \@ref(EmpiricalProbFunctions)): a point at $x = 0$ showing the proportion of zeros, together with a histogram of the positive values.
+1. For each distribution, report the simulated and theoretical values of $\Pr(X = 0)$ and $\operatorname{E}[X]$.
+1. Describe how the shape of the distribution changes as\ $\lambda$ increases, and explain why.
 :::
 
 
@@ -16316,9 +16296,9 @@ Produce probability plots and report $\Pr(S = 0)$ and $\operatorname{E}[S]$.
 Suppose $X_1 \sim \text{CPG}(\lambda_1, \alpha, \beta)$ and $X_2\sim \text{CPG}(\lambda_2,\alpha, \beta)$ independently.
 
 1. Show that $X_1 + X_2 \sim \text{CPG}(\lambda_1 + \lambda_2, \alpha, \beta)$.
-1. Simulate $S_1 \sim \text{CP-G}(2, 1.5, 0.5)$ and $S_2 \sim \text{CP-G}(3, 1.5, 0.5)$ independently ($n = 50\,000$).
+1. Simulate $S_1 \sim \text{CPG}(2, 1.5, 0.5)$ and $S_2 \sim \text{CPG}(3, 1.5, 0.5)$ independently ($n = 50\,000$).
 1. Form $T = S_1 + S_2$.
-   Compare moments and CDF against CP-G$(5, 1.5, 0.5)$ theory.
+   Compare moments and CDF against $\text{CPG}(5, 1.5, 0.5)$ theory.
 :::
 
 
@@ -16337,11 +16317,12 @@ Match a CP-G and a zero-modified-Gamma to have the same mean, variance, and $\Pr
 Consider the CPG distribution.
 
 1. What happens as $\alpha \to 0$?
-1. What happens as $\lambda \to \infty$ and $\alpha\to 0$ jointly?
+1. What happens as $\lambda \to \infty$ and $\alpha\to 0$ jointly, with $\lambda\alpha = a$ held fixed?
+   (Hint: use the cumulant generating function.)
 :::
 
 
-:::{.exercise #CGFConditionMean}
+:::{.exercise #CPFConditionMean}
 Prove that
 $$
   \operatorname{E}[X\mid X > 0] = \frac{\lambda\alpha\beta}{1 - \exp(-\lambda)}
@@ -16353,7 +16334,8 @@ for the compound Poisson--gamma distribution, as given in Theorem\ \@ref(thm:CPG
 
 
 :::{.exercise #SpecMixedIndependenceA}
-For each scenario below, identify which assumptions (if any) is threatened, and whether the named model is still a reasonable choice as a result.
+For each scenario below, identify which assumptions (if any) are threatened, and whether the named model is still a reasonable choice as a result.
+(In each case, consider a compound Poisson--gamma model.)
 
 1. An insurer has $50\,000$ personal auto policies. 
    Over a year, claims arise from unrelated minor incidents (fender-benders, parking scrapes, single vehicles hitting debris) scattered across drivers who don't know each other and drive in different areas. 
@@ -16371,7 +16353,8 @@ customers.
 
 
 :::{.exercise #SpecMixedIndependenceB}
-For each scenario below, identify which assumptions (if any) is threatened, and whether the named model is still a reasonable choice as a result.
+For each scenario below, identify which assumptions (if any) are threatened, and whether the named model is still a reasonable choice as a result.
+(In each case, consider a zero-modified gamma model.)
 
 1. An insurer holds $10\,000$ home contents policies for unrelated households across a wide region. 
    Most households file no claim at all in a given year; a minority experience a single loss event (theft, accidental
@@ -16385,7 +16368,8 @@ considerably more likely that other members of the *same* household will need tr
 3. A manufacturer sells $200\,000$ identical washing machines nationally over a year. 
    Each unit either never has a warranty claim filed against it, or has exactly one claim for a repair, with the repair cost depending on which component failed. 
    Partway through the year, the manufacturer switches to a slightly cheaper supplier for one internal part, without
-telling anyone; units built after the switch have a materially higher failure rate for that part than units built before it.    Let\ $X$ be the warranty cost for a single, randomly selected machine sold during the year ($0$ if no claim).
+telling anyone; units built after the switch have a materially higher failure rate for that part than units built before it.
+   Let\ $X$ be the warranty cost for a single, randomly selected machine sold during the year ($0$ if no claim).
 :::
 
 ::::
@@ -25212,9 +25196,9 @@ for (i in 1:num_Sims){
   x_Max[i] <- max(x) 
 }
 cat("Mean of the maximum value", mean(x_Max), "\n")
-#> Mean of the maximum value 0.9107361
+#> Mean of the maximum value 0.9106913
 cat("Variance of the maximum value", var(x_Max), "\n")
-#> Variance of the maximum value 0.0065399
+#> Variance of the maximum value 0.006526713
 ```
 
 :::
