@@ -11,7 +11,7 @@ source("R/SetColours.R")
 ::: {.objectivesBox .objectives data-latex="{iconmonstr-target-4-240.png}"}
 On completion of this chapter, you should be able to:
 
-* recognise the probability functions and underlying parameters of uniform, exponential, gamma, beta, and normal random variables.
+* recognise the probability functions and underlying parameters of uniform, normal, exponential, gamma, log-normal and beta random variables.
 * know the basic properties of the above continuous distributions.
 * apply these distributions as appropriate to problem solving.
 * approximate the binomial distribution by a normal distribution.
@@ -51,21 +51,21 @@ If a random variable\ $X$ with range $[a, b]$ has the PDF
    (\#eq:ContinuousUniformPMF)
 \end{equation}
 then\ $X$ has a *continuous uniform distribution*.
-We write $X\sim CU(a, b)$, $X\sim\text{CUniform}(a, b)$ or  $X\sim\text{Continuous uniform}(a, b)$.
+We write $X\sim\text{CUnif}(a, b)$ or $X\sim\text{Continuous uniform}(a, b)$.
 The context is usually sufficient to distinguish whether the discrete or continuous uniform distribution is being referenced.
 :::
 
 A plot of the PDF for a continuous uniform distribution is shown in Fig.\ \@ref(fig:ContinuousUniform).
 
 
-```{r ContinuousUniform, echo=FALSE, fig.align="center", fig.cap="The PDF for a continuous uniform distribution $U(a,b)$.",fig.width=4,fig.height=3.5}
+```{r ContinuousUniform, echo=FALSE, fig.align="center", fig.cap="The PDF for a continuous uniform distribution $\\text{CUnif}(a,b)$.", fig.width=4,fig.height=3.5}
 plot( x = c(1, 7),
       y = c(0, 1),
       type = "n",
       ylim = c(0, 1.1),
       xlim = c(-1, 9),
       xlab = expression(italic(x)),
-      ylab = "Prob. fn.    ",
+      ylab = "Density    ",
       axes = FALSE,
       main = "Continuous uniform distribution")
 abline(h = 0,
@@ -133,11 +133,11 @@ If $X\sim\text{CUnif}(a,b)$ then
 
 1. $\operatorname{E}[X]  = (a + b)/2$.
 2. $\operatorname{var}[X] = (b - a)^2/12$.
-3. $M_X(t) = \{ \exp(bt) - \exp(at) \} / \{t(b - a)\}$.
+3. $M_X(t) = \{ \exp(bt) - \exp(at) \} / \{t(b - a)\}$ for $t \ne 0$ (and $M_X(0) = 1$).
 4. The median is $(a + b)/2$.
 
 ::::{.proof}
-These proofs are left as exercises.
+These proofs are left as an exercise (Ex.\ \@ref(exr:ContUniformPropertiesProof)).
 ::::
 :::
 
@@ -217,9 +217,10 @@ lines( x = c(2, 3),
 
 The continuous uniform distribution is rarely useful by itself, but forms the foundation for other distributions in statistics.
 
-:::{.example #ContinuousUniform name=""}
+
+:::{.example #ContinuousUniformAlert name="Continuous uniform: an alert system"}
 Suppose an environmental sensor measures noise levels continuously on a standardised scale from\ $0$ to\ $10$ decibels above ambient background. 
-In an ideal environment, the noise fluctuation $X$ is modeled as a continuous uniform random variable $X \sim \text{CUniform}(0, 10)$, such that
+In an ideal environment, the noise fluctuation $X$ is modelled as a continuous uniform random variable $X \sim \text{CUnif}(0, 10)$, such that
 $$
   f_X(x) = \frac{1}{10} \quad\text{for $0 < x < 10$}.
 $$
@@ -249,7 +250,7 @@ Even though the input $X$ is continuous, the exact distribution of the discrete 
 
 \index{Normal distribution|(}
 The most well-known continuous distribution is probably the *normal distribution* (or *Gaussian distribution*), sometimes called the *bell-shaped* distribution.
-The normal distribution has many applications (especially in sampling; see Sect.\ \@ref(SamplingDistributions)), and many natural quantities (such as heights and weights of humans) follow normal distributions.
+The normal distribution has many applications (especially in sampling; see Sect.\ \@ref(SamplingDistributions)), and many natural quantities (such as the heights of adult humans) approximately follow normal distributions.
 
 
 :::{.definition #NormalDistribution name="Normal distribution"}
@@ -287,8 +288,13 @@ In drawing the graph of the normal PDF, note that
 4. $f_X''(x) = 0$ when $x = \mu \pm \sigma$ (points of inflection).
 
 
-The proof that $\displaystyle \int^\infty_{-\infty} f_X(x)\,dx = 1$ is not obvious so will not be given.
-The proof relies on first squaring the integral and then changing to polar coordinates.
+To show that $\int^\infty_{-\infty} f_X(x)\,dx = 1$, substitute $t = (x - \mu)/(\sigma\sqrt{2})$, so that $dx = \sigma\sqrt{2}\,dt$:
+$$
+   \int^\infty_{-\infty} f_X(x)\,dx 
+   = \frac{1}{\sqrt{\pi}} \int^\infty_{-\infty} \exp(-t^2)\,dt
+   = 1,
+$$
+using $\int^\infty_{-\infty} \exp(-t^2)\,dt = \sqrt{\pi}$ (Exercise\ \@ref(exr:GaussianIntegral)).
 
 
 :::{.definition #NormalDF name="Normal distribution: distribution function"}
@@ -297,7 +303,7 @@ For a random variable\ $X$ with the normal distribution given in Eq.\ \@ref(eq:N
   F_X(x; \mu, \sigma^2) 
   &= \frac{1}{\sigma \sqrt{2\pi}} 
     \int_{-\infty}^x 
-    \exp\left\{\frac{(t - \mu)^2}{2\sigma^2}\right\}\, dt\\
+    \exp\left\{-\frac{(t - \mu)^2}{2\sigma^2}\right\}\, dt\\
   &= \frac{1}{2} 
     \left\{1 + \operatorname{erf} \left( \frac{x - \mu}{\sigma {\sqrt{2}} }\right)\right\}
 \end{align*}
@@ -340,7 +346,7 @@ The four **R** functions for working with the normal distribution have the form 
 * `qnorm(p, mean, sd)` computes the quantile for cumulative probability `p`; and
 * `rnorm(n, mean, sd)` generates `n` random numbers,
 
-where `mean`${} = \mu$ and `sigma`${} = \sigma$.
+where `mean`$= \mu$ and `sigma`$= \sigma$.
 Note that the normal distribution in **R** is specified by giving the *standard deviation* and **not** the *variance*.
 
 The error function $\operatorname{erf}(\cdot)$\index{Error function} is not available directly in **R**, but can be evaluated using
@@ -357,8 +363,8 @@ since `mean`${} = \mu = 0$ and `sd`${} = \sigma = 1$ are the defaults.
 A special case of the normal distribution is the *standard normal* distribution, when the normal distribution has mean zero and variance one.
 
 
-:::{.definition #StandardNormal name="Standardard normal distribution"}
-The PDF for a random variable\ $Z$ with a *standard normal distribution*, sometimes denoted $\phi(x)$, is
+:::{.definition #StandardNormal name="Standard normal distribution"}
+The PDF for a random variable\ $Z$ with a *standard normal distribution*, sometimes denoted $\phi(z)$, is
 \begin{equation}
    f_Z(z) = \displaystyle \frac{1}{\sqrt{2\pi}}
                                 \exp\left\{ -\frac{z^2}{2}\right\}
@@ -378,23 +384,22 @@ a result which proves useful in many contexts (as in the proof of the second sta
 
 
 :::{.definition #StandardNormalDF name="Standard normal distribution: distribution function"}
-For a random variable\ $X$ with the standard normal distribution given in Eq.\ \@ref(eq:StandardNormalPMF), the distribution function is
+For a random variable\ $Z$ with the standard normal distribution given in Eq.\ \@ref(eq:StandardNormalPMF), the distribution function is
 \begin{align}
-  F_X(x)
-  &= \frac{1}{2} 
-     \left\{1 + \operatorname{erf} \left( \frac {x}{\sqrt{2}} \right)\right\}\nonumber\\
+  F_Z(z)
   &= \int_{-\infty}^z \frac{1}{\sqrt{2\pi}} \exp\left\{ -\frac{t^2}{2}\right\}\, dt\nonumber \\
-  &=  \Phi(z)
+  &= \frac{1}{2} 
+     \left\{1 + \operatorname{erf} \left( \frac {z}{\sqrt{2}} \right)\right\}\nonumber\\
+  &=  \Phi(z),
   (\#eq:PhiFunction)
 \end{align}
-where $\operatorname{erf}(\cdot)$ is the *error function* \@ref(eq:ErrorFunction).\index{Error function}
+where $\operatorname{erf}(\cdot)$ is the *error function* (Eq.\ \@ref(eq:ErrorFunction)).\index{Error function}
 :::
 
 ::: {.notationBox .notation data-latex="{iconmonstr-infinity-8-240.png}"}
 The density and distribution functions for the standard normal distribution are used so often that they have their own notation.
 The density function is denoted $\phi(\cdot)$, and the distribution function is denoted $\Phi(\cdot)$.\index{Standard normal distribution!density function}\index{Standard normal distribution!distribution function}
-Then, the density function a normal distribution with mean\ $\mu$ and standard deviation\ $\sigma$ is  $\phi\big( (x - \mu)/\sigma\big)$, and the corresponding distribution function  is $\Phi\big( (x - \mu)/\sigma\big)$.
-
+Then, the density function of a normal distribution with mean\ $\mu$ and standard deviation\ $\sigma$ is $\frac{1}{\sigma}\phi\big( (x - \mu)/\sigma\big)$, and the corresponding distribution function is $\Phi\big( (x - \mu)/\sigma\big)$.
 **Note:** $\displaystyle\frac{d}{dx} \Phi(x) = \phi(x)$.
 :::
 
@@ -421,17 +426,17 @@ For the expected value:
     &= \int^\infty_{-\infty} -\frac{d}{dz} \left(\exp\left\{-\frac{1}{2}z^2\right\} \right)\, dz\\
     &= \left[ -\exp\left\{-\frac{1}{2}z^2\right\}\right]^\infty_{-\infty} = 0,
 \end{align*}
-since the integrand is symmetric about\ $0$.
+since $\exp\{-z^2/2\}\to 0$ as $z\to\pm\infty$.
 
 For the variance, first see that $\operatorname{var}[Z] = \operatorname{E}[Z^2] - \big(\operatorname{E}[Z]\big)^2 = \operatorname{E}[Z^2]$ since $\operatorname{E}[Z] = 0$.
 So:
 $$
-   \operatorname{var}[X] = \operatorname{E}[Z^2]
+   \operatorname{var}[Z] = \operatorname{E}[Z^2]
    = \frac {1}{\sqrt{2\pi}}\int^\infty_{-\infty}z^2\, \exp\left(-\frac{1}{2}z^2\right)\,dz.
 $$
-To integrate by parts (i.e., $\int u\,dv = uv - \int v\, du$), set $u = z$ (so that $du = 1$)\index{Integration by parts} and set
+To integrate by parts (i.e., $\int u\,dv = uv - \int v\, du$), set $u = z$ (so that $du = dz$)\index{Integration by parts} and set
 $$
-   dv = z\exp\left(-\frac{1}{2}z^2\right)
+   dv = z\exp\left(-\frac{1}{2}z^2\right)\,dz
    \quad\text{so that}\quad
    v = -\exp\left(-\frac{1}{2}z^2\right).
 $$
@@ -490,8 +495,9 @@ $$
 $$
 However, $\operatorname{E}\big[\exp(t\sigma Z)\big] = M_Z(t\sigma) = \exp\left\{\frac{1}{2}(\sigma t)^2\right\}$ so
 $$
-   M_Z(t) = \displaystyle \exp\left(\frac{t^2}{2}\right).
+   M_X(t) = \displaystyle \exp\left(\mu t + \frac{\sigma^2 t^2}{2}\right).
 $$
+The median and mode are both\ $\mu$, since the PDF is symmetric about\ $\mu$ and has its maximum there.
 \index{Standard normal distribution|)}
 
 
@@ -505,7 +511,7 @@ $$
 $$
 where\ $F_X(x)$ is the distribution function in Def.\ \@ref(def:StandardNormalDF).
 The integral in the distribution function cannot be written in terms of standard functions and in general must be evaluated for a particular\ $x$ numerically (e.g., using Simpson's rule or similar).
-However, all statistical packages have built-in procedures to evaluate\ $F_X(x)$ for any\ $z$ (such as `pnorm()` in **R**).
+However, all statistical packages have built-in procedures to evaluate\ $F_X(x)$ for any\ $x$ (such as `pnorm()` in **R**).
 
 Also, since any normal distribution can be transformed into a standard normal distribution,\index{Standard normal distribution} we can write
 $$
@@ -517,7 +523,7 @@ and hence the probability is
 $$
    \Pr( z_1 < Z \le z_2) = \Phi(z_2) - \Phi(z_1),
 $$
-where $\Phi(z)$ is the distribution function for the standard normal distribution, as in Eq.\ \@ref(eq:ErrorFunction).
+where $\Phi(z)$ is the distribution function for the standard normal distribution, as in Eq.\ \@ref(eq:PhiFunction).
 
 The process of converting a value\ $x$ into $z$ using $z = (x - \mu)/\sigma$ is called *standardising*.\index{Normal distribution!standardising}
 Tables of $\Phi(z)$ (or sometimes $1 - \Phi(z)$) are commonly available.
@@ -525,7 +531,7 @@ These tables can be used to compute any probabilities associated with the normal
 Of course, **R** can be used too.
 
 In addition, the tables are often used in the reverse sense, where the probability of an event is given and the value of the random variable is sought.
-In these case, the tables are used 'backwards'; the appropriate area is found in the body of the table and the corresponding $z$-value found in the table margins.
+In these cases, the tables are used 'backwards'; the appropriate area is found in the body of the table and the corresponding $z$-value found in the table margins.
 In **R**, the function `qnorm()` is used.
 This $z$-value is then converted to a value of the original random variable using
 \begin{equation}
@@ -578,7 +584,7 @@ So the answers are, respectively:
 1. `r round( 1 - pnorm(1.5, mean = 1.15, sd = 0.2), 3) * 100`%;
 1. `r round( pnorm(1, mean = 1.15, sd = 0.2), 3) * 100`%;
 1. `r round( pnorm(1.5, mean = 1.15, sd = 0.2) - pnorm(1, mean = 1.15, sd = 0.2), 3) * 100`%;
-1. `r round( qnorm(0.10, mean= 1.15, sd = 0.2), 3)` m/s;
+1. `r round( qnorm(0.15, mean= 1.15, sd = 0.2), 3)`m/s;
 1. `r round( qnorm(0.95, mean = 1.15, sd = 0.2), 3)`m/s.
 :::
 
@@ -660,7 +666,7 @@ title(main = "Quickest 5%")
 shadeNormal(out$x, 
             out$y,
             hi = 100, 
-            lo = qnorm(0.90, mean= 1.15, sd = 0.2),
+            lo = qnorm(0.95, mean= 1.15, sd = 0.2),
             col = ColourOpaque)
 
 ```
@@ -699,16 +705,16 @@ In Sect.\ \@ref(BinomialDistribution), the binomial distribution was considered.
 Sometimes using the binomial distribution is tedious; consider a binomial random variable\ $X$ where $n = 1000$, $p = 0.45$ and $\Pr(X > 650)$ is sought: we would calculate $\Pr(X = 651) + \Pr(X = 652) + \cdots + \Pr(X = 1000)$. 
 
 However, sometimes the normal distribution can be used to *approximate* binomial probabilities.
-For certain parameter values, the binomial pf starts to take on a normal distribution shape (Fig.\ \@ref(fig:NormalApprox)).
+For certain parameter values, the binomial PMF starts to take on a normal distribution shape (Fig.\ \@ref(fig:NormalApprox)).
 
 When is the binomial probability function close enough to use the normal approximation?
 There is no definitive answer; a common guideline suggests that if *both* $np \ge 5$ *and* $n(1 - p) \ge 5$ the approximation is satisfactory.
 (These are only guidelines, and other texts may suggest different guidelines.)
 
-Figure\ \@ref(fig:NormalApprox) shows some picture of various binomial probability functions overlaid with the corresponding normal distribution; the approximation is visibly better as the guidelines given above are satisfied.
+Figure\ \@ref(fig:NormalApprox) shows some pictures of various binomial probability functions overlaid with the corresponding normal distribution; the approximation is visibly better as the guidelines given above are satisfied.
 
 
-```{r NormalApprox, echo=FALSE, , fig.height = 7, fig.width=7, out.width='85%', fig.align="center", fig.cap="The normal distribution approximating a binomial distribution. The guidelines suggest the approximation should be good when $np \\ge 5$ and $n (1 - p) \\ge 5$; this is evident from the pictures. In the top row, a significant amount of the approximating normal distribution even appears when $Y < 0$."}
+```{r NormalApprox, echo=FALSE, fig.height = 7, fig.width=7, out.width='85%', fig.align="center", fig.cap="The normal distribution approximating a binomial distribution. The guidelines suggest the approximation should be good when $np \\ge 5$ and $n (1 - p) \\ge 5$; this is evident from the pictures. In the top row, a significant amount of the approximating normal distribution even appears when $Y < 0$."}
 par( mfrow = c(2, 2))
 
 n <- c(5, 10, 
@@ -719,19 +725,19 @@ ylim <- c(0.5, 0.35,
           0.25, 0.14)
 
 for (i in (1:4)){
-  ni <- n[i]
-  pi <- p[i]
+  ni   <- n[i]
+  pVal <- p[i]
   
-  mn <- ni * pi
-  sd <- sqrt( ni * pi * (1 - pi) )
+  mn <- ni * pVal
+  sd <- sqrt( ni * pVal * (1 - pVal) )
   
-  xBinomial <- 1:ni
+  xBinomial <- 0:ni
   xNormal <- seq(0, ni,
                  length = 100)
     
   yBinomial <- dbinom(xBinomial,
                       size = ni,
-                      prob = pi)
+                      prob = pVal)
   yNormal <- dnorm(xNormal, 
                    mean = mn,
                    sd = sd) 
@@ -745,7 +751,7 @@ for (i in (1:4)){
         las = 1,
         lty = 2,
         col = "grey",
-        main = bquote(italic(n) == .(ni) ~ "and" ~ italic(p) == .(pi)))
+        main = bquote(italic(n) == .(ni) ~ "and" ~ italic(p) == .(pVal)))
   points( x = xBinomial,
           y = yBinomial,
           pch = 19)
@@ -781,13 +787,13 @@ What is the probability that **$35$\ or more** of the group will survive beyond 
 
 First see that the situation is binomial; if\ $X$ is the number of mice from the group of\ $100$ that survive, then $X \sim \text{Bin}(100, 0.3)$.
 This could be *approximated* by the normal distribution $Y\sim N(30, 21)$, where the variance is $np(1 - p) = 100\times 0.3\times 0.7 = 21$.
-Both $np = 30$ and $n(1 - p) = 70$ are much larger than\ $5$, so this approximation is expected to adequate.
+Both $np = 30$ and $n(1 - p) = 70$ are much larger than\ $5$, so this approximation is expected to be adequate.
 
 Figure\ \@ref(fig:ContCorrBoxes) shows the upper tail of the distribution near $X = 35$:
-using the normal approximation from $Y = 35$, only *half* of the original bar in the binomial pf is included.
+using the normal approximation from $Y = 35$, only *half* of the original bar in the binomial PMF is included.
 However, since the number of mice is discrete, we want the *entire* bar corresponding to $X = 35$.
 So to compute the correct answer, the normal distribution must be evaluated for $\Pr(Y > 34.5)$.
-This change from $Y \ge 34.5$ to $Y > 34.5$ is called using the *continuity correction*.
+This change from $Y > 35$ to $Y > 34.5$ is called using the *continuity correction*.
 
 The exact answer (using the binomial distribution) is\ $0.1629$ (rounded to four decimal places).
 Using the normal distribution *with* the continuity correction gives the answer as\ $0.1631$; using the normal distribution *without* the continuity correction, the answer is\ $0.1376$.
@@ -795,7 +801,7 @@ The solution is more accurate, as expected, using the continuity correction.
 :::
 
 
-```{r BinomialCC, echo=TRUE, fig.width=4, fig.height=3.5, fig.cap="The continuity correction used with the binomial distribution."}
+```{r BinomialCC, echo=TRUE}
 # Exact
 ExactP <- sum( dbinom(x = 35:100,
                       size = 100,
@@ -811,14 +817,14 @@ NormalP <- 1 - pnorm(35,
 ContCorrP <- 1 - pnorm(34.5, 
                        mean = 30,
                        sd = sqrt(21))
-cat("Exact:" = round(ExactP, 6), "\n") # \n means "new line" 
-cat("Exact (alt):" = round(ExactP2, 6), "\n")
-cat("Normal approx:" = round(NormalP, 6), "\n")
-cat("With correction:" = round(ContCorrP, 6), "\n")
+cat("Exact:", round(ExactP, 6), "\n") # \n means "new line" 
+cat("Exact (alt):", round(ExactP2, 6), "\n")
+cat("Normal approx:", round(NormalP, 6), "\n")
+cat("With correction:", round(ContCorrP, 6), "\n")
 ```
 
 
-```{r ContCorrBoxes, echo=FALSE, fig.width=7, fig.height=4, out.width='70%', fig.align="center", fig.cap="The normal distribution approximating the binomial distribution when $n = 100$, $p = 0.3$ and finding the probability that $X > 35$."}
+```{r ContCorrBoxes, echo=FALSE, fig.width=7, fig.height=4, out.width='70%', fig.align="center", fig.cap="The normal distribution approximating the binomial distribution when $n = 100$, $p = 0.3$ and finding the probability that $X \\ge 35$."}
 n <- 100
 p <- 0.3
 
@@ -888,8 +894,8 @@ points(x = 2,
        pch = 25,
        bg = "black",
        cex = 1.25)
-segments(x0 = 34.5,
-         x1 = 34.5,
+segments(x0 = 2,
+         x1 = 2,
          y0 = 0, 
          y1 = 0.07,
          lwd = 2,
@@ -926,7 +932,7 @@ polygon( x = c(2,
 ```
 
 :::{.example #ContCorrectionDice name="Continuity correction"}
-Consider rolling a standard die\ $100$ times, and counting the number of times a `r knitr::include_graphics("Dice/die1.png", dpi=2000)` appear uppermost.
+Consider rolling a standard die\ $100$ times, and counting the number of times a `r knitr::include_graphics("Dice/die1.png", dpi=2000)` appears uppermost.
 The random variable $X$ is the number of times a `r knitr::include_graphics("Dice/die1.png", dpi=2000)` appears; then, $X\sim \text{Bin}(n = 100, p = 1/6)$.
 
 Since $np = 16.667$ and $n(1 - p) = 83.333$ are both greater than\ $5$, a normal approximation should be accurate, so define $Y\sim N(16.6667, 13.889)$ (where the variance is $np(1 - p) = 13.889$).
@@ -938,139 +944,59 @@ You should understand how the concept of the continuity correction has been appl
 ```{r ContCorrectionTable, echo=FALSE}
 CCTable.caption <- "Some events and their probabilities for the die-rolling example, computed using the binomial distribution (exact) and the normal approximation using the continuity correction. The accuracy of the approximation is generally very good."
 
-prob <- 1/6
-n <- 100
-mn <- n * prob
+prob  <- 1/6
+n     <- 100
+mn    <- n * prob
 stdev <- sqrt( n * prob * (1 - prob) )
 
-CCTable <- array( "",
-                  dim = c(6, 5) )
-colnames(CCTable) <- c("Event (binomial)",
-                       "Prob (binomial)",
-                       " ",  # Spacer
-                       "Event (normal)",
-                       "Prob (normal)")
-
-CCTable[1, ] <- c("$\\Pr(X \\lt 10)$",
-                  sprintf("%.4f", pbinom(9, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 9.5)$",
-                  sprintf("%.4f", pnorm(10, mean = mn, sd = stdev)) )
-CCTable[2, ] <- c("$\\Pr(X \\le 15)$",
-                  sprintf("%.4f", pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 15.5)$",
-                  sprintf("%.4f",  pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[3, ] <- c("$\\Pr(X \\gt 17)$",
-                  sprintf("%.4f", 1 - pbinom(17, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\gt 17.5)$",
-                  sprintf("%.4f",  1 - pnorm(17.5, mean = mn, sd = stdev)) )
-
-CCTable[4, ] <- c("$\\Pr(X \\ge 21)$",
-                  sprintf("%.4f", 1 - pbinom(20, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\gt 20.5)$",
-                  sprintf("%.4f",  1 - pnorm(20.5, mean = mn, sd = stdev)) )
-
-CCTable[5, ] <- c("$\\Pr(15 \\lt X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(15.5 \\lt Y \\lt 17.5)$",
-                  sprintf("%.4f", pnorm(16.5, mean = mn, sd = stdev) - pnorm(15.5, mean = mn, sd = stdev)) )
-CCTable[6, ] <- c("$\\Pr(15 \\le X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(14, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(14.5 \\lt Y \\lt 17.5)$",
-                  sprintf("%.4f", pnorm(16.5, mean = mn, sd = stdev) - pnorm(14.5, mean = mn, sd = stdev)) )
+CCTable <- data.frame(
+  Event_bin  = c("$\\Pr(X < 10)$", "$\\Pr(X \\le 15)$", "$\\Pr(X > 17)$",
+                 "$\\Pr(X \\ge 21)$", "$\\Pr(15 < X \\le 17)$", "$\\Pr(15 \\le X \\le 17)$"),
+  Prob_bin   = sprintf("%.4f", c(pbinom(9, n, prob),
+                                 pbinom(15, n, prob),
+                                 1 - pbinom(17, n, prob),
+                                 1 - pbinom(20, n, prob),
+                                 pbinom(17, n, prob) - pbinom(15, n, prob),
+                                 pbinom(17, n, prob) - pbinom(14, n, prob))),
+  Spacer     = "",
+  Event_norm = c("$\\Pr(Y < 9.5)$", "$\\Pr(Y < 15.5)$", "$\\Pr(Y > 17.5)$",
+                 "$\\Pr(Y > 20.5)$", "$\\Pr(15.5 < Y < 17.5)$", "$\\Pr(14.5 < Y < 17.5)$"),
+  Prob_norm  = sprintf("%.4f", c(pnorm(9.5, mn, stdev),
+                                 pnorm(15.5, mn, stdev),
+                                 1 - pnorm(17.5, mn, stdev),
+                                 1 - pnorm(20.5, mn, stdev),
+                                 pnorm(17.5, mn, stdev) - pnorm(15.5, mn, stdev),
+                                 pnorm(17.5, mn, stdev) - pnorm(14.5, mn, stdev))) )
+CC.colnames <- c("Event (binomial)", "Prob (binomial)", " ",
+                 "Event (normal)", "Prob (normal)")
 
 if( knitr::is_latex_output() ) {
-CCTable[1, ] <- c("$\\Pr(X < 10)$",
-                  sprintf("%.4f", pbinom(9, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y < 9.5)$",
-                  sprintf("%.4f",  pnorm(10, mean = mn, sd = stdev)) )
-CCTable[2, ] <- c("$\\Pr(X \\le 15)$",
-                  sprintf("%.4f", pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y < 15.5)$",
-                  sprintf("%.4f",  pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[3, ] <- c("$\\Pr(X > 17)$",
-                  sprintf("%.4f", 1 - pbinom(17, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y > 17.5)$",
-                  sprintf("%.4f",  1 - pnorm(17.5, mean = mn, sd = stdev)) )
-
-CCTable[4, ] <- c("$\\Pr(X \\ge 21)$",
-                  sprintf("%.4f", 1 - pbinom(20, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y > 20.5)$",
-                  sprintf("%.4f", 1 - pnorm(20.5, mean = mn, sd = stdev)) )
-
-CCTable[5, ] <- c("$\\Pr(15 < X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(15.5 < Y < 17.5)$",
-                  sprintf("%.4f",  pnorm(17.5, mean = mn, sd = stdev) - pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[6, ] <- c("$\\Pr(15 \\le X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - pbinom(14, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(14.5 < Y < 17.5)$",
-                  sprintf("%.4f",  pnorm(17.5, mean = mn, sd = stdev) - pnorm(14.5, mean = mn, sd = stdev)) )
   knitr::kable(CCTable,
                format = "latex",
                booktabs = TRUE,
                align = "r",
-               longtable = FALSE,                
+               longtable = FALSE,
                escape = FALSE,
                linesep = c("", "", "\\addlinespace"),
+               col.names = CC.colnames,
                caption = CCTable.caption) %>%
     kable_styling(font_size = 10) %>%
-    row_spec(0, bold = TRUE) 
+    row_spec(0, bold = TRUE)
 }
 if( knitr::is_html_output() ) {
-CCTable[1, ] <- c("$\\Pr(X \\lt 10)$",
-                  sprintf("%.4f", pbinom(9, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 9.5)$",
-                  sprintf("%.4f",  pnorm(10, mean = mn, sd = stdev)) )
-CCTable[2, ] <- c("$\\Pr(X \\le 15)$",
-                  sprintf("%.4f", pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\lt 15.5)$",
-                  sprintf("%.4f", pnorm(15.5, mean = mn, sd = stdev)) )
-
-CCTable[3, ] <- c("$\\Pr(X \\gt 17)$",
-                  sprintf("%.4f", 1 - pbinom(17, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(Y \\gt 17.5)$",
-                  sprintf("%.4f", 1 - pnorm(17.5, mean = mn, sd = stdev)) )
-
-CCTable[4, ] <- c("$\\Pr(X \\ge 21)$",
-                  sprintf("%.4f", (1 - pbinom(20, prob = prob, size = n))),
-                  "",
-                  "$\\Pr(Y \\gt 20.5)$",
-                  sprintf("%.4f", 1 - pnorm(20.5, mean = mn, sd = stdev)) )
-
-CCTable[5, ] <- c("$\\Pr(15 \\lt X \\le 17)$",
-                  sprintf("%.4f", pbinom(17, prob = prob, size = n) - 
-                          pbinom(15, prob = prob, size = n)),
-                  "",
-                  "$\\Pr(15.5 \\lt Y \\lt 17.5)$",
-                  sprintf("%.4f", pnorm(17.5, mean = mn, sd = stdev) - 
-                           pnorm(15.5, mean = mn, sd = stdev)) )
-
+  # HTML/MathJax: avoid "<" and ">" becoming "&lt;" and "&gt;"
+  CCTable[] <- lapply(CCTable, function(col) {
+                  col <- gsub("<", "\\lt ", col, fixed = TRUE)
+                  gsub(">", "\\gt ", col, fixed = TRUE) })
   knitr::kable(CCTable,
-               escape = TRUE,
                format = "html",
                booktabs = TRUE,
                align = "r",
-               longtable = FALSE,                
+               longtable = FALSE,
+               escape = FALSE,
+               col.names = CC.colnames,
                caption = CCTable.caption) %>%
-    row_spec(0, bold = TRUE) 
+    row_spec(0, bold = TRUE)
 }
 ```
 \index{Normal distribution|)}
@@ -1091,8 +1017,8 @@ Many distributions can be used for modelling right-skewed data defined on the po
 The exponential distribution is closely related to the Poisson distribution.
 To show this, consider a Poisson process (Sect.\ \@ref(PoissonDerivation)), where events occur at an average rate of $\lambda$\ events per unit time (e.g., $\lambda = 0.5$ per minute).
 
-Then consider a fixed length of time $t > 0$; then, the number of occurrences\ $Y$ would have an average rate of\ $\lambda t$ (e.g., in 12 minutes, we'd expect an average rate of $0.5\times 12 = 6$ occurrences).
-That is, the number of events occurring in the interval $(0, t)$ has Poisson distribution with mean\ $\lambda t$, with probability function
+Then consider a fixed length of time $t > 0$; then, the number of occurrences\ $Y$ would have mean\ $\lambda t$ (e.g., in $12$\ minutes, we would expect an average of $0.5\times 12 = 6$ occurrences).
+That is, the number of events occurring in the interval $(0, t)$ has a Poisson distribution with mean\ $\lambda t$, with probability function
 \begin{equation}
   p_Y(y) = \frac{\exp(-\lambda t) (\lambda t)^y}{y!}
   \quad
@@ -1107,8 +1033,8 @@ $$
 $$
 using $Y = 0$ in Eq.\ \@ref(eq:PoissonPMF2).
 
-Now, introduce a new random variable\ $T$ that represent the *time until the first event occurs*.
-Then, $Y = 0$ (i.e., no events occur in the interval $(0, t)$) corresponds to $T > t$ (i.e., the time till the first event occurs must be great than the time interval\ $t$).
+Now, introduce a new random variable\ $T$ that represents the *time until the first event occurs*.
+Then, $Y = 0$ (i.e., no events occur in the interval $(0, t)$) corresponds to $T > t$ (i.e., the time till the first event occurs must be greater than the time interval\ $t$).
 That is,
 $$
   \Pr(Y = 0) = \exp(-\lambda t) = \Pr(T  > t).
@@ -1118,7 +1044,7 @@ $$
   F_T(t) = 1 - \Pr(T > t) = 1 - \exp(-\lambda t)
 $$
 for $t > 0$.
-Hence, the probability density function is
+Differentiating, the probability density function is
 $$
   f_T(t) = \lambda \exp(-\lambda t)
 $$
@@ -1210,14 +1136,14 @@ If $X\sim\text{Exp}(\beta)$ then
 4. The median is\ $\beta\log 2$.
 
 ::::{.proof}
-The proofs are left as an exercise.
+Results 1--3 follow from Theorem\ \@ref(thm:GammaProperties) with $\alpha = 1$; the median follows from solving $F_X(x) = 1/2$.
 ::::
 :::
 
 
 The parameter\ $\beta$ represents the *mean* of the exponential distribution.
 The alternative parameter $\lambda = 1/\beta$ represents the mean *rate* at which events occur.
-Like the [Poisson distribution](#PoissonDistribution), the variance is defined once the mean is defined .
+Like the [Poisson distribution](#PoissonDistribution), the variance is determined once the mean is known.
 
 
 ::: {.softwareBox .software data-latex="{iconmonstr-laptop-4-240.png}"}
@@ -1252,7 +1178,7 @@ To find the proportion of time intervals longer than $1$\ second:
    &= \left[-\exp(-x/0.2186)\right]_1^\infty \\
    &=  0.01031.
 \end{align*}
-There is about a $1$%\ chance of a nerve pulse exceeding one second.
+About $1$% of the time intervals between nerve pulses exceed one second.
 :::
 
 
@@ -1283,7 +1209,7 @@ lines( x = xx,
 
 
 The relationship between the Poisson and exponential distribution was explored in Sect.\ \@ref(ExponentialDerivation) (see, for example, Theorem\ \@ref(thm:PoissonProcess)).
-The next example explores this relationship
+The next example explores this relationship.
 
 
 :::{.example #ExpPoisson name="Relationship between exponential and Poisson distributions"}
@@ -1294,7 +1220,7 @@ We can describe the distribution of the time between consecutive events and the 
 Since events occur at the mean rate of $\lambda = 5$ events per hour, the mean time between consecutive events is $\beta = 1/\lambda = 0.2\hs$. 
 Hence, the mean number of events in one day is $\mu = 24\times 5 = 120$.
 
-Consequently, $N\sim\text{Poisson}(\mu = 120)$ and  $X\sim\text{Exp}(\beta = 0.2)$ (or, equivalently, $X\sim\text{Exp}(\lambda = 5)$).
+Consequently, $N\sim\text{Poisson}(\mu = 120)$ and  $T\sim\text{Exp}(\beta = 0.2)$ (or, equivalently, $T\sim\text{Exp}(\lambda = 5)$).
 :::
 
 
@@ -1309,7 +1235,7 @@ $$
 $$
 
 ::::{.proof}
-Using Definition \@ref(def:ConditionalProb),
+Using Definition\ \@ref(def:ConditionalProb),
 $$
    \Pr(T > s + t \mid T > s) 
    = \frac{ \Pr( \{T > s + t\} \cap \{T > s\})} {\Pr(T > s)}
@@ -1332,7 +1258,7 @@ This is called the *memoryless property* of the exponential distribution.
 
 :::{.example #Memoryless name="Memoryless property of exponential distribution"}
 Suppose the lifespan of component\ $A$ is modelled by an exponential distribution with mean $12$\ months.
-Then, $T \sim \text{Exp}(\beta = 6)$.
+Then, $T \sim \text{Exp}(\beta = 12)$.
 
 The probability that component\ $A$ fails in less than $6$\ months is
 $$
@@ -1389,7 +1315,7 @@ $$
    \quad
    \text{for $x > 0$}
 $$
-then\ $X$ has a *gamma distribution*, where $\Gamma(\cdot)$ is the *gamma function* (see Sect.\ \@ref(def:GammaFunction)) and $\alpha, \beta > 0$.
+then\ $X$ has a *gamma distribution*, where $\Gamma(\cdot)$ is the *gamma function* (see Def.\ \@ref(def:GammaFunction)) and $\alpha, \beta > 0$.
 The parameter\ $\alpha$ is called the *shape parameter* and\ $\beta$ is called the *scale parameter*.
 We write $X \sim \text{Gamma}(\alpha, \beta)$ or $X \sim \text{Gamma}(\text{shape} = \alpha, \text{scale} = \beta)$.
 This is called the *scale parameterisation* or the *shape--scale parameterisation*.\index{Gamma distribution!scale parameterisation}
@@ -1422,7 +1348,7 @@ $$
 
 In broad terms, the *shape* parameter dictates the general shape of the distribution; the *scale* parameter dictates how 'stretched out' the distribution is.
 Some texts use different notation for the shape and scale parameters.
-Some text also use a rate parameter $1/\beta$ instead of a scale parameter.
+Some texts also use a rate parameter $1/\beta$ instead of a scale parameter.
 Sometimes we write $X \sim \text{Gamma}(\text{shape} = \alpha, \text{scale} = \beta)$ when clarification of the parameterisation is necessary.
 
 
@@ -1430,7 +1356,7 @@ Sometimes we write $X \sim \text{Gamma}(\text{shape} = \alpha, \text{scale} = \b
 In **R**, the gamma function $\Gamma(x)$ is evaluated using `gamma(x)`.
 
 The four **R** functions for working with the gamma distribution can be specified using either the rate or the scale parameterisation (see App.\ \@ref(UseRDistributions)).
-The functions for the *rate* paramaterisation have the form `[dpqr]gamma(., shape, rate)`:\index{dgamma()@\texttt{dgamma()}}\index{Gamma distribution!rate parameterisation}
+The functions for the *rate* parameterisation have the form `[dpqr]gamma(., shape, rate)`:\index{dgamma()@\texttt{dgamma()}}\index{Gamma distribution!rate parameterisation}
 
 * `dgamma(x, shape, rate)` computes the PDF at $X = {}$`x`;
 * `pgamma(q, shape, rate)` computes the CDF at $X = {}$`q`;
@@ -1439,7 +1365,7 @@ The functions for the *rate* paramaterisation have the form `[dpqr]gamma(., shap
 
 where `shape`${}= \alpha$ and `rate`${}= \lambda = 1/\beta$.
 
-The functions for the *scale* paramaterisation are
+The functions for the *scale* parameterisation are
 
 * `dgamma(x, shape, scale)` computes the PDF at $X = {}$`x`;
 * `pgamma(q, shape, scale)` computes the CDF function at $X = {}$`q`;
@@ -1493,7 +1419,7 @@ $$
      \underbrace{\int_0^{\infty}\frac{\exp(-x/\beta) x^{(\alpha + 1) - 1}}{\beta^{\alpha + 1}\Gamma(\alpha + 1)} \, dx}_{= 1}
    = \alpha\beta.
 $$
-This result follows from using Eq.\ \@ref(eq:GammaStd) and Theorem\ \@ref(thm:GammaProperties)
+This result follows from Eq.\ \@ref(eq:GammaStd) and $\Gamma(\alpha + 1) = \alpha\,\Gamma(\alpha)$ (Theorem\ \@ref(thm:GammaFunctionProperties)).
 $$
    \operatorname{E}[X^2]
    = \int_0^{\infty}x^2\,  f_X(x) \, dx 
@@ -1516,7 +1442,7 @@ Also:
    &= \int_0^{\infty}\exp(tx) \frac{\exp(-x/\beta) x^{\alpha - 1}}{\beta^{\alpha} \Gamma(\alpha)} \, dx\\
    &= \int_0^{\infty} \frac{\exp\{-x(1 - \beta t)/\beta\}x^{\alpha - 1}}{\beta^{\alpha}\Gamma(\alpha)} \, dx\\
    &= \int_0^{\infty} \frac{\exp(-z) z^{\alpha - 1}}{\Gamma(\alpha)(1 - \beta t)^{\alpha - 1}} \, \frac{dz} {1 - \beta t}, 
-      \text{putting $z = x(1 - \beta t)/\beta$}\\ 
+      \text{putting $z = x(1 - \beta t)/\beta$, for $t < 1/\beta$}\\ 
    &= (1 - \beta t)^{-\alpha},
 \end{align*}
 since the integral remaining is\ $1$.
@@ -1627,7 +1553,7 @@ This expression can be integrated using integration by parts:
    &= 0.1991
 \end{align*}
 Integration by parts is only possible since\ $\alpha$ is an integer.
-If\ $\alpha = 2.5$, for example, integration by parts would not be possible.
+If\ $\alpha = 2.5$, for example, repeated integration by parts would not lead to a closed form.
 
 A more general approach is to use tables of the incomplete gamma function to evaluate the integral, numerical integration, or software.
 To use **R**:
@@ -1652,7 +1578,7 @@ Using any method, the probability is about\ $20$%.
 
 
 :::{.example #GammaExp name="MGFs for gamma and exponential distributions"}
-If $X_i\sim \text{Exponential}(\lambda)$ where $\lambda$ is the rate, find the distribution of $Y = X_1 + X_2 + \cdots + X_n$.
+If $X_1, X_2, \dots, X_n$ are independent with $X_i\sim \text{Exp}(\text{rate} = \lambda)$, find the distribution of $Y = X_1 + X_2 + \cdots + X_n$.
 
 Since\ $X$ has an exponential distribution,\index{Exponential distribution} $M_X(t) = (1 - t/\lambda)^{-1}$.
 Now,
@@ -1679,7 +1605,7 @@ Since MGFs uniquely determine distributions, $Y \sim \text{Gamma}(n, \lambda)$.
 
 \index{Log-normal distribution|(}
 The log-normal distribution arises naturally as the distribution of a positive random variable\ $X$ whose logarithm $Y = \log X$ follows a normal distribution. 
-Because\ $X$ is strictly positive and right-skewed, the log-normal distribution is a natural model for quantities such as incomes, rainfall amounts, and survival times
+Because\ $X$ is strictly positive and right-skewed, the log-normal distribution is a natural model for quantities such as incomes, rainfall amounts, and survival times.
 
 
 :::{.definition #LognormalDist name="Log-normal distribution"}
@@ -1701,7 +1627,7 @@ We write $X \sim \text{Log-normal}(\mu, \sigma^2)$.
 
 ::: {.linkBox .link data-latex="{iconmonstr-link-1-240.png}"}
 If $X \sim \text{Log-normal}(\mu, \sigma^2)$ then $\log X \sim N(\mu, \sigma^2)$.
-Conversely, if $Z \sim N(\mu, \sigma^2)$ then $\exp Z \sim \text{Log-normal}(\mu, \sigma^2)$.
+Conversely, if $W \sim N(\mu, \sigma^2)$ then $\exp W \sim \text{Log-normal}(\mu, \sigma^2)$.
 The parameters\ $\mu$ and\ $\sigma^2$ are the mean and variance of the *logarithm* of\ $X$, not of\ $X$ itself.
 :::
 
@@ -1850,7 +1776,7 @@ which depends only on\ $\sigma^2$, not on\ $\mu$.
 Income data are commonly modelled using a log-normal distribution [@aitchison1957lognormal], since incomes are positive and right-skewed.
 Suppose annual household income\ $X$ (in thousands of dollars) follows a $\text{Log-normal}(\mu = 4, \sigma^2 = 0.25)$ distribution.
 
-The income is:
+The mean and median incomes are:
 \begin{align*}
   \operatorname{E}[X]
   &= \exp\!\left(4 + \tfrac{1}{2}(0.25)\right)
@@ -1862,7 +1788,7 @@ The income is:
 \end{align*}
 Note that the mean exceeds the median, reflecting the right skew.
 
-The probability that a randomly selected household earns more than \$100\ 000 is $\Pr(X > 100) = \Pr(\log X > \log 100) = \Pr(Y > 4.605)$, where $Y \sim N(4, 0.25)$:
+The probability that a randomly selected household earns more than \$100\,000 is $\Pr(X > 100) = \Pr(\log X > \log 100) = \Pr(Y > 4.605)$, where $Y \sim N(4, 0.25)$:
 $$
   \Pr(X > 100)
   = \Pr\!\left(Z > \frac{4.605 - 4}{0.5}\right)
@@ -1894,7 +1820,7 @@ Now $kW \sim N(k\mu,\, k^2\sigma^2)$, and since $Y = \exp(kW)$ it follows that
 $$
    Y \sim \text{Log-normal}(k\mu,\, k^2\sigma^2).
 $$
-In particular, $1/X = X^{-1} \sim \text{LogNormal}(-\mu, \sigma^2)$.
+In particular, $1/X = X^{-1} \sim \text{Log-normal}(-\mu, \sigma^2)$.
 The log-normal family is closed under power transformations.
 :::
 
@@ -1919,7 +1845,7 @@ The beta distribution is useful in these situations.
 A random variable\ $X$ with probability density function
 \begin{equation*}
    f_X(x; m, n)
-   = \frac{x ^ {m - 1}(1 - x)^{n - 1}}{B(m, n)} \quad \text{for $0\leq x \leq 1$ and $m > 0$, $n > 0$},
+   = \frac{x ^ {m - 1}(1 - x)^{n - 1}}{B(m, n)} \quad \text{for $0 < x < 1$ and $m > 0$, $n > 0$},
 \end{equation*}
 and $B(m, n)$ is the *beta function*\index{Beta function}
 \begin{align}
@@ -1933,7 +1859,7 @@ We write $X \sim \text{Beta}(m, n)$.
 :::
 
 
-$B(m, n)$ defined by \@ref(eq:BetaFunction) is known as the *beta function* with parameters\ $m$ and\ $n$.
+$B(m, n)$ defined by Eq.\ \@ref(eq:BetaFunction) is known as the *beta function* with parameters\ $m$ and\ $n$.
 Since $\int_0^1 f_X(x)\,dx = 1$ then
 $$
    \int_0^1  \frac{x^{m - 1}(1 - x)^{n - 1}}{B(m, n)}\,dx = 1.
@@ -1975,7 +1901,9 @@ Then
    &= B(n, m).
 \end{align*}
 
-For the second, put $x = \sin^2\theta$, and so $dx = 2\sin\theta\cos\theta\,d\theta$, in Eq.\ \@ref(eq:BetaFunction).
+For the second, $B(1, 1) = \int_0^1 x^0 (1 - x)^0\,dx = \int_0^1 dx = 1$.
+
+For the third, put $x = \sin^2\theta$, and so $dx = 2\sin\theta\cos\theta\,d\theta$, in Eq.\ \@ref(eq:BetaFunction).
 We have
 $$
    B(m, n) = 2 \int_0^{\pi/2} \sin^{2m - 1}\theta \cos ^{2n - 1}\theta\,d\theta.
@@ -1985,8 +1913,8 @@ $$
    B\left(\frac{1}{2}, \frac{1}{2}\right) = 2\int_0^{\pi/2} d\theta = \pi.
 $$
 
-For the third, note that $\Gamma(1/2) = \sqrt{\pi}$ from Theorem\ \@ref(thm:GammaProperties).
-Further, since $\Gamma(1) = 0! = 1$, the results follows.
+
+(Alternatively, $B(\frac{1}{2}, \frac{1}{2}) = \Gamma(\frac{1}{2})^2/\Gamma(1) = \pi$, using $\Gamma(1/2) = \sqrt{\pi}$ from Theorem\ \@ref(thm:GammaFunctionProperties).)
 ::::
 :::
 
@@ -2039,7 +1967,7 @@ $$
 Any mode\ $\theta$ of the distribution for which $0 < \theta < 1$ will satisfy $f'_X(\theta) = 0$. 
 From the definition we see that for $m, n>1$ and $0 < x < 1$,
 $$
-   f'_X(x) = (m - 1)x^{m - 2} (1 - x)^{n - 1} - (n - 1)x^{m - 1}(1 - x)^{n - 1}/B(m, n) = 0
+   f'_X(x) = \frac{1}{B(m, n)}\left[(m - 1)x^{m - 2} (1 - x)^{n - 1} - (n - 1)x^{m - 1}(1 - x)^{n - 2}\right] = 0
 $$
 implying $(m - 1)(1 - x) = (n - 1)x$ which is satisfied by $x = (m - 1) / (m + n - 2)$.
 ::::
@@ -2055,8 +1983,6 @@ Sometimes then, the beta distribution is used to model proportions, though not p
 Instead, the beta distribution is used, for example, to model percentage cloud cover (for instance, @falls1974beta).
 
 For a random variable\ $Y$ defined on a different closed interval $[a, b]$, define $Y = X(b - a) + a$.
-
-
 
 
 :::{.example}
@@ -2075,7 +2001,7 @@ which align with some of the plots in
 :::
 
 :::{.example #BetaTanks name="Beta distributions"}
-The bulk storage tanks of a fuel retailed are filled each Monday.
+The bulk storage tanks of a fuel retailer are filled each Monday.
 The retailer has observed that over many weeks the proportion of the available fuel supply sold is well modelled by a beta distribution with $m = 4$ and $n = 2$.
 
 If\ $X$ denotes the proportion of the total supply sold in a given week, the mean proportion of fuel sold each week is
@@ -2087,9 +2013,9 @@ To find the probability that at least\ $90$% of the supply will sell in a given 
 \begin{align*}
    \Pr(X > 0.9)
    &= \int_{0.9}^1\frac{\Gamma(4 + 2)}{\Gamma(4)\Gamma(2)}x^3(1 - x)dx\\
-   &= 20\int_{0.9}^1 (x^3 - x^4))\,dx\\
-   &= 20(0.004)\\
-   &= 0.08
+   &= 20\int_{0.9}^1 (x^3 - x^4)\,dx\\
+   &= 20(0.004073)\\
+   &= 0.0815.
 \end{align*}
 It is unlikely that\ $90$% of the supply will be sold in a given week.
 In **R**:
@@ -2110,11 +2036,11 @@ In **R**:
 
 ## Other notable continuous distributions {#OtherContinuousDistributions}
 
-The distributions discussed in this chapter are the mostly commonly used continuous distributions, but countless others exist.
+The distributions discussed in this chapter are the most commonly used continuous distributions, but countless others exist.
 We mention a few.
 
 Many commonly-used distributions are special cases of the gamma distribution.
-The *Erlang distribution* is a $\text{Gamma}(k, 1/\lambda)$ distribution where =\ $k$ is a positove integer, and arises as the sum of\ $k$ independent exponential random variables.
+The *Erlang distribution* is a $\text{Gamma}(k, 1/\lambda)$ distribution where\ $k$ is a positive integer, and arises as the sum of\ $k$ independent exponential random variables.
 The Erlang distribution is often used in queuing theory.
 The *chi-squared distribution*\index{Chi-squared distribution}  (Sect.\ \@ref(ChiSquaredDistribution)) with $\nu$\ degrees of freedom is a $\text{Gamma}(\nu/2, 2)$ distribution, and appears often in statistics (see Chap.\ \@ref(SamplingDistributions)).
 
@@ -2123,7 +2049,7 @@ The *Weibull distribution*\index{Weibull distribution} is defined on $[0, \infty
 The *Pareto distribution*\index{Pareto distribution} is defined on $(x_m, \infty)$ for some minimum value $x_m > 0$, and has a heavy right tail; it is used to model income distributions, insurance losses, and other phenomena where extreme values are more common than a normal or exponential distribution would suggest.
 
 The *Cauchy distribution*\index{Cauchy distribution} is defined on the entire real-line, but has heavier tails than the normal distribution.
-It is used to model the *ratio* of two independent normal variables.
+It arises as the distribution of the *ratio* of two independent standard normal variables.
 
 The *von Mises distribution*\index{von Mises distribution} is defined on $[-\pi, \pi)$ and is used to model angles; it is sometimes called the 'circular normal distribution'. 
 It is used to model wind directions and animal movements.
@@ -2133,7 +2059,7 @@ It arises in the study of random walks and Brownian motion.
 
 Several other continuous distributions emerge when studying sampling (Chap.\ \@ref(SamplingDistributions)), and are usually related to the normal distribution.
 The *$t$-distribution*\index{t-distribution@$t$-distribution} (Sect.\ \@ref(TDistribution)) is similar to a normal distribution (and defined on the entire real line) but with heavier tails, and is fundamental to statistical inference about means.
-The *$F$-distribution*\index{F-distribution@$F$-distribution} (Sect.\ \@ref(FDistribution)), defined on $(0, \infty)$, is related to the ratio of independent $\chi^2$ distributions, and is fundamental for analysis variance.
+The *$F$-distribution*\index{F-distribution@$F$-distribution} (Sect.\ \@ref(FDistribution)), defined on $(0, \infty)$, is related to the ratio of independent $\chi^2$ distributions, and is fundamental for analysis of variance.
 
 
 
@@ -2143,7 +2069,7 @@ The *$F$-distribution*\index{F-distribution@$F$-distribution} (Sect.\ \@ref(FDis
 ### Simulating continuous distributions {#ContinuousSimulation}
 
 As with discrete distributions (Sect.\ \@ref(SimulationDiscrete)), simulation can be used with continuous distributions.
-Again, in **R**, random numbers from a specific distribution use functions that start with the letter `r` (see Sect.\ \@ref(UseRDistributions) for details for specific distributions); for example:
+Again, in **R**, random numbers from a specific distribution use functions that start with the letter `r` (see App.\ \@ref(UseRDistributions) for details for specific distributions); for example:
 
 ```{r echo=FALSE}
 set.seed(107283)
@@ -2171,19 +2097,19 @@ Random numbers from discrete and continuous distributions can be used together t
 
 Relationships commonly exist between distributions.
 For example, the gamma distribution\index{Gamma distribution} is related to the exponential distribution.\index{Exponential distribution}
-If a random variable\ $X$ has an exponential distribution with rate parameter $\lambda$, then the distribution of
+If $X_1, \dots, X_k$ are independent, each with an exponential distribution with rate parameter $\lambda$, then the distribution of.
 $$
-  Y = \sum_{i = 1}^k X
+  Y = \sum_{i = 1}^k X_i
 $$
 has a gamma distribution, with shape parameter $\alpha = k$ and rate parameter $\lambda$.
 This can be shown using simulation (Fig.\ \@ref(fig:GammaExpSimFig)):
 
-```{echo=FALSE}
+```{r echo=FALSE}
 set.seed(67433)
 ```
 ```{r GammaExpSim}
 
-### An exponential variate with  rate = 2 
+### An exponential variate with  rate = 3
 X <- rexp(n = 5000,
           rate = 3)
 Y <- matrix( data = X,
@@ -2224,7 +2150,7 @@ curve(dgamma(x, shape = 5, rate = 3),
 ```
 
 
-```{r GammaExpSimFig, fig.cap="Left: histogram of $5000$ simulated values from an exponential distribution. Right: histogram of the sum of five independent exponential distributions. The solid lines on the right panel is the theoretical distribution of a gamma distribution with a shape parameter of\\ $5$.",  out.width="100%", fig.align='centre', echo=FALSE, fig.width=10}
+```{r GammaExpSimFig, fig.cap="Left: histogram of $5000$ simulated values from an exponential distribution. Right: histogram of the sum of five independent exponential distributions. The solid line on the right panel is the theoretical gamma density with shape parameter\\ $5$ and rate\\ $3$.",  out.width="100%", fig.align='center', echo=FALSE, fig.width=10}
 <<GammaExpSim>>
 <<GammaExpSimPlot>>
 ```
@@ -2259,7 +2185,7 @@ cat("Percentage 'tall' women:", pcTallWomen, '%\n')
 ```
 
 Now consider a more complex situation.
-Suppose adult males have heights with a mean of\ $175\cms$ with standard deviation of\ $7\cms$, and constitute $46$% of the population.
+Suppose adult males have heights with a mean of\ $175\cms$ with standard deviation of\ $7\cms$, and constitute $48$% of the population.
 Now, we are seeking women *or* men over $173\cms$ tall (Fig.\ \@ref(fig:HeightSimHistograms),\index{Empirical probability function} right panel):\index{rbinom()@\texttt{rbinom()}}\index{sum()@\texttt{sum()}}\index{var()@\texttt{var()}}
 
 
@@ -2270,7 +2196,7 @@ set.seed(107423)
 ```{r echo=TRUE}
 personSex <- rbinom(1000,  # Select sex of each person
                     1,
-                    0.46) # So 0 = Female; 1 = Male
+                    0.48) # So 0 = Female; 1 = Male
 
 htP <- rnorm(1000,  # change ht parameters according to sex
              mean = ifelse(personSex == 1,
@@ -2290,7 +2216,7 @@ cat("Percentage 'tall' people:", pcTallPeople, "\n",
     "Variance of heights: ", var(htP), "\n")
 ```
 
-```{r HeightSimHistograms, echo=FALSE, fig.width=6.5, out.width='90%', fig.height = 3.5, fig.cap="The empirical probability density function  of heights of women (left panel) and men and women combined (right panel)."}
+```{r HeightSimHistograms, echo=FALSE, fig.width=6.5, out.width='90%', fig.height = 3.5, fig.cap="Histograms of simulated heights of women (left panel) and of men and women combined (right panel)."}
 par( mfrow = c(1, 2))
 
 hist( htW, 
@@ -2317,8 +2243,8 @@ Three quantities are of interest:
 - The *recovery time*\ $T$ (in days) until a patient is discharged.
   $T$ is modelled as $T \sim \text{Exp}(\beta = 5)$ (i.e., the mean recovery time is $5$ days).
 - The *pain score*\ $P$ (on a continuous $0$--$10$ scale) at discharge.
-  $P$ is modelled as $P \sim \text{Beta}(\alpha = 2, \beta = 4)$, rescaled to the interval $[0, 10]$ (with a mean score of\ $2/(2 + 4) \times 10 = 3.33$).
-- Whether the patient is **readmitted** within $30$\ days\ $B$.
+  $P$ is modelled as $P\sim\text{Beta}(m = 2, n = 4)$, rescaled to the interval $[0, 10]$ (with a mean score of\ $2/(2 + 4) \times 10 = 3.33$).
+- Whether the patient is **readmitted** within $30$\ days, recorded as\ $B$ ($B = 1$ if readmitted).
   $B$ is modelled as a $\text{Bernoulli}(p = 0.15)$ random variable.
 
 We can use\ **R** to simulate $n = 10\,000$ patients:
@@ -2413,15 +2339,16 @@ curve(dbeta(x/10, shape1 = 2, shape2 = 4) / 10,
 ```
 
 
-We may also wish to know the mean recovery time given high pain *and* readmission, $\operatorname{E}[T\mid P > 6, \text{readmitted}]$.
-Conditioning on two things simultaneously is analytically messy but trivial in simulation:
+We may also wish to know the mean recovery time given high pain *and* readmission, $\operatorname{E}[T\mid P > 6, \text{readmitted}]$:
 
 ```{r}
 cat("Mean recovery time (high pain + readmitted):",
     round(mean(recovery[pain > 6 & readmit == 1]), 2), "\n")
 ```
 
-Finally, we may ask: What is the probability total bed usage exceeds $70$\ days?
+(These means are similar because recovery time and readmission were simulated independently; in practice they would be related, and simulation would then be essential.)
+
+Finally, consider a ward that admits $10$\ patients: what is the probability that their total bed usage exceeds $70$\ days?
 
 ```{r}
 n_wards <- 10000
@@ -2490,8 +2417,8 @@ Briefly justify your choice.
 For each scenario:
 
 a. Determine which named continuous distribution (Uniform, Exponential, Normal) is the natural first choice.
-b. Determine the underlying trials/events genuinely independent.
-c. Determine if the named distribution actually a suitable model as a result?
+b. Determine whether the underlying trials/events are genuinely independent.
+c. Determine whether the named distribution is actually a suitable model as a result.
 
 The scenarios are:
 
@@ -2512,8 +2439,8 @@ The scenarios are:
 For each scenario:
 
 a. Determine which named continuous distribution (Uniform, Exponential, Normal) is the natural first choice.
-b. Determine the underlying trials/events genuinely independent.
-c. Determine if the named distribution actually a suitable model as a result?
+b. Determine whether the underlying trials/events are genuinely independent.
+c. Determine whether the named distribution is actually a suitable model as a result.
 
 The scenarios are:
 
@@ -2546,7 +2473,7 @@ Suppose $X\sim \text{CUnif}(-5, 5)$ is a continuous random variable.
 :::
 
 
-:::{.exercise}
+:::{.exercise #ContRVt}
 Suppose $T\sim \text{CUnif}(20, 40)$ is a continuous random variable.
 
 1. Find $\Pr(T < 33)$.
@@ -2555,30 +2482,30 @@ Suppose $T\sim \text{CUnif}(20, 40)$ is a continuous random variable.
 1. Find $\Pr\big( (T > 30) \cup (T > 25)\big)$.
 1. Find $\Pr\big( (T > 30) \cap (T > 25)\big)$.
 1. Find and plot the distribution function of\ $T$.
-1. What is the probability that neither of two random values of $T$ are larger than\ $35$? 
+1. What is the probability that neither of two random values of $T$ is larger than\ $35$? 
 :::
 
 
-:::{.exercise}
+:::{.exercise #ContVoltage}
 Suppose that the measured voltage in a certain electrical circuit has a normal distribution\index{Normal distribution} with mean\ $120\vs$ and standard deviation\ $2\vs$.
 
 1. What is the probability that a measurement will be between\ $116$ and\ $118\vs$?
 1. What is the probability that a measurement will be between\ $120$ and\ $125\vs$?
 1. What is the probability that a measurement will be between\ $115$ and\ $120\vs$?
-1. What is the probability that a measurement will be larger than \ $118\vs$?
-1. What is the probability that a measurement will be smaller than \ $118\vs$?
-1. What is the probability that a measurement will be smaller than \ $123\vs$?
-1. What is the probability that a measurement will be smaller than \ $101\vs$?
+1. What is the probability that a measurement will be larger than\ $118\vs$?
+1. What is the probability that a measurement will be smaller than\ $118\vs$?
+1. What is the probability that a measurement will be smaller than\ $123\vs$?
+1. What is the probability that a measurement will be smaller than\ $101\vs$?
 1. Ten percent of measurements will be less than what voltage?
-1. Sixty percent of measurements will be less more than what voltage?
+1. Sixty percent of measurements will be more than what voltage?
 1. If five independent measurements of the voltage are made, what is the probability that three of the five measurements will be between\ $116$ and $118\vs$?
 :::
 
 
-:::{.exercise}
+:::{.exercise #ContCoffeeMachine}
 Suppose that the volume of hot water dispensed by a coffee machine has a normal distribution\index{Normal distribution} with mean\ $170\mLs$ and standard deviation\ $3\mLs$.
 
-1. What is the probability that between\ $165$ and\ $175\mLs$ will be dispensed?
+1. What is the probability that less than\ $165\mLs$ will be dispensed?
 1. What is the probability that more than\ $172\mLs$ will be dispensed?
 1. What is the probability that between\ $165\mLs$ will be dispensed?
 1. What is the probability that more than\ $185\mLs$ will be dispensed?
@@ -2590,11 +2517,11 @@ Suppose that the volume of hot water dispensed by a coffee machine has a normal 
 :::
 
 
-:::{.exercise}
-At a large call centre, the time between the arrival of phone calls are independent and exponentially distributed\index{Exponential distribution} with a mean of\ $4\mins$.
+:::{.exercise #ContCallCentre}
+At a large call centre, the times between the arrivals of phone calls are independent and exponentially distributed\index{Exponential distribution} with a mean of\ $4\mins$.
 
 1. Determine the probability that time between phone calls is less than\ $2\mins$.
-1. Determine the probability that time between phone calls is more than \ $10\mins$.
+1. Determine the probability that time between phone calls is more than\ $10\mins$.
 1. Determine the probability that time between phone calls is between\ $2\mins$ and\ $5\mins$.
 1. Fifteen percent of intervals between phone calls are less than what time?
 1. Thirty percent of intervals between phone calls are more than what time?
@@ -2604,7 +2531,7 @@ At a large call centre, the time between the arrival of phone calls are independ
 :::{.exercise}
 A company buys a large number of identical components, whose failure times are independent and exponentially distributed\index{Exponential distribution} with mean $100\hs$.
 
-1. Determine the probability that one component will survive for less than \ $80\hs$.
+1. Determine the probability that one component will survive for less than\ $80\hs$.
 1. Determine the probability that one component will survive between\ $150\hs$ and\ $200\hs$.
 1. Determine the probability that one component will survive at least\ $150\hs$.
 1. Determine the probability that one component will survive for more than\ $150\hs$.
@@ -2616,26 +2543,46 @@ A company buys a large number of identical components, whose failure times are i
 
 
 
-:::{.exercise}
-GAMMA: Monthly rainfall at a certain station is modelled as $\text{Gamma}()$ distribution.
+:::{.exercise #GammaMonthlyRain}
+Monthly rainfall\ $R$ (in mm) at a certain station is modelled as $R\sim\text{Gamma}(\text{shape} = 2, \text{scale} = 30)$.
+
+1. Find the mean and standard deviation of monthly rainfall.
+1. Plot the PDF.
+1. Find $\Pr(R > 100)$.
+1. Find $\Pr(R > 100 \mid R > 50)$.
+1. Ninety percent of months receive less than what amount of rain?
 :::
 
 
-:::{.exercise}
-GAMMA: Daily wind energy production (in kWh) at a wind farm is modelled as $\text{Gamma}()$ distribution.
+:::{.exercise #GammaWindEnergy}
+Daily wind energy production\ $E$ (in kWh) at a wind farm is modelled as $E\sim\text{Gamma}(\text{shape} = 3, \text{rate} = 0.01)$.
+
+1. Find the mean and standard deviation of daily production.
+1. Find the probability that more than $500$\ kWh is produced on a given day.
+1. The farm must supply $100$\ kWh each day.
+   On what proportion of days is this target *not* met?
+1. Find the median daily production, and explain why it is less than the mean.
 :::
 
 
+:::{.exercise #LognormalStorm}
+Let\ $X$ be the total duration (in hours) of rainfall during a storm event, and suppose $X\sim\text{Log-normal}(\mu = 1, \sigma^2 = 0.64)$.
 
-:::{.exercise}
-LOG-NORMAL: Let\ $X$ be the total duration of rainfall during a storm event.
+1. Find the mean and median storm duration, and explain why they differ.
+1. Find the probability that a storm lasts longer than $6$\ hours.
+1. Find the duration exceeded by only $5$% of storms.
+1. Plot the PDF, and mark the mean, median and mode.
 :::
 
 
-:::{.exercise}
-LOG-NORMAL: Let X be the file size (in MB) of a randomly chosen file on a server.
-:::
+:::{.exercise #LognormalFileSize}
+Let\ $X$ be the size (in MB) of a randomly chosen file on a server, and suppose $X\sim\text{Log-normal}(\mu = 0.5, \sigma^2 = 1.44)$.
 
+1. Find the mean, median and mode of the file size.
+1. Find the probability that a file is larger than $10$\ MB.
+1. Find the coefficient of variation of file size.
+1. Use **R** to simulate $10\,000$ file sizes, and compare the simulated mean and proportion of files larger than $10$\ MB with your answers above.
+:::
 
 
 :::{.exercise #GammaOrLognormal1}
@@ -2658,7 +2605,7 @@ Briefly justify your answer.
 :::
 
 
-:::{.exercise}
+:::{.exercise #BetaCloud}
 In a given city, the proportion of cloud cover at 5pm on a randomly selected day follows a Beta$(m=3, n=4)$ distribution.
 
 1. Find the mean proportion of cloud cover at 5pm.
@@ -2670,20 +2617,31 @@ In a given city, the proportion of cloud cover at 5pm on a randomly selected day
 :::
 
 
-:::{.exercise}
+:::{.exercise #BetaMachine}
 Let\ $X$ be the proportion of time that a machine operates during a randomly selected $8$-hour shift. 
 Suppose $X\sim\text{Beta}(m=13, n=2)$.
 
 1. Find the mean proportion of time that the machine is operating during an $8$-hr shift.
 1. Find the probability that the machine operates for more than $90$% of an $8$-hr shift.
 1. Find the probability that the machine operates for less than $75$% of an $8$-hr shift.
-1. Find $\Pr(X > 95 \mid X > 90)$.
+1. Find $\Pr(X > 0.95 \mid X > 0.90)$.
 1. Find the $60$th percentile of\ $X$.
 1. Find the $35$th percentile of\ $X$.
 :::
 
 :::{.exercise #BetaRepara}
 Write the beta distribution\index{Beta distribution} parameters\ $m$ and\ $n$ in terms of the mean and variance.
+:::
+
+
+:::{.exercise #ContUniformPropertiesProof}
+Prove the results in Theorem\ \@ref(thm:ContUniformProperties).
+:::
+
+
+:::{.exercise #GammaSum}
+Suppose $X_1, X_2, \dots, X_n$ are independent random variables with $X_i\sim\text{Gamma}(\alpha_i, \beta)$ (scale parameterisation).
+Use MGFs to show that $\sum_{i = 1}^n X_i \sim \text{Gamma}\left(\sum_{i = 1}^n \alpha_i, \beta\right)$.
 :::
 
 
@@ -2717,7 +2675,7 @@ Show that the mode of a log-normal distribution is  $x^* = \exp(\mu - \sigma^2)$
 
 
 :::{.exercise #ExpMonotonicallyDecreasing}
-Show that the exponential probability density function is monotonically decreasing over $\mathbb{R}+$.
+Show that the exponential probability density function is monotonically decreasing over $\mathbb{R}_+$.
 :::
 
 
@@ -2744,7 +2702,7 @@ In one model, the mean was set as $\mu = 2$ kg.m^$-3$^ and the standard deviatio
 :::{.exercise #Kumaraswamy}
 An alternative to the beta distribution with a closed form is the *Kumaraswamy distribution*,\index{Kumaraswamy distribution} with PDF
 $$
-   p_X(x) = ab x^{a - 1} (1 - x^a)^{b - 1} \qquad \text{for $0 < x < 1$}
+   f_X(x) = ab x^{a - 1} (1 - x^a)^{b - 1} \qquad \text{for $0 < x < 1$}
 $$
 for $a > 0$ and $b > 0$.
 We write $X\sim \text{Kumaraswamy}(a, b)$.
@@ -2778,7 +2736,7 @@ For 'Green' patients, the service time\ $S$ was modelled as $S = 4.5 + 11V$, whe
 In a study modelling waiting times at a hospital [@khadem2008evaluating], patients are classified into one of three categories:
 Red (critically ill or injured patients), Yellow (moderately ill or injured patients), or Green (injured or uninjured patients).
 
-The time (in minutes) spent in the reception are for Yellow patients, say\ $T$, is modelled as $T = 0.5 + W$, where $W\sim \text{Exp}(\beta = 16.5)$.
+The time (in minutes) spent in the reception area for Yellow patients, say\ $T$, is modelled as $T = 0.5 + W$, where $W\sim \text{Exp}(\beta = 16.5)$.
 
 1. Find the mean and standard deviation of the waiting times\ $T$.
 1. Plot the PDF and distribution function of\ $W$.
@@ -2790,21 +2748,21 @@ The time (in minutes) spent in the reception are for Yellow patients, say\ $T$, 
 In a study modelling waiting times at a hospital [@khadem2008evaluating], patients are classified into one of three categories:
 Red (critically ill or injured patients), Yellow (moderately ill or injured patients), or Green (injured or uninjured patients).
 
-The time (in minutes) spent in the reception are for Green patients, say\ $T$, is modelled as a normal \index{Normal distribution} with mean $\mu = 45.4\mins$ and standard deviation $\sigma = 23.4\mins$.
+The time (in minutes) spent in the reception area for Green patients, say\ $T$, is modelled as a normal \index{Normal distribution} with mean $\mu = 45.4\mins$ and standard deviation $\sigma = 23.4\mins$.
 
 
 1. Find the mean and standard deviation of the waiting times\ $T$.
 1. Plot the PDF and distribution function of\ $T$.
 1. What proportion of 'Green' patients wait longer than an hour?
-1. How long to the slowest\ $10$% of patients need to wait?
+1. How long do the slowest\ $10$% of patients need to wait?
 :::
 
 
 :::{.exercise #GammaRain}
-In a study of rainfall [@watterson2003simulated], rainfall *on wet days* in SE Australia (37^$\circ$^S; 146^$\circ$^E) was simulated using a gamma distribution\index{Gamma distribution} with $\alpha = 0.62$ and $\beta = 7.1$mm.
+In a study of rainfall [@watterson2003simulated], rainfall *on wet days* in SE Australia (37^$\circ$^S; 146^$\circ$^E) was simulated using a gamma distribution\index{Gamma distribution} with $\alpha = 0.62$ and $\beta = 7.1\mms$.
 
 1. Rainfall below $0.0017\mms$ cannot be recorded by the equipment used.
-   What proportion of days does this represent?
+   What proportion of wet days does this represent?
 1. Plot the PDF and df.
 1. What is the probability that more than $3\mms$ falls *on a wet day*?
 1. The proportion of wet days is\ $0.43$.
@@ -2815,7 +2773,7 @@ In a study of rainfall [@watterson2003simulated], rainfall *on wet days* in SE A
 :::{.exercise #DisaggregationDuration}
 In a study of rainfall disaggregation [@connolly1998daily] (extracting small-scale rainfall features from large-scale measurements), the duration (in fractions of day) of non-overlapping rainfall events per day at Katherine was modelled using a Gamma distribution\index{Gamma distribution} with $\alpha = 2$, and $\beta = 0.04$ in summer and $\beta = 0.03$ in winter.
 
-Denote the duration of rainfall events, in fractions of a day, be denoted in summer as\ $S$, and in winter as\ $W$.
+Denote the duration of rainfall events (in fractions of a day) in summer as\ $S$, and in winter as\ $W$.
 
 1. Plot the rainfall event duration distributions, and compare summer and winter.
 1. What is the probability of a rainfall event lasting more than $6\hs$ in winter? 
@@ -2825,18 +2783,17 @@ Denote the duration of rainfall events, in fractions of a day, be denoted in sum
 ::: 
 
 
-
 :::{.exercise #DisaggregationDuration2}
 In a study of rainfall disaggregation [@connolly1998daily] (extracting small-scale rainfall features from large-scale measurements), the starting time of the first rainfall event at Katherine each day (scaled from 0 to 1) was modelled using a beta  distribution\index{Beta distribution} with parameters $(1.16, 1.50)$ in summer and $(0.44, 0.56)$ in winter.
 
-Denote the number of rainfall events in summer as\ $S$, and in winter as\ $W$.
+Denote the (scaled) starting time of the first rainfall event in summer as\ $S$, and in winter as\ $W$.
 
 1. Plot the two starting-time distributions, and compare summer and winter.
 1. Compute the mean and standard deviation of starting *times* for both seasons.
 1. What is the probability that the first rain event in winter is after 6am? 
 1. What is the probability that the first rain event in summer is after 6am?
-1. Describe what is meant by the statement $\Pr(S > 3 \mid S > 1)$, and compute the probability.
-1. Describe what is meant by the statement $\Pr(W > 2 \mid W > 1)$, and compute the probability.
+1. Describe what is meant by the statement $\Pr(S > 0.5 \mid S > 0.25)$, and compute the probability.
+1. Describe what is meant by the statement $\Pr(W > 0.75 \mid W > 0.5)$, and compute the probability.
 ::: 
 
 
@@ -2876,8 +2833,8 @@ In one study [@haskett1995use], two counties in Iowa were modelled with beta-dis
 
 
 :::{.exercise}
-A study of water uptake in plants in grasssland and savanna ecosystems [@nippert2015challenging] used a beta distribution\index{Beta distribution} to model the distribution of root depth\ $D$.
-The MRD (maximum root density) was $70\cms$, so the beta distribution used was defined over the interval $[0, 70]$.
+A study of water uptake in plants in grassland and savanna ecosystems [@nippert2015challenging] used a beta distribution\index{Beta distribution} to model the distribution of root depth\ $D$.
+The MRD (maximum rooting depth) was $70\cms$, so the beta distribution used was defined over the interval $[0, 70]$.
 For one simulation, the beta-distribution parameters were\ $m = 1$ and\ $n = 5$.
 
 1. Plot the PDF, and explain what it means in this context.
@@ -2903,30 +2860,31 @@ where $\alpha = 2.5$, $\beta = 0.8$ and $\Delta = 1.2$.
 1. Simulate $1000$\ headways using **R**, and plot a histogram of the data. 
    Comment.
 1. Using the simulation results, estimate the probability that a headway is within two standard deviations of the mean. 
-1. Confirm that Tchebyshev's inequality holds for the above probability.
+1. Confirm that Tchebysheff's inequality holds for the above probability.
 :::
 
 
-:::{.exercise}
+:::{.exercise #Weibull}
 Another commonly-used distribution is the *Weibull distribution*:\index{Weibull distribution}
 $$
-   f_Y(y) = \frac{k}{\lambda} \left( \frac{x}{\lambda} \right)^{k - 1} \exp( -(x/\lambda)^k)\quad\text{for $x > 0$},
+  f_X(x) = \frac{k}{\lambda} \left( \frac{x}{\lambda} \right)^{k - 1} \exp\{ -(x/\lambda)^k\}\quad\text{for $x > 0$},
 $$
 where $\lambda > 0$ is called a *scale parameter*, and $k > 0$ is called a *shape parameter*.
 
-1. Produce some sketches in **R** to show the variety on the shapes of the density function.
+1. Produce some sketches in **R** to show the variety of shapes of the density function.
 1. Derive the mean and variance of the Weibull distribution.
-1. Derive the cdf for the Weibull distribution.
+1. Derive the distribution function for the Weibull distribution.
 :::
 
-:::{.exercise}
+
+:::{.exercise #ContRelHumidity}
 @raschke2011empirical modelled the humidity at the Haarweg Wageningen (Netherlands) weather station in May\ 2007 and\ 2008 using beta distributions.\index{Beta distribution}
 In May\ 2007, the relative humidity was modelled with a $\text{Beta}(6.356, 1.970)$ distribution; in May\ 2008, with the $\text{Beta}(2.803, 1.456)$ distribution.
 
 1. With the given models, determine the mean and variance of the humidity for both months.
 2. On the same graph, plot both distributions, and comment.
-3. For May\ 2008, compute $\Pr(X > 60)$, where\ $X$ is the relative humidity, based on the model.
-4. For May\ 2008, compute $\Pr(X > 60 \mid X > 50)$, where\ $X$ is the relative humidity, based on the model.
+3. For May\ 2008, compute $\Pr(X > 0.6)$, where\ $X$ is the relative humidity (as a proportion), based on the model.
+4. For May\ 2008, compute $\Pr(X > 0.6 \mid X > 0.5)$, where\ $X$ is the relative humidity, based on the model.
 5. For May\ 2008, $80$% of days have a relative humidity less than what value, based on the model?
 :::
 
@@ -2951,8 +2909,8 @@ $$
 
 
 :::{.exercise #TweedieVarFn}
-Show that the variance of the normal, Poisson and gamma distributions can all be written in the form $\operatorname{var}[X] = \phi \operatorname{E}[X]^p$ for $p = 0, 1$ and $2$ respectively [@mypapers:dunnsmyth:glms].
-These are all speical cases of the *Tweedie distributions*.\index{Tweedie distribution}
+Show that the variance of the normal, Poisson and gamma distributions can all be written in the form $\operatorname{var}[X] =\phi \big(\operatorname{E}[X]\big)^p$ for $p = 0, 1$ and $2$ respectively [@mypapers:dunnsmyth:glms].
+These are all special cases of the *Tweedie distributions*.\index{Tweedie distribution}
 :::
 
 :::{.exercise #BetaCloud}
@@ -2960,7 +2918,7 @@ These are all speical cases of the *Tweedie distributions*.\index{Tweedie distri
 
 > ...the fraction of observable daylight hours not receiving bright sunshine.
 
-In January, the fitted parameters were $m = 0.859$ and $n = 0.768$; in July, the fitted parameters were $m = 0.110$ and $b = 1.486$.
+In January, the fitted parameters were $m = 0.859$ and $n = 0.768$; in July, the fitted parameters were $m = 0.110$ and $n = 1.486$.
 
 1. Plot both PDFs on the same graph, and comment on what this tells you about cloud cover in Darwin
 1. Writing\ $C$ for the cloud duration, compute $\Pr(C > 0.5)$ for both January and July.
@@ -2973,7 +2931,7 @@ When the wheel is spun hard, what is the probability that the point finishes bet
 :::
 
 
-```{r OneMCircle, echo=FALSE, fig.align="center", fig.cap="A wheel to spin.", fig.align="center", fig.width=2, out.width="20%"}
+```{r OneMCircle, echo=FALSE, fig.align="center", fig.cap="A wheel to spin.", fig.width=2, out.width="20%"}
 par( mar = c(1, 1, 1, 1)/5 )
 
 x.tmp <- seq(-1, 1,
@@ -3063,32 +3021,35 @@ points( x = 0,
 
 
 :::{.exercise #SpecContinuousTriangular}
-The *triangular distribution*\index{Triangular distribution} has three parameters: the minimum value\ $a$, the maximum value\ $c$, and the mode\ $b$ (see Fig.\ \@ref(fig:TriangularPDF)), where $a < b < c$.
+The *triangular distribution*\index{Triangular distribution} has three parameters: the minimum value\ $a$, the maximum value\ $b$, and the mode\ $c$ (see Fig.\ \@ref(fig:TriangularPDF)), where $a < c < b$.
 
 1. Derive the PDF for the triangular distribution.
 1. Derive the DF for the triangular distribution.
-1. Plot the DF for $a = 10$, $b = 11$, $c = 15$.
+1. Plot the DF for $a = 10$, $b = 15$, and $c = 11$.
 :::
 
-```{r TriangularPDF, warning=FALSE, echo=FALSE, out.width='60%', fig.width=5.5, height=2, fig.align="center", fig.cap="A triangular distribution."}
+```{r TriangularPDF, warning=FALSE, echo=FALSE, out.width='60%', fig.width=5.5, fig.height=2, fig.align="center", fig.cap="A triangular distribution."}
 a <- 1; b <- 3; c <- 4
+
 fTri <- function(x){
-  a <- 1; b <- 3; c <- 4
+  a <- 1; c <- 3; b <- 4
   pdf <- numeric(length(x))
-  part1 <- (x >= a) & (x <= b)
-  part2 <- (x >= b) & (x <= c)
-  pdf[part1] <- 2 * (x[part1] - a) / ( (b - a) * (c - a) )
-  pdf[part2] <- 2 * (c - x[part2]) / ( (c - b) * (c - a) )
+  part1 <- (x >= a) & (x <= c)
+  part2 <- (x >= c) & (x <= b)
+  pdf[part1] <- 2 * (x[part1] - a) / ( (c - a) * (b - a) )
+  pdf[part2] <- 2 * (c - x[part2]) / ( (b - c) * (b - a) )
   pdf
 }
-plotContinuous(pdf = fTri, type = "PDF", showx = c(0.5, 4.5),
+plotContinuous(pdf = fTri, 
+               type = "PDF", 
+               showx = c(0.5, 4.5),
                fill = ColourLight,
                axes = FALSE)
 axis(side = 1,
-     at = c(a, b, c),
+     at = c(a, c, b),
      labels = c(expression(italic(a)),
-                expression(italic(b)),
-                expression(italic(c)) ) )
+                expression(italic(c)),
+                expression(italic(b)) ) )
 box()
 
 ```
@@ -3096,16 +3057,12 @@ box()
 
 :::{.exercise #BetaPrimeA}
 Suppose a random variable\ $Y$ has a beta distribution (Sect.\ \@ref(BetaDistribution)), which can be used for modelling proportions.
-Proportions are related to *odds*,\index{Odds} where
-$$
-  \text{odds} = \frac{p}{1 - p}
-$$
-for $0 \le p < 1$.
+Proportions are related to *odds*:\index{Odds} the odds corresponding to\ $Y$ are $O = Y/(1 - Y)$.
 
-1. Using simulation, find and plot the density function for the distribution of the odds for $p = 0.5$.
-1. Using simulation, find and plot the density function for the distribution of the odds for $p = 0.25$.
+1. Using simulation, find and plot the density function of\ $O$ when $Y\sim\text{Beta}(2, 2)$ (so that $\operatorname{E}[Y] = 0.5$).
+1. Using simulation, find and plot the density function of\ $O$ when $Y\sim\text{Beta}(1, 3)$ (so that $\operatorname{E}[Y] = 0.25$).
 
-(This is the beta prime distribution.)\index{Beta prime distribution}
+(The distribution of\ $O$ is called the beta prime distribution.)\index{Beta prime distribution}
 :::
 
 
@@ -3165,17 +3122,16 @@ Use **R** to simulate $10\,000$ competitions by these two lifters, then answer t
 In a $100\ms$ sprint, the *World Athletics* rules state that the minimum permitted reaction time is $0.1\secs$; that is, if any sprinter records a reaction time of less than $0.1\secs$ then that runner is deemed to have a false start and the race is restarted.
 Suppose the actual reaction times for a specific sprinter follows a $\text{Beta}(m = 12, n = 68)$ distribution.
 
-1. What is the probability the sprinter records a false start, even though they reacted in accordance with the rules?
+1. What is the probability that the sprinter's reaction time is less than $0.1\secs$, so that a false start is recorded even though the sprinter did not anticipate the gun?
 2. In a race with eight sprinters, all having this same reaction-time distribution, what is the probability that the first start is successful (i.e., the race does not need to be restarted)? 
 
 In a race with eight sprinters, each sprinter\ $i$ has a unique beta distribution modelling their reaction time (as shown in Table\ \@ref(tab:SprintTab)).
 
 3. Which sprinter has the fastest average reaction time?
-4. Which sprinter has is least likely to cause a restart?
+4. Which sprinter is least likely to cause a restart?
 5. Which sprinter has the most consistent reaction time?
 6. What is the probability that the first start is successful? 
 7. On the same plot, plot the reaction times for each sprinter.
-
 :::
 
 ```{r SprintTab, echo=FALSE}
@@ -3219,7 +3175,7 @@ if( knitr::is_html_output() ) {
 
 
 :::{.exercise #SpecContinuousAppA}
-A $10$-meter long fibre-optic cable contains a single manufacturing defect located at a completely random position\ $X$ along its length, so $X \sim \text{CUniform}(0, 10)$.
+A $10$-metre long fibre-optic cable contains a single manufacturing defect located at a completely random position\ $X$ along its length, so $X \sim \text{CUnif}(0, 10)$.
 A technician attaches a test diagnostic unit at the exact midpoint of the cable (i.e., at $x = 5$). 
 The distance\ $D$ between the diagnostic unit and the defect is given by $D = |X - 5|$.
 
@@ -3229,15 +3185,15 @@ The distance\ $D$ between the diagnostic unit and the defect is given by $D = |X
 
 
 :::{.exercise #SpecContinuousAppB}
-A semiconductor manufacturer measures the thickness\ $X$ (in nanometers) of a protective coating applied to silicon wafers. 
+A semiconductor manufacturer measures the thickness\ $X$ (in nanometres) of a protective coating applied to silicon wafers. 
 Due to natural variation in the deposition chamber, the coating thickness is uniformly distributed across its tolerance specification:
 $$
-  X \sim \text{CUniform}(95, 105).
+  X \sim \text{CUnif}(95, 105).
 $$
 A quality control system classifies each wafer into a grade\ $Y$ based on its thickness; if $X < 97$, the wafer is classified as Under-coated ($Y = 1$); if $97 \le X \le 103$, it is classified as Target Grade ($Y = 2$); if $X > 103$, it is classified as Over-coated ($Y = 3$).
 
 1. Find the probability mass function $p_Y(y)$ of the discrete grade variable\ $Y$.
-2. Calculate the expected value $\operatorname{E}[Y]$ and the variance $\operatorname{var}(Y)$.
+2. Calculate the expected value $\operatorname{E}[Y]$ and the variance $\operatorname{var}[Y]$.
 :::
 
 
