@@ -10,10 +10,14 @@ source("R/SetColours.R")
 
 ::: {.objectivesBox .objectives data-latex="{iconmonstr-target-4-240.png}"}
 
-* use appropriate techniques to determine the sampling distributions of\ $t$, $F$, and\ $\chi^2$\ distributions.
-* explain how the above distributions are related to the normal distribution.
-* apply the concepts of the Central Limit Theorem in appropriate circumstances.
-* use the Central Limit Theorem to approximate binomial probabilities by normal probabilities in appropriate circumstances.
+Upon completion of this chapter you should be able to:
+
+* distinguish between a population, a sample, a statistic, an estimator and an estimate.
+* explain what a sampling distribution is, and simulate one using **R**.
+* determine whether an estimator is unbiased.
+* find the mean and variance of the sample mean, and its distribution when sampling from a normal population.
+* apply the Central Limit Theorem, including the normal approximation to the binomial distribution.
+* use the $\chi^2$-, $t$- and $F$-distributions, and explain how they arise from samples drawn from normal populations.
 :::
 
 ## Introduction {#SamplingDistributionIntro}
@@ -65,7 +69,7 @@ $$
 In practice, entire populations are very rarely studied: the population is usually too large (and so studying the whole population is prohibitively expensive and time consuming), and some members of the population may be inaccessible.
 So rather than studying entire populations, a *sample* of observations from that population is almost always studied.
 
-The task of the *inferential statistics*\index{Inferential statistics}\index{Statistic} is to learn about population parameters, based on what is learnt from studying a small subset of that population: the *sample*. \index{Sample}
+The task of *inferential statistics*\index{Inferential statistics}\index{Statistic} is to learn about population parameters, based on what is learnt from studying a small subset of that population: the *sample*. \index{Sample}
 
 
 :::{.definition #Sample name="Sample"}
@@ -187,7 +191,7 @@ Using **R**, the population can be defined:
 
 ```{r}
 Population <- c(22, 23, 27, 28, 38)      # ALL population values
-median(Population)                       # Find poplation median
+median(Population)                       # Find population median
 ```
 
 Suppose we consider samples of size $n = 2$; there are $\binom{5}{2} = 10$ such samples:
@@ -223,13 +227,13 @@ The larger sample size produces a better estimate, in general, and the value of 
 
 ### Sampling distributions: large populations {#SamplingDistributionsLargerPopulations}
 
-For larger populations, enumerating every possible is sample implausible or impossible, and obtaining the selected elements is usually impractical or impossible.
+For larger populations, enumerating every possible sample is implausible or impossible, and obtaining the selected elements is usually impractical or impossible.
 Nonetheless, the idea of a sampling distribution of a statistic can be *simulated* using\ **R**.
 These sampling distributions, generated from simulated data, are called *empirical distributions*;\index{Empirical distributions} that is, they are based on sample data not theoretical ideals.
 
 
 :::{.example #SampleEstimating name="Empirical sampling distributions"}
-Consider taking a single random sample (with replacement) of $n = 5$ observations from a $N(\mu = 173, \sigma^2 = 9)$ distribution, and computing the median value in the sample:
+Consider taking a single random sample of $n = 5$ observations from a $N(\mu = 173, \sigma^2 = 9)$ distribution, and computing the median value in the sample:
 
 ```{r echo=FALSE}
 set.seed(1592875)
@@ -271,7 +275,7 @@ Xsample_100 <- array(
   dim = c(sample_Size_100, num_Sims) 
 )
 
-# Find the minimum of each sample (i.e., column)
+# Find the median of each sample (i.e., column)
 Xmedian_100 <- apply(Xsample_100,   # For this data...
                   MARGIN = 2,       # ... and for each column...
                   FUN = median)     # ... compute the median
@@ -279,7 +283,7 @@ hist(Xmedian_100)                   # Plot the histogram of sample medians
 ```
 :::
 
-```{r SDmedianPlots, echo=FALSE, out.width='90%', fig.width=8, fig.height = 3.25, fig.align="center", fig.cap="Sampling distributions for the sample medians, for samples of size\ $5$ (left) and size\ $100$ (right)."}
+```{r SDmedianPlots, echo=FALSE, out.width='90%', fig.width=8, fig.height = 3.25, fig.align="center", fig.cap="Sampling distributions for the sample medians, for samples of size\\ $5$ (left) and size\\ $100$ (right)."}
 par( mfrow = c(1, 2))
 
 set.seed(1592875)
@@ -309,7 +313,7 @@ These histograms display the sampling distributions of the sample median for sam
 Again, the value of the statistic varies less from sample to sample for the larger sample size.
 
 
-## Estimating population parameters
+## Estimating population parameters {#EstimatingParameters}
 
 ### Estimating the population mean {#SampligDistributionMean}
 
@@ -327,13 +331,13 @@ We can use\ **R** to simulate the selection of many samples of size $n = 5$, and
 Xmean   <- apply(Xsample_5, 
                  MARGIN = 2, 
                  FUN = mean) 
-hist(Xmean)              # Create the histogram of sample minimums
+hist(Xmean)              # Create the histogram of sample means
 
 # Mean: n = 100
 Xmean_100   <- apply(Xsample_100, 
                      MARGIN = 2, 
                      FUN = mean) 
-hist(Xmean_100)          # Create the histogram of sample minimums
+hist(Xmean_100)          # Create the histogram of sample means
 ```
 
 
@@ -386,7 +390,7 @@ Larger samples produce estimates that are more tightly concentrated around\ $\mu
 
 ### Unbiased estimators {#UnbiasedEstimators}
 
-The sample means\ $\bar{x}$ are centred on\ $\mu$ (some estimates fall below\ $\mu$, some above), but on average the values of the estimator is equal to the parameter it estimates. 
+The sample means\ $\bar{x}$ are centred on\ $\mu$ (some estimates fall below\ $\mu$, some above), but on average the value of the estimator is equal to the parameter it estimates. 
 An estimator with this property is called *unbiased*.\index{Estimator!unbiased}
 
 
@@ -398,7 +402,7 @@ $$
 :::
 
 
-When we say that\ $\overline{X}$ is an unbiased estimator of\ $\mu$, we mean that $\operatorname{E}[\overline{X}] = \mu$,
+When we say that\ $\overline{X}$ is an unbiased estimator of\ $\mu$, we mean that $\operatorname{E}[\overline{X}] = \mu$.
 
 
 :::{.theorem #SampleMeanUnbiased name="An unbiased estimator for $\mu$"}
@@ -423,8 +427,8 @@ Notice that no assumption has been made about the distribution of\ $X$.
 :::
 
 
-:::{.example #UnbiasedPoisson name="A unbiased estimate"}
-Let $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \operatorname{Poisson}(\lambda)$, and consider the estimate $\overline{X}$.
+:::{.example #UnbiasedPoisson name="An unbiased estimator"}
+Let $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \operatorname{Poisson}(\lambda)$, and consider the estimator $\overline{X}$.
 Because the expectation is a linear operator, and because $\operatorname{E}[X_i] = \lambda$, 
 $$
   \operatorname{E}[\overline{X}] 
@@ -441,12 +445,12 @@ Not all estimators\index{Estimator} are unbiased estimators; even estimators tha
 Let $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \operatorname{Exponential}(\lambda)$, where $\lambda > 0$ is the *rate* parameter, so that $\operatorname{E}[X_i] = 1/\lambda$ (Sect.\ \@ref(ExponentialProperties)).
 Consider the natural estimator of $\lambda$: that is, $1/\overline{X}$.
 
-Since $X_i \sim \operatorname{Exponential}(\lambda)$, then $\overline{X} = \frac{1}{n}\sum_{i=1}^n X_i$.
-Since (see Example\ \@ref(exm:GammaExp))
+The sum of $n$ independent $\operatorname{Exponential}(\lambda)$ random variables has a $\operatorname{Gamma}(\alpha = n, \beta = 1/\lambda)$ distribution (Sect.\ \@ref(Reproductive)), so dividing by\ $n$ gives
 $$
-  \overline{X} \sim \operatorname{Gamma}(\alpha = n,\, 1/(n\lambda) ),
+  \overline{X} \sim \operatorname{Gamma}(\alpha = n,\, \beta = 1/(n\lambda) ),
 $$
-where we use the shape--rate parameterisation, then $\operatorname{E}[\overline{X}] = 1/\lambda$ and $\operatorname{var}[\overline{X}] = 1/(n\lambda^2)$.
+using the shape--scale parameterisation (Def.\ \@ref(def:GammaDistribution)). 
+Then, $\operatorname{E}[\overline{X}] = 1/\lambda$ and $\operatorname{var}[\overline{X}] = 1/(n\lambda^2)$.
 
 $\operatorname{E}[1/\overline{X}]$ can be computed directly:
 $$
@@ -456,7 +460,7 @@ $$
   = \frac{(n\lambda)^n}{\Gamma(n)}
     \int_0^\infty x^{n-2} \exp(-n\lambda x)\,dx.
 $$
-The integral is related to the probability density function of a gamma distribution (Def.\ \@ref(def:GammaDistribution)) with shape $n - 1$ and rate $1/(n\lambda)$, and so
+The integral is related to the probability density function of a gamma distribution (Def.\ \@ref(def:GammaDistribution)) with shape $n - 1$ and scale $1/(n\lambda)$, and so
 $$
   \int_0^\infty x^{n - 2} \exp(-n\lambda x)\,dx
   = 
@@ -486,9 +490,9 @@ Note also that the bias $\lambda/(n - 1) \to 0$ as $n \to \infty$, so $1/\overli
 A simulation (Fig.\ \@ref(fig:BiasExponential)) using $\lambda = 2$ shows that, in a sample of size $n = 3$, the mean value of $1/\overline{x}$ is $2.93$, a poor estimate of $\lambda  = 2$. 
 The theoretical expected value is
 $$
-  \frac{n\lambda}{n - 1} = \frac{3\times 2}{2 - 1} = 3,
+  \frac{n\lambda}{n - 1} = \frac{3\times 2}{3 - 1} = 3,
 $$
-which is close to the  value in the simulation.
+which is close to the value in the simulation.
 :::
 
 
@@ -523,10 +527,10 @@ hist(Xest,
      xlab = expression(1/bar(italic(x))))
 axis(side = 1)
 
-points(x = mean(Xest),
+points(x = lambda,
        y = 0,
        pch = 19)
-points(x = lambda,
+points(x = mean(Xest),
        y = 0,
        cex = 1.75,
        lwd = 2,
@@ -566,16 +570,16 @@ Using the samples found earlier (Sect.\ \@ref(SamplingDistributionsLargerPopulat
 
 
 ```{r, fig.show='hide'}
-s2mu <- function(x) { (sum(x - x_Mn)^2) / length(x) }  # Function to find sS2_mu
-Xvar_5 <- apply(Xsample_5,                             # Apply fn to each col
+s2mu <- function(x) { sum( (x - x_Mn)^2 ) / length(x) }  # Function to find S^2_mu
+Xvar_5 <- apply(Xsample_5,                               # Apply fn to each col
                 MARGIN = 2,
-                FUN = s2mu)
+                FUN    = s2mu)
 hist(Xvar_5) 
 mean(Xvar_5)
 
 Xvar_100 <- apply(Xsample_100,
                   MARGIN = 2,
-                  FUN = s2mu)
+                  FUN    = s2mu)
 hist(Xvar_100) 
 mean(Xvar_100)
 ```
@@ -585,7 +589,7 @@ mean(Xvar_100)
 par( mfrow = c(1, 2))
 
 hist(Xvar_5,
-     xlab = expression(italic(x)),
+     xlab = "Sample variance",
      main = expression(bold(Variance~estimates~italic(n)==5)),
      ylab = "",
      axes = FALSE) 
@@ -601,7 +605,7 @@ points(x = mean(Xvar_5),
        pch = 4)
 
 hist(Xvar_100,
-     xlab = expression(italic(x)),
+     xlab = "Sample variance",
      main = expression(bold(Variance~estimates~italic(n)==100)),
      ylab = "",
      axes = FALSE) 
@@ -663,7 +667,7 @@ Hence,
 \end{align*}
 This shows that $\operatorname{E}[S^2_n] \ne\sigma^2$, and so the estimator is a *biased estimator* of\ $\sigma^2$.
 Again, the estimator is asymptotically unbiased,\index{Unbiased estimator!asymptotically} as $\operatorname{E}[S^2_n] \to\sigma^2$ as $n\to\infty$.
-Replacing the unknown\ $\mu$ with the estimate\ $\overline{X}$ introduces additional variation, causing $S^2_n$ to systematically underestimate the value of\ $\sigma^2$.
+Since $\sum_i (X_i - c)^2$ is smallest when $c = \overline{X}$, the observations are on average closer to\ $\overline{X}$ than to\ $\mu$, causing $S^2_n$ to systematically underestimate\ $\sigma^2$.
 
 Using the sample found earlier, the empirical estimates\ $S^2_n$\index{Empirical variances} can be found for samples of size $n = 5$ and $n = 100$ (Fig.\ \@ref(fig:SDvarPlots), top panels).
 The values of $\operatorname{E}[S^2_n]$ for $n = 5$ and $n = 100$ are
@@ -695,8 +699,7 @@ Xvar_100   <- apply(Xsample_100,
                     MARGIN = 2, 
                     FUN = var) 
 
-xRange_A   <- c(0, 50)
-xRange_100 <- c(0, 65)
+xRange_A   <- c(0, 70)
 
 #####
 
@@ -792,9 +795,7 @@ points(x = mean(Xvar_100),
 ```
 
 
-
-To obtain an *unbiased estimator*, we could multiply $S^2_n$ by $(n - 1)/n$ (which is a constant), and this *does* produce an unbiased estimator.
-
+To obtain an *unbiased estimator*, multiply $S^2_n$ by the constant $n/(n - 1)$; since $\operatorname{E}[S^2_n] = (n - 1)\sigma^2/n$, this produces an unbiased estimator.
 
 :::{.theorem #SampleVarianceUnbiasedXbar name="An unbiased estimator for $\sigma^2$ ($\mu$ unknown)"}
 When the value of\ $\mu$ is unknown, an *unbiased* estimator of\ $\sigma^2$ is 
@@ -841,7 +842,7 @@ Similarly, using the properties of the variance, the variance of $\overline{X}$ 
 \begin{align*}
     \operatorname{var}[\overline{X}]
   &= \operatorname{var}[(X_1 + X_2 + \cdots + X_n)/n]\\
-  &= \frac{1}{n^2} \operatorname{var}[X_1 + X_2 + \cdots X_n]\\
+  &= \frac{1}{n^2} \operatorname{var}[X_1 + X_2 + \cdots + X_n]\\
   &= \frac{1}{n^2} \times n\sigma^2\quad\text{(since the $X_i$ are iid)}\\
   &= \frac{\sigma^2}{n}.
 \end{align*}
@@ -863,7 +864,7 @@ In practice this means that to double the precision of\ $\overline{X}$ (i.e., to
 
 Another important feature of Theorem\ \@ref(thm:SamplingDistMean) is that the results do not rely on knowing the distribution of the population\ $X$.
 The result applies for random samples drawn from *any* distribution, provided the $X_i$ are iid.
-In Sect.\ \@ref(SamplingDistributionsNormal), we consider the shape of the sampling distribution when the population specifically has a normal distribution; then in Sect.\ \@ref(CentralLimitTheorem) we consider the shape of the sampling distribution when the population has *any* distribution
+In Sect.\ \@ref(SamplingDistributionsNormal), we consider the shape of the sampling distribution when the population specifically has a normal distribution; then in Sect.\ \@ref(CentralLimitTheorem) we consider the shape of the sampling distribution when the population has *any* distribution.
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
@@ -897,8 +898,8 @@ hist(sim_means[[1]])
 hist(sim_means[[2]])
 hist(sim_means[[3]])
 
-# The variance when n = 100 should be about twenty times larger
-# than the variance for n = 5:
+# The variance when n = 5 should be about twenty times larger
+# than the variance for n = 100:
 var(sim_means[[1]]) / var(sim_means[[3]])
 ```
 
@@ -922,7 +923,7 @@ points(x = 1/lambda,
 hist(sim_means[[2]], 
      axes = FALSE,
      xlim = c(0, 2),
-     main = "Sample means:\nn = 15", 
+     main = "Sample means:\nn = 20", 
      sub = bquote("(mean;" ~ .(round(mean(sim_means[[2]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[2]]), 4))),
      ylab = "",
      xlab = "Sample mean")
@@ -953,11 +954,11 @@ points(x = 1/lambda,
 The normal distribution is used to model many naturally occurring phenomena (Sect.\ \@ref(Normal)). 
 Consequently, we begin by studying the sampling distributions of statistics based on data drawn from normal populations.
 
-The following result proves establishes that any linear combination of independent normal random variables is itself normally distributed.
+The following result establishes that any linear combination of independent normal random variables is itself normally distributed.
 
 
 :::{.theorem #LinearComb name="Linear combinations"}
-Let $X_i\sim N(\mu_i,\sigma^2_i)$ where $i = 1, 2, \dots n$. 
+Let $X_i\sim N(\mu_i,\sigma^2_i)$ independently, for $i = 1, 2, \dots, n$.
 Define the linear combination\ $Y$ as
 $$
    Y = a_1 X_1 + a_2 X_2 + \dots + a_nX_n.
@@ -965,24 +966,7 @@ $$
 Then $Y \sim N(\sum_i a_i\mu_i, \sum_i a^2_i\sigma^2_i)$.
 
 ::::{.proof}
-From Theorem\ \@ref(thm:NormalProperties), the MGF of the random variable\ $X_i$ is
-$$
-   M_{X_i} (t)
-   = \exp\left(\mu_i t + \frac{1}{2} \sigma^2_i t^2\right)\quad\text{for $i = 1, 2, \dots, n$}.
-$$
-So, for a constant\ $a_i$ (using Theorem\ \@ref(thm:ExpectationLinear) with $\beta = 0$, $\alpha = a_i$):
-\begin{align*}
-   M_{a_i X_i}(t)
-   &= M_{X_i}(a_it)\\
-   &= \exp\left(\mu_i a_i t + \frac{1}{2} \sigma^2_i a^2_i t^2\right).
-\end{align*}
-Since the MGF of a sum of independent random variables is equal to the product of their MGFs,
-\begin{align*}
-     M_Y(t)   
-     &= \prod^n_{i = 1} \exp\left( \mu_i a_i t + \frac{1}{2} \sigma^2_i a^2_i t^2 \right)\\
-     &= \exp\left( t\Sigma a_i\mu_i +\frac{1}{2} t^2 \Sigma a^2_i \sigma^2_i \right).
-\end{align*}
-This is the MGF of a normal random variable with mean $\operatorname{E}[Y] = \Sigma a_i\mu_i$ and variance $\operatorname{var}[Y] = \Sigma a^2_i\sigma^2_i$.
+This result was derived using MGFs in Example\ \@ref(exm:MGFNormalLinear).
 ::::
 :::
 
@@ -994,7 +978,7 @@ $$
   \quad\text{and}\quad
   X_2 \sim N(25, \sigma^2 = 1)
 $$
-and $a_1 = -8$ and $a_2 = 10$.
+independently, and $a_1 = -8$ and $a_2 = 10$.
 Then, by Theorem\ \@ref(thm:LinearComb), $Y = a_1 X_1  + a_2 X_2$ has a normal distribution, with
 \begin{align*}
   \operatorname{E}[Y]    &= a_1\mu_1       + a_2\mu_2         = (-8\times 2) + (10\times 25) = 234;\\
@@ -1075,7 +1059,7 @@ Define the sum\ $T_n$ and mean\ $\overline{X}$ respectively as
    \overline{X}
    &= (X_1+X_2 + \dots + X_n)/n.
 \end{align*}
-Then $S\sim N(n\mu, n\sigma^2)$ and $\overline{X}\sim N(\mu, \sigma^2/n)$.
+Then $T_n\sim N(n\mu, n\sigma^2)$ and $\overline{X}\sim N(\mu, \sigma^2/n)$.
 
 ::::{.proof}
 See Exercise\ \@ref(exr:SumMean).
@@ -1093,7 +1077,7 @@ For any size sample drawn from a normal distribution, the sample means have a no
 
 
 :::{.example #CLTSugarSachets name="Sums of rvs"}
-Sugar sachets (for sweetening hot drinks) typical are manufactured so that the weights of sugar (in grams) in each sachet\ $W$ are iid with a normal distribution having a mean of $4\gs$ and standard deviation of\ $0.1\gs$.
+Sugar sachets (for sweetening hot drinks) are typically manufactured so that the weights of sugar (in grams) in each sachet\ $W$ are iid with a normal distribution having a mean of $4\gs$ and standard deviation of\ $0.1\gs$.
 
 For catering purposes, sachets are sold in cartons of\ $1000$.
 What is the probability that a carton contains more than\ $4010\gs$ of sugar? 
@@ -1123,13 +1107,13 @@ The probability is about $0.08$\%.
 :::
 
 
-:::{.example #CLTweights name="CLT"}
-The IQs for a large population of $10$\ year-old boys is assumed to be normally distributed, with a mean of\ $110$ and a variance of\ $144$. 
+:::{.example #CLTweights name="Choosing a sample size"}
+The IQs for a large population of $10$-year-old boys are assumed to be normally distributed, with a mean of\ $110$ and a variance of\ $144$. 
 How large a sample is needed to have a probability of\ $0.9$ that the *mean* IQ of the sample would not differ from the expected value\ $110$ by more than\ $5$?
 
 Let\ $X_i$ be the IQ of the $i$th\ boy; then $X_i \sim N(110, 144)$.
 Consider a sample of size\ $n$ and let $\overline{X} = \sum^n_{i = 1}X_i/n$; then $\overline{X}\sim N(110, 144/n)$.
-The question asks to find the values of\ $n$ such that
+The question asks for the smallest value of\ $n$ such that
 $$
    \Pr(|\overline{X} - 110|\leq 5) = 0.90.
 $$
@@ -1139,7 +1123,7 @@ $$
 $$
 hence
 $$
-   \Pr(Z \leq 5\sqrt{n} /12) = 0.90. 
+   \Pr(|Z| \leq 5\sqrt{n} /12) = 0.90, \quad\text{so that}\quad \Pr(Z \leq 5\sqrt{n} /12) = 0.95.
 $$
 Using **R** and being careful (see Fig.\ \@ref(fig:IQFindZ)):
 ```{r echo=TRUE}
@@ -1211,7 +1195,7 @@ arrows(x0 = 2.5,
 A design involves a plunger fitting into a cylindrical tube.
 The diameter of the plunger can be considered a normal random variable with mean $2.1\cms$ and standard deviation $0.1\cms$.
 The inside diameter of the cylindrical tube is a normal random variable with mean $2.3\cms$ and standard deviation $0.05\cms$. 
-For a plunger and tube chosen randomly from a day's production run, find the probability that the plunger will *not* fit into the cylinder.
+For a plunger and tube chosen randomly (and independently) from a day's production run, find the probability that the plunger will *not* fit into the cylinder.
 
 Let\ $X$ and\ $Y$ be the diameter of the plunger and cylinder respectively.
 Then $X\sim N\big(2.1, (0.1)^2\big)$ and $Y\sim N\big( 2.3, (0.05)^2\big)$, and we seek $\Pr(Y < X)$.
@@ -1219,18 +1203,18 @@ The distribution of $Y - X$ is $N(2.3 - 2.1, 0.0025 + 0.01)$ so that
 \begin{align*}
    \Pr(Y - X < 0) 
    &= \Pr\left(Z <\frac{0 - 0.2}{\sqrt{0.0125}}\right) \quad\text{where $Z\sim N(0,1)$}\\
-   &= \Pr(Z < -1.78) = 0.0375.
+   &= \Pr(Z < -1.70) = 0.0368.
 \end{align*}
 In **R**:
 ```{r}
-pnorm( -1.78 )
+pnorm( -0.2 / sqrt(0.0125) )
 ```
 :::
 
 
 ### The Central Limit Theorem {#CentralLimitTheorem}
 
-In Sect.\ \@ref(SamplingDistributionMean), general results are given describing the *mean* and *variance* of the sample mean which holds for any population distribution, but do not say anything about the *distribution* of the sample means.
+In Sect.\ \@ref(SamplingDistributionMean), general results are given describing the *mean* and *variance* of the sample mean, which hold for any population distribution, but they do not say anything about the *distribution* of the sample means.
 Theorem\ \@ref(thm:SumMean) states that the distribution is normal when the population is normally distributed.
 
 Although these results are important, usually the distribution of the population from which the random sample is drawn is unknown.
@@ -1238,14 +1222,14 @@ Remarkably, even when the population is *not* normally distributed, the sampling
 
 
 :::{.theorem #CLT name="Central Limit Theorem (CLT)"}
-Let $X_1, X_2, \dots, X_n$ be a random sample from a distribution with mean\ $\mu$ and variance\ $\sigma^2$.
+Let $X_1, X_2, \dots, X_n$ be a random sample from a distribution with mean\ $\mu$ and finite variance\ $\sigma^2 > 0$.
 Then the random variable
 $$
    Z_n 
    = \frac{\overline{X} - \mu}{\sigma / \sqrt{n}}
 $$
 converges in distribution to a standard normal variable as $n\to\infty$.
-'Convergence in distribution' means that the distribution of $Z_n$ converges to a standard normal distribution as $n\to \infty$. 
+'Convergence in distribution' means that $\Pr(Z_n \le z) \to \Phi(z)$ as $n\to\infty$, for every value of\ $z$.
 
 ::::{.proof}
 The proof is long, so is deferred to Appendix\ \@ref(CLTProof).
@@ -1258,15 +1242,15 @@ The *Central Limit Theorem* (Theorem\ \@ref(thm:CLT)) is one of the most importa
 :::
 
 
-The Central Theorem states that when\ $n$ is 'large', $Z_n$ is expected to approximate a standard normal distribution. 
+The Central Limit Theorem states that when\ $n$ is 'large', $Z_n$ is expected to approximate a standard normal distribution. 
 Transforming $Z_n$ back to the sample mean, $\overline{X}$ can be expected to approximate a $N(\mu, \sigma^2/n)$ distribution.
 
 In practice, the distribution of\ $\overline{X}$ is sufficiently close to that of a normal distribution when\ $n$ is larger than about\ $25$ in most situations.
-However, if the population distribution is severely skewed, larger samples sizes may be necessary for the approximation to be adequate in practice.
+However, if the population distribution is severely skewed, larger sample sizes may be necessary for the approximation to be adequate in practice.
 
 
 ::: {.importantBox .important data-latex="{iconmonstr-warning-8-240.png}"}
-In simple terms, the *Central Limit Theorem* states that, for a random variable\ $X$, whatever its distribution, the distribution of the *sample mean* $\overline{X}$ becomes approximately normal as the sample size \(n\) increases.\index{Central Limit Theorem}
+In simple terms, the *Central Limit Theorem* states that, for a random variable\ $X$ with finite variance, whatever its distribution, the distribution of the *sample mean* $\overline{X}$ becomes approximately normal as the sample size \(n\) increases.\index{Central Limit Theorem}
 
 In particular, for large\ $n$,
 
@@ -1290,14 +1274,14 @@ If the data come from a normal distribution, then the distribution of the sample
 
 
 :::{.example #CLTPoisson name="CLT and a Poisson distribution"}
-In the **R** code below, data come from a Poisson distribution (Fig.\ \@ref(fig:PoissonCLT), left panel) with $\lambda = 2$.
+Data come from a Poisson distribution (Fig.\ \@ref(fig:PoissonCLT), left panel) with $\lambda = 2$.
 However, the mean of samples of size $n = 10$ (centre panel) and $n = 100$ (right panel) are approximately distributed as a normal distribution.
 The variance of the sample means for the larger sample size is smaller than that for $n = 10$, and the distribution looks more like a normal distribution for the larger sample size.
 :::
 
 
 ```{r PoissonCLT, echo=FALSE, fig.cap="The Central Limit Theorem. Left: the distribution of the individual observations that follow a Poisson distribution. Centre: the empirical sampling distribution of the sample mean for samples of size $n = 10$. Right: the empirical sampling distribution of the sample mean for samples of size $n = 100$. The thick dashed lines represent the theoretical asymptotic normal distribution. Note that the scale on the horizontal axis is different for each plot.", fig.align="center", fig.width=7, out.width='100%', fig.height=2.75}
-# The distribution of individuals has a uniform distribution:
+# The individual observations have a Poisson distribution:
 set.seed(40516) # For reproducibility
 sample_Size_10 <- 10
 sample_Size_100 <- 100
@@ -1308,10 +1292,10 @@ lambda <-2
 number_Simulations <- 10000
 
 for (i in 1:number_Simulations){
-  # Take a sample of size 5
+  # Take a sample of size 10
   Xs_10 <- rpois(sample_Size_10, 
                  lambda = lambda)
-  # Take a sample of size 20
+  # Take a sample of size 100
   Xs_100 <- rpois(sample_Size_100, 
                   lambda = lambda)
 
@@ -1329,8 +1313,8 @@ plotDiscrete( x = x,
                          lambda = lambda),
               las = 1,
               xlab = expression(italic(x)),
-              ylab = "Prob. fn",
-              main = "Distribution of the\nindividuals observations")
+              ylab = "PMF",
+              main = "Distribution of the\nindividual observations")
 
 hist( sample_Means_10,
       las = 1,
@@ -1363,26 +1347,26 @@ axis(side = 1)
 
 
 :::{.example #CoffeeVending name="CLT"}
-When a coffee machine makes a single espresso-style shot, the volume of water in millimetres\ $W$ that is dispensed has a mean of $30\mLs$ with a standard deviation of $2.2\mLs$.
+When a coffee machine makes a single espresso-style shot, the volume of water in millilitres\ $W$ that is dispensed has a mean of $30\mLs$ with a standard deviation of $2.2\mLs$.
 
-Find the probability that the *average* volume of water is a random sample of size\ $36$ shots is less than $31\mLs$.
+Find the probability that the *average* volume of water in a random sample of size\ $36$ shots is less than $31\mLs$.
 
 The distribution of\ $W$ is not given, but the mean and standard deviation of\ $W$ are given.
-The distribution of the sample mean\ $\overline{W}$ can be approximated by the normal distribution with mean of $\mu = 30$ and standard error of $\sigma_{\overline{W}} = \sigma/\sqrt{n} = 2.2/\sqrt{36} = 0.3718\mLs$, according to the CLT.
-That is, approximately $\overline{W} \sim N(30, 0.3718^2)$.
+The distribution of the sample mean\ $\overline{W}$ can be approximated by the normal distribution with mean of $\mu = 30$ and standard error of $\sigma_{\overline{W}} = \sigma/\sqrt{n} = 2.2/\sqrt{36} = 0.3667\mLs$, according to the CLT.
+That is, approximately $\overline{W} \sim N(30, 0.3667^2)$.
 Now
 $$
    \Pr(\overline{W} < 31) 
-   \approx \Pr\left(Z < \frac{31 - 30}{0.3718}\right)
-   = \Pr(Z < 2.69).
+   \approx \Pr\left(Z < \frac{31 - 30}{0.3667}\right)
+   = \Pr(Z < 2.73).
 $$
 In **R**:
 
 ```{r}
-pnorm(2.69)
+pnorm(2.73)
 ```
 
-Hence, $\Pr(\overline{W} < 31) \approx 0.0036$, or approximately\ $99.6$%.
+Hence, $\Pr(\overline{W} < 31) \approx 0.997$, or approximately\ $99.7$%.
 :::
 
 
@@ -1395,18 +1379,19 @@ Then define $Y = X_1 + \dots + X_{12}$, so that we seek $\Pr(Y\geq 52)$.
 
 To use Theorem\ \@ref(thm:CLT), see that '$Y\geq 52$' is equivalent to '$\overline{X}\geq 52/12$', where $\overline{X} = Y/12$ is the mean number showing from the $n = 12$\ tosses.
 
-Since the distribution of each\ $X_i$ is a continuous uniform distribution with $\Pr(X_i = x) = 1/6$ (for $x = 1, 2, \dots, 6$), then $\operatorname{E}[X_i] = 7/2$ and $\operatorname{var}[X_i] = 35/12$ (Sect.\ \@ref(DiscreteUniformProperties)).
+Since the distribution of each\ $X_i$ is a discrete uniform distribution with $\Pr(X_i = x) = 1/6$ (for $x = 1, 2, \dots, 6$), then $\operatorname{E}[X_i] = 7/2$ and $\operatorname{var}[X_i] = 35/12$ (Sect.\ \@ref(DiscreteUniformProperties)).
 Hence, $\operatorname{E}[\overline{X}] = 7/2$ and $\operatorname{var}[\overline{X}] = 35/(12^2)$, and so 
-$\overline{X} \sim N(7/2, \sigma^2 = 35/(12^2))$. 
+$\overline{X} \sim N(7/2, \sigma^2 = 35/(12^2))$ approximately.
 
 Then, from Theorem\ \@ref(thm:CLT),
 \begin{align*}
   \Pr(Y\geq 52) 
     & \simeq \Pr(\overline{X}\geq 52/12)\\
-    &= \Pr_N \left(Z\geq \frac{52/12 - 7/2}{\sqrt{35/144}}\right)\\
+    &= \Pr \left(Z\geq \frac{52/12 - 7/2}{\sqrt{35/144}}\right)\\
     &= 1 - \Phi(1.690) = 0.0455
 \end{align*}
 The probability is approximately\ $4.6$%.
+Since\ $Y$ is discrete, a continuity correction (Sect.\ \@ref(NormalApproxBinomial)) improves the approximation: using $\Pr(Y \ge 51.5)$ gives $0.054$, very close to the exact value of\ $0.0543$.
 :::
 
 
@@ -1456,7 +1441,7 @@ $$
    \Pr(V > 105) 
    \approx \Pr\left (Z > \frac{105 - 100}{12.91}\right )
    = 1 - \Phi(0.387)
-   = 0.352.
+   = 0.349.
 $$
 The probability is approximately\ $35$%.
 :::
@@ -1466,9 +1451,9 @@ The probability is approximately\ $35$%.
 ### The normal approximation to the binomial {#NormalApproxBinomialCLT}
 
 \index{Binomial distribution!normal approximation}
-The normal approximation to the binomial distribution (Sect.\ \@ref(NormalApproxBinomial)) can be seen as an application of the [Central Limit Theorem](#thm:CLT).\index{Central Limit Theorem}
+The normal approximation to the binomial distribution (Sect.\ \@ref(NormalApproxBinomial)) can be seen as an application of the Central Limit Theorem (Theorem\ \@ref(thm:CLT)).\index{Central Limit Theorem}
 The essential observation is that a sample proportion is a sample mean. 
-Consider a sequence of independent [Bernoulli trials](#def:BernoulliTrials) resulting in the random sample $X_1, X_2, \dots, X_n$ where
+Consider a sequence of independent Bernoulli trials (Def.\ \@ref(def:BernoulliTrials)) resulting in the random sample $X_1, X_2, \dots, X_n$ where
 $$
   X_i
   =
@@ -1527,7 +1512,7 @@ Having discussed the sampling distribution of the sample mean, we now turn to th
 for a sample $X_1, \dots, X_n \overset{\text{iid}}{\sim} N(\mu, \sigma^2)$ (Theorem\ \@ref(thm:SampleVarianceUnbiasedXbar)).
 We seek the distribution of $S^2$.
 
-Before deriving the sampling distribution of\ $S^2$, one foundational result is needed…
+Before deriving the sampling distribution of\ $S^2$, one foundational result is needed.
 
 
 :::{.theorem #MeanVarInd name="Sample mean and variance are independent"}
@@ -1559,7 +1544,7 @@ $$
 Note that $Y \sim \text{Gamma}(\alpha = 1/2, \beta = 2)$.
 
 Now consider $Z_1, Z_2, \dots Z_n\overset{\text{iid}}{\sim} N(0, 1)$, and the summation $\sum_{i = 1}^n Z_i^2$.
-Since each\ $Z_i^2$ has the same gamma distribution, the distribution of the summation can be found, using MGFs (Exercise\ \@ref(exr:SumZ2)), as
+Since the\ $Z_i^2$ are independent with the same gamma distribution, the distribution of the summation can be found, using MGFs (Exercise\ \@ref(exr:SumZ2)), as
 $$
   \sum_{i = 1}^n Z_i^2 \sim \text{Gamma}(\alpha = n/2, \beta = 2).
 $$
@@ -1672,7 +1657,8 @@ Now, write $W = U - V$, where
   \frac{n(\overline{X} - \mu)^2}{\sigma^2}
   \sim \chi^2_1.
 \end{align*}
-Using the fact that\ $U$ and\ $V$ are independent (a consequence of the independence of sample mean and sample variance under normality; Theorem\ \@ref(thm:MeanVarInd)), we proceed via MGFs.
+Since\ $W$ depends on the data only through\ $S^2$, and\ $V$ only through\ $\overline{X}$, $W$ and\ $V$ are independent (Theorem\ \@ref(thm:MeanVarInd)). 
+We proceed via MGFs.
 Since $U = W + V$ and\ $W$ and\ $V$ are independent, the MGF of\ $U$ factorises as
 $$
   M_U(t)
@@ -1738,9 +1724,10 @@ The sampling distribution can be found from Theorem\ \@ref(thm:SamplingDistVaria
 $$
   \frac{n - 1}{4} S^2 \sim \chi^2_{n - 1}.
 $$
-Figure\ \@ref(fig:ChiS2R) shows the empirical sampling distribution for the scaled sample standard deviation for both sample sizes.
-Again the larger sample size produces a sampling distribution with a smaller variance.
+Figure\ \@ref(fig:ChiS2R) shows the empirical sampling distribution of the scaled sample variance $(n - 1)S^2/\sigma^2$ for both sample sizes, with the $\chi^2_{n-1}$ density overlaid.
+The *scaled* quantity has variance $2(n - 1)$, which grows with\ $n$; however, $S^2$ itself has variance $2\sigma^4/(n - 1)$, which shrinks as\ $n$ grows.
 :::
+
 
 ```{r fig.show='hide'}
 set.seed(42)
@@ -1770,7 +1757,7 @@ curve(dchisq(x, df = n_b - 1), add = TRUE, lwd = 2)
 ```
 
 
-```{r ChiS2R, echo=FALSE, fig.align="center", fig.cap="The sampling distribution of the scaled standard deviation. The scale on the horizontal axis is different for the two plots.", fig.width=8, fig.height=3.25, out.width='90%'}
+```{r ChiS2R, echo=FALSE, fig.align="center", fig.cap="The sampling distribution of the scaled sample variance. The scale on the horizontal axis is different for the two plots.", fig.width=8, fig.height=3.25, out.width='90%'}
 # Plot histogram vs true chi^2(n-1) density
 par(mfrow = c(1, 2))
 
@@ -1778,9 +1765,9 @@ hist(scaled_S2_a,
      freq = FALSE,
      ylim = c(0, 0.18),
      axes = FALSE,
-     main = "Scaled sample standard\ndeviation: n = 5",
+     main = "Scaled sample\nvaiation: n = 5",
      ylab = "",
-     xlab = "Sample standard deviation")
+     xlab = expression((italic(n) - 1)*italic(S)^2/sigma^2))
 axis(side = 1)
 
 curve(dchisq(x, df = n_a - 1), 
@@ -1793,15 +1780,13 @@ hist(scaled_S2_b,
      freq = FALSE,
      axes = FALSE,
      ylab = "",
-     main = "Scaled sample standard\ndeviation: n = 20",
-     xlab = "Sample standard deviation")
+     main = "Scaled sample\nvariance: n = 20",
+     xlab = expression((italic(n) - 1)*italic(S)^2/sigma^2))
 axis(side = 1)
 
 curve(dchisq(x, df = n_b - 1), 
       add = TRUE, 
       lwd = 2)
-
-
 ```
 
 
@@ -1884,7 +1869,7 @@ More generally, if $Z\sim N(0, 1)$ and $V \sim \chi^2_\nu$ are independent, then
 
 
 :::{.definition #TDistribution name="$t$-distribution"}
-Suppose \(Z \sim N(0,1)\) and \(V \sim \chi^2_\nu\). 
+Suppose \(Z \sim N(0,1)\) and \(V \sim \chi^2_\nu\) are independent.
 Then the random variable
 \begin{equation}
   T = \frac{Z}{\sqrt{V/\nu}}
@@ -1895,7 +1880,7 @@ has a $t$-distribution with\ $\nu$ degrees of freedom.
 
 
 For non-normal populations, the statistic\ $T$ is not exactly $t$-distributed. 
-However, for large samples, its distribution is often well approximated by a $t$-distribution due to the Central Limit Theorem and the fact that\ $S^2$ converges to\ $\sigma^2$ for large samples
+However, for large samples, its distribution is often well approximated by a $t$-distribution due to the Central Limit Theorem and the fact that\ $S^2$ converges to\ $\sigma^2$ for large samples.
 
 
 :::{.theorem #TDistributionPDF name="$t$-distribution PDF"}
@@ -1933,7 +1918,7 @@ where `df` is the degrees of freedom (see Appendix\ \@ref(UseRDistributions)).
 :::
 
 
-```{r TPlots, echo=FALSE, out.width='100%', fig.height=2.75, fig.width=6.5, fig.cap="Some $t$-distributions (with normal distributions in lighter-coloured lines), with mean\\ $0$ and variance\\ $1$."}
+```{r TPlots, echo=FALSE, out.width='100%', fig.height=2.75, fig.width=6.5, fig.cap=fig.cap="Some $t$-distributions (thick lines), with the standard normal distribution (lighter-coloured lines) for comparison."}
 par( mfrow = c(1, 3))
 
 xx <- seq(-4, 4,
@@ -2009,7 +1994,7 @@ In addition, from Theorem\ \@ref(thm:TDistProperties), $\operatorname{var}[X] \t
 Notice that\ $T$ represents a *standardised* version of the sample mean.
 
 
-:::{.example #CalcaltingT name="Calculating $T$"}
+:::{.example #CalculatingT name="Calculating $T$"}
 A random sample $\{21, 18, 16, 24, 16\}$ is drawn from a normal population with mean of\ $20$.
 
 To find the value of\ $T$ for this sample, first find (from the sample): $\overline{x} = 19.0$ and $s^2 = 12.0$. 
@@ -2029,10 +2014,10 @@ pt(-0.645, df = 4)
 
 :::{.example #Tsleeptime name="$T$-statistic"}
 The recommendation for Taiwanese pre-school children is to have at least\ $10\hs$ of sleep per night.
-@lin2021sleep sampled\ $39$ girls and found the sample mean was =\ $8.64\hs$ with a sample standard deviation of $s = 0.37\hs$.
-Determine the probability that the sample would would be less than\ $8.64\hs$ if the mean in the population was\ $10\hs$, as recommended.
+@lin2021sleep sampled\ $39$ girls and found the sample mean was\ $8.64\hs$ with a sample standard deviation of $s = 0.37\hs$.
+Determine the probability that the sample mean would be less than\ $8.64\hs$ if the mean in the population was\ $10\hs$, as recommended.
 
-Define the overnight sleep time for each girls as\ $X$.
+Define the overnight sleep time for each girl as\ $X$.
 Since the sample size is moderately large ($n = 39$), the Central Limit Theorem implies that the sample mean\ $\overline{X}$ is approximately normally distributed.
 
 Because the population variance\ $\sigma^2$ is unknown, we use\ $S^2$.
@@ -2044,12 +2029,12 @@ has an approximate $t$-distribution, with $\nu = n - 1 = 38$ degrees of freedom.
 
 Using $\mu = 10$, $s^2 = 0.37^2$ and $\overline{X} = 8.64$, compute
 $$
-  t = \frac{8.64 - 10}{0.37/\sqrt{39}} \approx -22.97.
+  t = \frac{8.64 - 10}{0.37/\sqrt{39}} \approx -22.95.
 $$
-Hence $\Pr(\overline{X} < 8.64) = \Pr(T < -22.97)$; using\ **R**:
+The probability of observing a value of\ $T$ this small (or smaller) is $\Pr(T < -22.95)$; using\ **R**:
 
 ```{r}
-pt(-22.97, df = 38)
+pt(-22.95, df = 38)
 ```
 
 If the population mean is\ $10\hs$ (as per the recommendation), it is *extremely* unlikely that the sample mean from a sample of\ $39$ girls would be lower than $8.64\hs$. 
@@ -2074,7 +2059,7 @@ The two sample variances can be compared using
 $$
   \frac{U_1/(n_1-1)}{U_2/(n_2-1)}.
 $$
-This ratio occurs so often in practice that is has its own name: an $F$-distribution.
+This ratio occurs so often in practice that it has its own name: an $F$-distribution.
 
 
 :::{.definition #FDistribution name="$F$-distribution"}
@@ -2083,7 +2068,6 @@ $$
   F = \frac{U_1/\nu_1}{U_2/\nu_2},
 $$
 where $U_1 \sim \chi^2_{\nu_1}$, $U_2 \sim \chi^2_{\nu_2}$, and\ $U_1$ and\ $U_2$ are independent.
-We write $X \sim F_{\nu_1, \nu_2}$.
 :::
 
 This structure makes the $F$-distribution central to inference on variances and mean comparisons.
@@ -2153,7 +2137,7 @@ legend("topright",
        lwd = 2,
        bty = "n",
        legend = c(expression(df[2] == 1),
-                  expression(df[2] == 5),
+                  expression(df[2] == 10),
                   expression(df[2] == 100)) )
 
 
@@ -2187,7 +2171,7 @@ legend("topright",
        lwd = 2,
        bty = "n",
        legend = c(expression(df[2] == 1),
-                  expression(df[2] == 5),
+                  expression(df[2] == 10),
                   expression(df[2] == 100)) )
 
 
@@ -2202,7 +2186,7 @@ plot( x = xx,
       las = 1,
       axes = FALSE,
       main = expression(bold(atop(The~italic(F)*"-"*distribution,
-                                  with~df[1]==20))) )
+                                  with~df[1]==10))) )
 axis(side = 1)
 box()
 
@@ -2223,7 +2207,7 @@ legend("topright",
        lwd = 2,
        bty = "n",
        legend = c(expression(df[2] == 1),
-                  expression(df[2] == 5),
+                  expression(df[2] == 10),
                   expression(df[2] == 100)) )
 
 ```
@@ -2241,7 +2225,7 @@ $$
 follows an $F_{n_1 - 1,\, n_2 - 1}$-distribution.
 
 ::::{.proof}
-*A partial proof only is given.**
+*A partial proof only is given.*
 By Theorem\ \@ref(thm:SamplingDistVariance),
 $$
    U_1 = \frac{(n_1 - 1)S_1^2}{\sigma_1^2} \sim \chi^2_{n_1 - 1}
@@ -2259,9 +2243,8 @@ That this ratio has an $F_{\nu_1, \nu_2}$-distribution follows directly from Def
 :::
 
 
-::: {.linkBox .link data-latex="{iconmonstr-link-1-240.png}"}
+:::{.theorem #TSquaredF name="Relationship between the $t$- and $F$-distributions"}
 If $T \sim t_n$ then $T^2 \sim F_{1,\, n}$.
-:::
 
 
 ::::{.proof}
@@ -2272,7 +2255,7 @@ $$
 $$
 Since $Z^2 \sim \chi^2_1$ (Sect.\ \@ref(ChiSquaredDistribution)), this is a ratio of the form $\chi^2_1/1$ over $\chi^2_n/n$, which by Def.\ \@ref(def:FDistribution) has an $F_{1,n}$-distribution.
 ::::
-
+:::
 
 
 :::{.example #FProbs name="$F$-distribution probabilities"}
@@ -2335,7 +2318,7 @@ Thus, it is reasonably likely that we would observe an $F$-value as large as $F 
 
 This Appendix outlines the proof of the Central Limit Theorem (Theorem\ \@ref(thm:CLT)).
 
-Without loss of generality, first centre the $X_i$ by writing $Y_i = (X_i - \mu)/\sigma$,
+Without loss of generality, first standardise the $X_i$ by writing $Y_i = (X_i - \mu)/\sigma$,
 so that $\operatorname{E}[Y_i] = 0$, $\operatorname{var}[Y_i] = 1$, and
 $$
   Z_n = \frac{1}{\sqrt{n}} \sum_{i=1}^n Y_i.
@@ -2390,7 +2373,7 @@ $$
   \varphi_{Z_n}(t) \to \exp(-t^2/2) \quad \text{for all $t \in \mathbb{R}$}.
 $$
 The function $\exp(-t^2/2)$ is the CF of the $N(0, 1)$ distribution.
-Since $\varphi_{Z_n}(t) \to \varphi(t)$ pointwise for all\ $t$, and the limit $\varphi(t)$ is continuous at $t = 0$, then $Z_n \overset{d}{\to} Z$, where\ $Z$ has characteristic function $\varphi(t)$, and $\overset{d}{\to}$ means 'converges in distribution'.
+Since $\varphi_{Z_n}(t) \to \psi(t) = \exp(-t^2/2)$ pointwise for all\ $t$, and $\psi(t)$ is continuous at $t = 0$, Lévy's continuity theorem gives $Z_n \overset{d}{\to} Z$, where\ $Z$ has characteristic function $\psi(t)$, and $\overset{d}{\to}$ means 'converges in distribution'.
 Since $\exp(-t^2/2)$ is continuous everywhere and is the CF of $N(0, 1)$, then
 $$
   Z_n \overset{d}{\to} N(0, 1).
@@ -2425,7 +2408,7 @@ where\ $n$ is the sample size.
 :::{.exercise #MeanIndividualsObs}
 A random sample of size\ $81$ is taken from a population (with unknown distribution), with mean\ $128$ and standard deviation\ $6.3$. 
 
-1. What is the probability that an *individual observation* will fall between\ $126.6$ and\ $129.4$?
+1. If the population is normally distributed, what is the probability that an *individual observation* will fall between\ $126.6$ and\ $129.4$? Why can this not be computed if the distribution is unknown?
 1. What is the probability that the *sample mean* will fall between\ $126.6$ and\ $129.4$?
 1. What is the probability that the *sample mean* will *not* fall between\ $126.6$ and\ $129.4$?
 :::
@@ -2443,25 +2426,25 @@ $$
 $$
 
 
-1. Determine the probability that a *single observation* will be within one standard deviation of the population mean.
+1. For a sample of size $n = 30$, determine the probability that the *sample mean* will be within\ $0.1$ of the population mean, using the Central Limit Theorem (Theorem\ \@ref(thm:CLT)).
 1. Determine the probability that the *sample mean* will be within one standard deviation of the population mean, using the [*Central Limit Theorem*](#CentralLimitTheorem).
 :::
 
 
 :::{.exercise #EggsVariance}
-Suppose the weights of eggs in a carton (of twelve eggs) have a weight that is normally distributed with mean\ $59\gs$ and variance\ $0.7\gs$.
+Suppose the weights of eggs are normally distributed with mean\ $59\gs$ and variance\ $0.7\gs^2$.
 
-1. Find the probability that, in a sample of $20$\ cartons, the sample mean weight will exceed $59.5\gs$. 
+1. Find the probability that the mean weight of a random sample of $20$\ eggs will exceed $59.5\gs$.
 1. Find the probability that a sample of twelve eggs will produce a sample variance of greater than\ $1$.
 :::
 
 
 :::{.exercise #EggsBroken}
-In a carton of a twelve eggs, the number broken has a Poisson distribution with mean\ $0.2$. 
+In a carton of twelve eggs, the number broken has a Poisson distribution with mean\ $0.2$. 
 
 1. Find the probability that, in a sample of $20$\ cartons, the sample mean of the number of broken eggs per carton is more than one.
   (Use the *Central Limit Theorem*.)
-2. Find the probability that, in any *single* carton, the probability that more than one egg is broken.
+2. Find the probability that more than one egg is broken in a single carton.
 :::
 
 
@@ -2485,7 +2468,7 @@ A random sample of size $n = 9$ is taken from the distribution, and the sample m
 
 :::{.exercise #RandomNormalSize9}
 Generate a random sample of size $n = 9$ from a $N(10, 36)$ distribution hundreds of times.
-Obtain the mean and variance of\ $\sum_i X_i$ and\ $\overline{X}$ for each sample.
+For each sample, compute $\sum_i X_i$ and\ $\overline{X}$; then find the mean and variance of these values across all samples.
 
 1. Verify that the distribution of the sample means is approximately normally distributed as expected.
 1. Verify that the distribution of the sum is approximately normally distributed as expected.
@@ -2495,12 +2478,12 @@ Obtain the mean and variance of\ $\sum_i X_i$ and\ $\overline{X}$ for each sampl
 
 
 :::{.exercise #Pollution}
-A manufacturing plant produces $2$\ tonnes of waste product on a given day, with a standard deviation of $0.2$\ tonnes per day. 
-Find the probability that, over a $20$\ day period, the plant produces less than $25$\ tonnes of waste if daily productions can be assumed independent.
+A manufacturing plant produces an average of $2$\ tonnes of waste product per day, with a standard deviation of $0.2$\ tonnes per day. 
+Find the probability that, over a $20$\ day period, the plant produces more than $41$\ tonnes of waste if daily productions can be assumed independent.
 :::
 
 
-:::{.exercise}
+:::{.exercise #RiverDepth}
 Let\ $Y$ be the *change* in depth of a river from one day to the next measured (in cms) at a specific location. 
 Assume\ $Y$ is uniformly distributed for $y \in [-70, 70]$.
 
@@ -2512,7 +2495,7 @@ Assume\ $Y$ is uniformly distributed for $y \in [-70, 70]$.
 :::{.exercise #Typhoid}
 The number of deaths per year due to typhoid fever is assumed to have a Poisson distribution with rate $\lambda = 4.1$ per year.
 
-1. If deaths from year to year can be assumed to be independent, what is the distribution over a $20$\ year period?
+1. If deaths from year to year can be assumed to be independent, what is the distribution of the total number of deaths over a $20$-year period?
 1. Find the probability that there will be more than $100$\ deaths due to typhoid fever in period of $20$\ years.
 :::
 
@@ -2526,30 +2509,31 @@ The probability that a cell is a lymphocyte is\ $0.2$.
 :::
 
 
-:::{.exercise}
+:::{.exercise #SamplingInfluenza}
 Suppose the probability of a person aged $80+$ years dying after receiving influenza vaccine is\ $0.006$. 
 In a sample of $200$\ persons aged $80+$\ years:
 
 1. Write down an exact expression for the probability that more than\ $5$ will die after vaccination for influenza. 
    Evaluate this expression using **R**.
-1. Write down an approximate expression for this probability and evaluate it.
+1. Write down an approximate expression for this probability using the Poisson approximation, and evaluate it.
+   Explain why a normal approximation is not appropriate here.
 1. If $4$\ persons died in a sample of\ $200$, what conclusion would you make about the probability of dying after vaccination?
    Justify your answer.
 :::
 
 
-:::{.exercise}
+:::{.exercise #CLTUniformSim}
 Illustrate the Central Limit Theorem for the uniform distribution on $[-1, 1]$ by simulation and repeated sampling, for various sample sizes.
 :::
 
 
-:::{.exercise}
+:::{.exercise #CLTExpSim}
 Illustrate the Central Limit Theorem for the exponential distribution with mean\ $1$, by simulation and repeated sampling, for various sample sizes.
 :::
 
 
 :::{.exercise #SimTdist}
-Consider a random variable\ $Z$ with a standard normal distribution $N(0, 1)$, and a random variable\ $V$ with a chi-squared distribution on\ $v$ degrees of freedom.
+Consider a random variable\ $Z$ with a standard normal distribution $N(0, 1)$, and a random variable\ $V$ with a chi-squared distribution with\ $\nu$ degrees of freedom.
 
 Simulate the distribution of
 $$
@@ -2564,16 +2548,16 @@ then show this is a $t$-distribution with\ $\nu$ degrees of freedom.
 Consider a zero-modified\index{Zero-modified distribution!Gamma modified} Gamma$(2, 1)$-distribution, with $p = 0.5$.
 
 1. Derive $\operatorname{E}[\overline{Y}_n]$ and $\operatorname{var}[\overline{Y}_n]$.
-1. Simulate the distribution of $\operatorname{E}[\overline{Y}_n]$ for $n \in \{10, 50, 200\}$, overlayed with the appropriate normal approximation.
+1. Simulate the distribution of $\overline{Y}_n$ (the mean of a sample of size\ $n$) for $n \in \{10, 50, 200\}$, overlaid with the appropriate normal approximation.
    Comment.
 :::
 
 
 :::{.exercise #SimCPG}
-Consider a compound Poisson--gamma distributions\index{Compound Poisson--gamma distribution} with $\lambda = 1.5$, $\alpha = 2$ and $\beta = 1$.
+Consider a compound Poisson--gamma distribution\index{Compound Poisson--gamma distribution} with $\lambda = 1.5$, $\alpha = 2$ and $\beta = 1$.
 
 1. Derive $\operatorname{E}[\overline{Y}_n]$ and $\operatorname{var}[\overline{Y}_n]$.
-1. Simulate the distribution of $\operatorname{E}[\overline{Y}_n]$ for $n \in \{10, 50, 200\}$, overlayed with the appropriate normal  approximation.
+1. Simulate the distribution of $\overline{Y}_n$ (the mean of a sample of size\ $n$) for $n \in \{10, 50, 200\}$, overlaid with the appropriate normal approximation.
    Comment.
 :::
 
@@ -2581,25 +2565,15 @@ Consider a compound Poisson--gamma distributions\index{Compound Poisson--gamma d
 :::{.exercise #Unbiased1}
 Let $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \operatorname{Exponential}(\lambda)$, where\ $\lambda$ is the rate parameter so that $\operatorname{E}[X_i] = 1/\lambda$.
 
-1. Show that $\overline{X}$ is a biased estimator of $1/\lambda$.
+1. Show that $\overline{X}$ is an unbiased estimator of $1/\lambda$, but that $1/\overline{X}$ is a biased estimator of\ $\lambda$ (see Example\ \@ref(exm:BiasedEstimate)).
 2. Find an unbiased estimator of\ $\lambda$.
-:::
-
-
-:::{.exercise #Unbiased2}
-Let $X_1, \ldots, X_n \overset{\text{iid}}{\sim} \operatorname{Uniform}(0, \theta)$. 
-
-1. Show that $2\overline{X}$ is an unbiased estimator of\ $\theta$.
-2. Let $M = \max(X_1, \ldots, X_n)$. 
-   Derive the distribution of $M$ and show that\ $M$ is *not* unbiased for $\theta$.
-3. Find a *function* of\ $M$ that is unbiased for\ $\theta$.
 :::
 
 
 :::{.exercise #UnbiasedVarianceMu}
 Show that the estimator 
 $$
-  S^2_\mu = \frac{1}{n} \sum_{i=1}^n (X_i - \mu)^2.
+  S^2_\mu = \frac{1}{n} \sum_{i=1}^n (X_i - \mu)^2,
 $$
 is an unbiased estimator of the population variance\ $\sigma^2$.
 :::
@@ -2608,7 +2582,7 @@ is an unbiased estimator of the population variance\ $\sigma^2$.
 :::{.exercise #UnbiasedVariance}
 Show that the estimator 
 $$
-  S^2 = \frac{1}{n - 1} \sum_{i=1}^n (X_i - \overline{X})^2.
+  S^2 = \frac{1}{n - 1} \sum_{i=1}^n (X_i - \overline{X})^2,
 $$
 is an unbiased estimator of the population variance\ $\sigma^2$.
 :::
@@ -2626,17 +2600,17 @@ Show that the distribution of $Z = X^2$ is a $\text{Gamma}(\alpha = 1/2, \beta =
 
 
 :::{.exercise #SumZ2}
-Consider $Z_i \overset{\text{iid}}{\sim}\sim \text{Gamma}(\alpha=1/2, \beta2)$ for $i = 1, 2, \dots, n$.
+Consider Consider $Z_i \overset{\text{iid}}{\sim} N(0, 1)$ for $i = 1, 2, \dots, n$, so that each $Z_i^2 \sim \text{Gamma}(\alpha = 1/2, \beta = 2)$ (Exercise\ \@ref(exr:DistZ2)).
 Use the MGF method (Sect.\ \@ref(TransformationMoments)) to show that the distribution of $\sum_{i=1}^n Z_i^2$ is a $\text{Gamma}(\alpha = n/2, \beta = 2)$ distribution.
 :::
 
 
 :::{.exercise #MeanSdIndependent}
 Let $X_1, X_2,\dots, X_n$ be a random sample of size\ $n$ from $N(\mu, \sigma^2)$.
-By Theorem\ \@ref(thm:MeanVarInd)), the sample mean $\overline{X}$ and the sample variance\ $S^2$ are independent.
+By Theorem\ \@ref(thm:MeanVarInd), the sample mean $\overline{X}$ and the sample variance\ $S^2$ are independent.
 
 To demonstrate using **R**, generate\ $1000$ simulations of data\ $X_i \sim N(1, 3)$ for $i = 1, 2, \dots n$ for $n = 50$.
-For each of the $1\,000$\ simulations, compute the sample mean and standard deviation.
+For each of the $1\,000$\ simulations, compute the sample mean and sample variance.
 
 1. Plot the sample means against the sample variances.
    Comment.
@@ -2648,7 +2622,7 @@ For each of the $1\,000$\ simulations, compute the sample mean and standard devi
 
 :::{.exercise #ChisqProb}
 The variable\ $X$ has a chi-squared distribution with $12$\ df.
-Determine the value of\ $X$ below which lies 90% of the distribution.
+Determine the value\ $x$ below which lies $90$% of the distribution.
 :::
 
 
@@ -2736,7 +2710,7 @@ Weights of a particular product are normally distributed with mean $500\gs$ and 
 1. Find the probability that a single item weighs less than $490\gs$.
 2. Find the probability that the mean weight of a random sample of $n = 25$ items is less than $490\gs$.
 3. Find the probability that the mean weight of a random sample of $n = 64$ items is less than $490\gs$.
-4. Explain why the probabilities in Parts 1–-3 decrease as the sample size increases.
+4. Explain why the probabilities in Parts\ 1–-3 decrease as the sample size increases.
 :::
 
 
@@ -2821,7 +2795,7 @@ Let $X \sim F_{4, 20}$.
 2. Let $T \sim t_{12}$. 
    Find $\Pr(T^2 > 3)$ using the $t$-distribution in **R**.
 3. Verify this answer by instead computing the equivalent probability using the $F$-distribution in **R**.
-4. Confirm the equivalence by simulation: generate $10\,000$ values of $T \sim t_{12}$ and $50{,}000$ values of $W \sim F_{1,12}$ and compare histograms of\ $T^2$ and\ $W$.
+4. Confirm the equivalence by simulation: generate $10\,000$ values of $T \sim t_{12}$ and $10\,000$ values of $W \sim F_{1,12}$ and compare histograms of\ $T^2$ and\ $W$.
 :::
 
 
@@ -2834,16 +2808,6 @@ A random sample of $n = 120$ people is taken.
 2. Using the CLT, state the approximate distribution of\ $Y$.
 3. Use the normal approximation to find $\Pr(Y \geq 50)$.
 4. Compute the exact probability using **R** and compare to the approximation.
-:::
-
-
-:::{.exercise #ExMeanVarIndep}
-Using **R**, simulate $5\,000$ samples of size $n = 30$ from $N(0, 1)$.
-For each sample, record the sample mean\ $\overline{X}$ and sample variance\ $S^2$.
-
-1. Produce a scatterplot of $\overline{X}$ against $S^2$.
-2. Compute the correlation between $\overline{X}$ and $S^2$.
-3. Comment on what the plot and correlation suggest about the relationship between the sample mean and sample variance when sampling from a normal distribution.
 :::
 
 
@@ -2886,7 +2850,7 @@ Let $X_1, X_2, \dots, X_n$ be a random sample from a $\text{Uniform}(0, \theta)$
 :::{.exercise #BiasedEstimatorMedian}
 Let $X_1, X_2, \dots, X_n$ be a random sample from an $\text{Exponential}(\lambda)$ distribution.
 
-1. Find the median\ $M$ for a $\text{Exponential}(\lambda)$ distribution.
+1. Find the median\ $M$ for an $\text{Exponential}(\lambda)$ distribution.
 2. To estimate the median, consider the estimator\ $\widehat{M} = \overline{X}$ (i.e., the sample mean).
    Find $\operatorname{E}[\widehat{M}]$.
 3. Show that $\widehat{M} = \overline{X}$ is a biased estimator of $M$, and find the bias.
@@ -2898,11 +2862,11 @@ Let $X_1, X_2, \dots, X_n$ be a random sample from an $\text{Exponential}(\lambd
 :::{.exercise #TDistributionTails}
 Let $T \sim t_\nu$.
 
-1. Using R, find $P(T > 2)$ for $\nu = 5, 10, 30, 100$ and $\nu \to \infty$ (i.e., the standard normal distribution).
+1. Using **R**, find $P(T > 2)$ for $\nu = 5, 10, 30, 100$ and $\nu \to \infty$ (i.e., the standard normal distribution).
    Arrange your results in a table and comment on the pattern.
 2. The $t$-distribution is said to have *heavier tails* than the normal distribution.
    Explain what this means in terms of your results in Part\ 1.
-3. Find the value $t^*$ such that $P(-t^* < T < t^*) = 0.95$ for $\nu = 5, 10, 30$ and the standard normal distribution.
+3. Find the value $t^*$ such that $\Pr(-t^* < T < t^*) = 0.95$ for $\nu = 5, 10, 30$ and the standard normal distribution.
    Comment on how $t^*$ changes with $\nu$.
 :::
 
@@ -2910,15 +2874,15 @@ Let $T \sim t_\nu$.
 :::{.exercise #FDistributionProperties}
 Let $F \sim F_{\nu_1, \nu_2}$.
 
-1. Using\ **R**, sketch the pdf of $F_{\nu_1, \nu_2}$ for the four combinations $\nu_1, \nu_2 \in \{5, 30\}$.
+1. Using\ **R**, sketch the PDF of $F_{\nu_1, \nu_2}$ for the four combinations $\nu_1, \nu_2 \in \{5, 30\}$.
    Comment on how the shape changes with the degrees of freedom.
 2. If $F \sim F_{\nu_1, \nu_2}$, show that $1/F \sim F_{\nu_2, \nu_1}$.
    (*Hint*: use the definition of the $F$-distribution in terms of chi-squared random variables.)
 3. Use the result in Part\ 2 to show that
-   $$
-     P(F_{\nu_1,\nu_2} \leq x) = P\!\left(F_{\nu_2,\nu_1} \geq \frac{1}{x}\right).
-   $$
-4. Verify Part\ 3 numerically in\ **R** by confirming that $P(F_{5,10} \leq 0.4) = P(F_{10,5} \geq 2.5)$.
+$$
+   \Pr(F_{\nu_1,\nu_2} \leq x) = \Pr\!\left(F_{\nu_2,\nu_1} \geq \frac{1}{x}\right).
+$$
+4. Verify Part\ 3 numerically in\ **R** by confirming that $\Pr(F_{5,10} \leq 0.4) = \Pr(F_{10,5} \geq 2.5)$.
 :::
 
 
