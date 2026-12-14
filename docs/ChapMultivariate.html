@@ -21,7 +21,7 @@
 <script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script><script src="libs/plotly-binding-4.12.1/plotly.js"></script><script src="libs/typedarray-0.1/typedarray.min.js"></script><link href="libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
 <script src="libs/crosstalk-1.2.2/js/crosstalk.min.js"></script><link href="libs/plotly-htmlwidgets-css-2.25.2/plotly-htmlwidgets.css" rel="stylesheet">
 <script src="libs/plotly-main-2.25.2/plotly-latest.min.js"></script><script src="libs/rglWebGL-binding-1.3.36/rglWebGL.js"></script><link href="libs/rglwidgetClass-1.3.36/rgl.css" rel="stylesheet">
-<script src="libs/rglwidgetClass-1.3.36/rglClass.min.js"></script><script src="libs/CanvasMatrix4-1.3.36/CanvasMatrix.min.js"></script><link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
+<script src="libs/rglwidgetClass-1.3.36/rglClass.src.js"></script><script src="libs/rglwidgetClass-1.3.36/utils.src.js"></script><script src="libs/rglwidgetClass-1.3.36/buffer.src.js"></script><script src="libs/rglwidgetClass-1.3.36/subscenes.src.js"></script><script src="libs/rglwidgetClass-1.3.36/shaders.src.js"></script><script src="libs/rglwidgetClass-1.3.36/shadersrc.src.js"></script><script src="libs/rglwidgetClass-1.3.36/textures.src.js"></script><script src="libs/rglwidgetClass-1.3.36/projection.src.js"></script><script src="libs/rglwidgetClass-1.3.36/mouse.src.js"></script><script src="libs/rglwidgetClass-1.3.36/init.src.js"></script><script src="libs/rglwidgetClass-1.3.36/pieces.src.js"></script><script src="libs/rglwidgetClass-1.3.36/draw.src.js"></script><script src="libs/rglwidgetClass-1.3.36/controls.src.js"></script><script src="libs/rglwidgetClass-1.3.36/selection.src.js"></script><script src="libs/rglwidgetClass-1.3.36/rglTimer.src.js"></script><script src="libs/rglwidgetClass-1.3.36/pretty.src.js"></script><script src="libs/rglwidgetClass-1.3.36/axes.src.js"></script><script src="libs/rglwidgetClass-1.3.36/animation.src.js"></script><script src="libs/CanvasMatrix4-1.3.36/CanvasMatrix.src.js"></script><link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <link rel="shortcut icon" href="icons/iconmonstr-chart-1-240.png">
 <script>
     document.addEventListener('DOMContentLoaded', function() {
@@ -149,12 +149,11 @@
 <li>apply the concept of multivariate random vectors.</li>
 <li>compute joint probability functions and the distribution function for multivariate random vectors.</li>
 <li>find the marginal and conditional probability functions of random vectors in both discrete and continuous cases.</li>
-<li>compute the expectation and variance of linear combinations of random variables.</li>
-<li>interpret and compute the covariance and the coefficient of correlation between two random variables.</li>
-<li>compute the conditional mean and conditional variance of a random variable for some given value of another random variable.</li>
+<li>determine whether the components of a random vector are independent.</li>
+<li>compute the mean vector and covariance matrix of a random vector.</li>
+<li>compute the expectation, variance and covariance of linear combinations of random variables, using vector notation.</li>
+<li>use the multivariate normal distribution.</li>
 <li>use the multinomial distribution.</li>
-<li>compute the expectation and variance of random vectors.</li>
-<li>compute the conditional mean and conditional variance of a random variable for some given value of another random variable.</li>
 </ul>
 </div>
 <div id="MultivariateIntroduction" class="section level2" number="11.1">
@@ -163,7 +162,7 @@
 </h2>
 <p>Not all random processes are sufficiently simple to have the outcome denoted by a single variable <span class="math inline">\(X\)</span>.
 Many situations require observing two or more numerical characteristics simultaneously.
-This chapter mainly discusses the two-variable (bivariate) case, but also discusses the multivariable (more than two variables) case using matrix notation (Sect. <a href="ChapMultivariate.html#Multivariate">11.2</a>).</p>
+Chapter <a href="ChapBivariate.html#ChapBivariate">10</a> discussed the two-variable (bivariate) case; this chapter extends those ideas to more than two variables, using matrix notation (Sect. <a href="ChapMultivariate.html#Multivariate">11.2</a>).</p>
 </div>
 <div id="Multivariate" class="section level2" number="11.2">
 <h2>
@@ -179,7 +178,7 @@ A random vector is a column vector of <span class="math inline">\(n\)</span> ra
   = \begin{bmatrix}
     X_1\\
     X_2\\
-    \dots\\
+    \vdots\\
     X_n
     \end{bmatrix}
   = [X_1, X_2, \dots, X_n]^T,
@@ -213,10 +212,10 @@ Define the random vector <span class="math inline">\(\mathbf{Y} = (Y_1, Y_2, Y_3
 <span class="math display">\[
   Y_i \sim \text{Negative binomial}(i, p = 1/6)\quad\text{for $y_i = i, i + 1, i + 2, \dots$}
 \]</span>
-for <span class="math inline">\(i = 1, 2, 3, 4\)</span>, where the <em>alternative parameterisation</em> of the negative binomial distribution (Sect. <a href="DiscreteDistributions.html#NegBinAlternative">6.7.3</a>) has been used.
+for <span class="math inline">\(i = 1, 2, 3, 4\)</span>, where the <em>alternative parameterisation</em> of the negative binomial distribution (Sect. <a href="DiscreteDistributions.html#NegBinAlternative">6.7.3</a>: FIX!) has been used.
 The components have different negative binomial distributions, and different support:
 <span class="math display">\[
-  S_{Y_i} = \{i, i + 1, i +2, \dots\}.
+  \mathcal{R}_{Y_i} = \{i, i + 1, i + 2, \dots\}.
 \]</span></p>
 </div>
 </div>
@@ -227,35 +226,35 @@ The components have different negative binomial distributions, and different sup
 <p>The <em>joint probability function</em> of <span class="math inline">\(\mathbf{X}\)</span> describes the probability distribution for all <span class="math inline">\(n\)</span> random variables simultaneously.</p>
 <div class="definition">
 <p><span id="def:JointPMF" class="definition"><strong>Definition 11.1  (Joint probability function (discrete)) </strong></span>Let <span class="math inline">\(\mathbf{X} = (X_1, \dots, X_n)\)</span> be an <span class="math inline">\(n\)</span>-dimensional discrete random variable.
-The random variable <span class="math inline">\(X_j\)</span> (for <span class="math inline">\(j = 1, \dots, n\)</span>) takes values in some set <span class="math inline">\(S_j\)</span> (the range).</p>
+The random variable <span class="math inline">\(X_j\)</span> (for <span class="math inline">\(j = 1, \dots, n\)</span>) takes values in some set <span class="math inline">\(\mathcal{R}_{X_j}\)</span> (the range).</p>
 <p>Then, the range of the random vector is
 <span class="math display">\[
-  \mathcal{X} \subseteq S_1\times \cdots \times S_n.
+  \mathcal{R}_{\mathbf{X}} \subseteq \mathcal{R}_{X_1}\times\cdots\times\mathcal{R}_{X_n}.
 \]</span>
 The <em>joint probability mass function</em> is
 <span class="math display">\[
   p_{\mathbf{X}}(\mathbf{x})
-  = \Pr(\mathbf{X} = \mathbf{x}) \quad \text{for $\mathbf{x} \in \mathcal{X}$},
+  = \Pr(\mathbf{X} = \mathbf{x}) \quad \text{for $\mathbf{x} \in \mathcal{R}_{\mathbf{X}}$},
 \]</span>
 such that
 <span class="math display">\[
   p_{\mathbf{X}}(\mathbf{x}) \geq 0
-  \quad \text{for all $\mathbf{x}) \in \mathcal{X}$},
+  \quad \text{for all $\mathbf{x} \in \mathcal{R}_{\mathbf{X}}$},
 \]</span>
 and
 <span class="math display">\[
-  \sum_{\mathbf{x} \in \mathcal{X}} p_{\mathbf{X}}(\mathbf{x}) = 1.
+  \sum_{\mathbf{x} \in \mathcal{R}_{\mathbf{X}}} p_{\mathbf{X}}(\mathbf{x}) = 1.
 \]</span>
 The support is
 <span class="math display">\[
-  \{\mathbf{x} \in \mathcal{X}: p_{\mathbf{X}}(\mathbf{x}) &gt; 0\}.
+  \{\mathbf{x} \in \mathcal{R}_{\mathbf{X}}: p_{\mathbf{X}}(\mathbf{x}) &gt; 0\}.
 \]</span></p>
 </div>
 <div class="example">
 <p><span id="exm:Dice3D" class="example"><strong>Example 11.3  (Three dice) </strong></span>Consider the random vector <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span> representing the outcome of rolling three fair six-sided dice (Example <a href="ChapMultivariate.html#exm:Dice3DRV">11.1</a>).</p>
 <p>Since each <span class="math inline">\(X_j \in \{1, 2, 3, 4, 5, 6\}\)</span>, the range is
 <span class="math display">\[
-  \mathcal{X} = \{1, 2, 3, 4, 5, 6\} \times \{1, 2, 3, 4, 5, 6\} \times \{1, 2, 3, 4, 5, 6\}.
+  \mathcal{R}_{\mathbf{X}} = \{1, 2, 3, 4, 5, 6\} \times \{1, 2, 3, 4, 5, 6\} \times \{1, 2, 3, 4, 5, 6\}.
 \]</span>
 Since the dice rolls are independent, the joint probability mass function is
 <span class="math display">\[\begin{align*}
@@ -264,11 +263,12 @@ Since the dice rolls are independent, the joint probability mass function is
   \Pr(X_1 = x_1, X_2 = x_2, X_3 = x_3)\\
   &amp;=   \Pr(X_1 = x_1)^3 = \frac{1}{6^3} = \frac{1}{216}
 \end{align*}\]</span>
-for <span class="math inline">\((x_1, x_2, x_3) \in \mathcal{X}\)</span>.</p>
+for <span class="math inline">\((x_1, x_2, x_3) \in \mathcal{R}_{\mathbf{X}}\)</span>.</p>
 <p>For instance, the probability that the sum of the three dice equals <span class="math inline">\(10\)</span> is
 <span class="math display">\[
   \Pr(X_1 + X_2 + X_3 = 10)
-  = \sum_{\substack{(x_1, x_2, x_3) \in \mathcal{X}\\ x_1 + x_2 + x_3 = 10}} p(x_1,x_2,x_3).
+  = \sum_{\substack{(x_1, x_2, x_3) \in \mathcal{R}_{\mathbf{X}}\\ x_1 + x_2 + x_3 = 10}} p(x_1,x_2,x_3)
+  = \frac{27}{216} = 0.125.
 \]</span></p>
 <p>To obtain the answer in <strong>R</strong>, use:</p>
 <div class="sourceCode" id="cb129"><pre class="downlit sourceCode r">
@@ -298,38 +298,38 @@ for <span class="math inline">\((x_1, x_2, x_3) \in \mathcal{X}\)</span>.</p>
 <p>For continuous random vectors, the definition is similar.</p>
 <div class="definition">
 <p><span id="def:JointPDF" class="definition"><strong>Definition 11.2  (Joint probability function (continuous)) </strong></span>Let <span class="math inline">\(\mathbf{X} = (X_1, \dots, X_n)\)</span> be an <span class="math inline">\(n\)</span>-dimensional continuous random vector.
-For each <span class="math inline">\(j = 1, \dots, n\)</span>, the random variable <span class="math inline">\(X_j\)</span> takes values in a subset <span class="math inline">\(S_j \subseteq \mathbb{R}\)</span>.</p>
+For each <span class="math inline">\(j = 1, \dots, n\)</span>, the random variable <span class="math inline">\(X_j\)</span> takes values in a subset <span class="math inline">\(\mathcal{R}_{X_j} \subseteq \mathbb{R}\)</span>.</p>
 <p>The range of <span class="math inline">\(\mathbf{X}\)</span> is
 <span class="math display">\[
-  \mathcal{X} \subseteq S_1 \times \cdots \times S_n \subseteq \mathbb{R}^n.
+  \mathcal{R}_{\mathbf{X}} \subseteq \mathcal{R}_{X_1}\times\cdots\times\mathcal{R}_{X_n} \subseteq \mathbb{R}^n.
 \]</span>
 The <em>joint probability density function</em> of <span class="math inline">\(\mathbf{X}\)</span> is a function
 <span class="math display">\[
-  f_{X_1, \dots, X_n}(x_1, \dots, x_n), \quad \text{for $(x_1, \dots, x_n) \in \mathcal{X}$},
+  f_{X_1, \dots, X_n}(x_1, \dots, x_n), \quad \text{for $(x_1, \dots, x_n) \in \mathcal{R}_{\mathbf{X}}$},
 \]</span>
-such that, for every region <span class="math inline">\(A\subseteq \mathcal{X}\)</span>,
+such that, for every region <span class="math inline">\(A\subseteq \mathcal{R}_{\mathbf{X}}\)</span>,
 <span class="math display">\[
   \Pr(\mathbf{X}\in A) = \int_A f_{X_1, X_2, \dots, X_n}(x_1, x_2, \dots, x_n)\, dx_1\, dx_2\dots dx_n.
 \]</span>
 The density satisfies
 <span class="math display">\[
   f_{X_1, \dots, X_n}(x_1, \dots, x_n) \geq 0
-  \quad \text{for all $(x_1, \dots, x_n) \in \mathcal{X}$},
+  \quad \text{for all $(x_1, \dots, x_n) \in \mathcal{R}_{\mathbf{X}}$},
 \]</span>
 and
 <span class="math display">\[
-  \int_{\mathcal{X}} f_{X_1, \dots, X_n}(x_1, \dots, x_n)\, dx_1 \cdots dx_n = 1.
+  \int_{\mathcal{R}_{\mathbf{X}}} f_{X_1, \dots, X_n}(x_1, \dots, x_n)\, dx_1 \cdots dx_n = 1.
 \]</span>
 The <em>support</em> of <span class="math inline">\(\mathbf{X}\)</span> is
 <span class="math display">\[
-  \{\mathbf{x}\in\mathcal{X}: f_\mathbf{X}(\mathbf{x}) &gt; 0\}.
+  \{\mathbf{x}\in\mathcal{R}_{\mathbf{X}}: f_\mathbf{X}(\mathbf{x}) &gt; 0\}.
 \]</span></p>
 </div>
 <div class="example">
 <p><span id="exm:UniformCube3D" class="example"><strong>Example 11.4  (Three-dimensional uniform example (continuous)) </strong></span>Consider the random vector <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span>, uniformly distributed on the unit cube <span class="math inline">\([0, 1]^3\)</span>.<br>
 The range is
 <span class="math display">\[
-  \mathcal{X} = [0, 1] \times [0, 1] \times [0, 1] \subset \mathbb{R}^3.
+  \mathcal{R}_{\mathbf{X}} = [0, 1] \times [0, 1] \times [0, 1] \subset \mathbb{R}^3.
 \]</span></p>
 <p>The joint probability density function is:
 <span class="math display">\[
@@ -346,7 +346,7 @@ The range is
 <p>For instance, the probability that the sum of the three variables is less than or equal to <span class="math inline">\(1\)</span> is
 <span class="math display">\[
   \Pr(X_1 + X_2 + X_3 \le 1)
-  = \text{volume of tetrahedron } \{(x_1,x_2,x_3)\in\mathcal{X}: x_1 + x_2 + x_3 \le 1\}
+  = \text{volume of tetrahedron } \{(x_1,x_2,x_3)\in\mathcal{R}_{\mathbf{X}}: x_1 + x_2 + x_3 \le 1\}
   = \frac{1}{6}.
 \]</span></p>
 <p>The answer can be obtained using integration, knowledge of volumes, or using a simulation in <strong>R</strong>:</p>
@@ -372,59 +372,91 @@ The range is
 <span><span class="co">#&gt; [1] 0.166457</span></span></code></pre></div>
 </div>
 </div>
-<div id="marginal-and-conditional-distributions" class="section level2" number="11.4">
+<div id="MultivariateMarginal" class="section level2" number="11.4">
 <h2>
-<span class="header-section-number">11.4</span> Marginal and conditional distributions<a class="anchor" aria-label="anchor" href="#marginal-and-conditional-distributions"><i class="fas fa-link"></i></a>
+<span class="header-section-number">11.4</span> Marginal and conditional distributions<a class="anchor" aria-label="anchor" href="#MultivariateMarginal"><i class="fas fa-link"></i></a>
 </h2>
-<p>Marginal distributions are obtained by summing or integrating out unwanted variables. For example,
+<p>Marginal distributions are obtained by summing or integrating out unwanted variables.
+For example,
 <span class="math display">\[
   f_{X_1}(x_1) = \int_{\mathbb{R}^{n-1}} f_{X_1, X_2, \dots, X_n}(x_1, x_2, \dots, x_n)\, dx_2 \cdots dx_n.
 \]</span></p>
-<p>Conditional distributions are defined in the natural way:
+<p>(For discrete random vectors, sums replace integrals.)
+Conditional distributions are defined in the natural way:
 <span class="math display">\[
   f_{X_1 \mid X_2, \dots, X_n}(x_1 \mid x_2, \dots, x_n) =
   \frac{f_{X_1 , X_2, \dots, X_n}(x_1, x_2, \dots, x_n)}{f_{X_2,\dots,X_n}(x_2, \dots, x_n)}.
 \]</span></p>
-<p>EXAMPLES</p>
+<div class="example">
+<p><span id="exm:MultivariateMarginalEG" class="example"><strong>Example 11.5  (Marginal and conditional distributions) </strong></span>Suppose <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span> has joint PDF
+<span class="math display">\[
+  f_{X_1, X_2, X_3}(x_1, x_2, x_3)
+  =
+  \frac{2}{3}(x_1 + x_2 + x_3)\quad\text{for $0 &lt; x_j &lt; 1$, $j = 1, 2, 3$}.
+\]</span>
+The joint marginal PDF of <span class="math inline">\((X_1, X_2)\)</span> is found by integrating out <span class="math inline">\(x_3\)</span>:
+<span class="math display">\[
+  f_{X_1, X_2}(x_1, x_2)
+  = \int_0^1 \frac{2}{3}(x_1 + x_2 + x_3)\, dx_3
+  = \frac{2}{3}\left(x_1 + x_2 + \frac{1}{2}\right)\quad\text{for $0 &lt; x_1 &lt; 1$, $0 &lt; x_2 &lt; 1$}.
+\]</span>
+Integrating out <span class="math inline">\(x_2\)</span> as well gives the marginal PDF of <span class="math inline">\(X_1\)</span>:
+<span class="math display">\[
+  f_{X_1}(x_1)
+  = \int_0^1 \frac{2}{3}\left(x_1 + x_2 + \frac{1}{2}\right) dx_2
+  = \frac{2}{3}(x_1 + 1)\quad\text{for $0 &lt; x_1 &lt; 1$}.
+\]</span>
+The conditional PDF of <span class="math inline">\(X_3\)</span> given <span class="math inline">\(X_1 = x_1\)</span> and <span class="math inline">\(X_2 = x_2\)</span> is
+<span class="math display">\[
+  f_{X_3 \mid X_1 = x_1, X_2 = x_2}(x_3)
+  = \frac{f_{X_1, X_2, X_3}(x_1, x_2, x_3)}{f_{X_1, X_2}(x_1, x_2)}
+  = \frac{x_1 + x_2 + x_3}{x_1 + x_2 + 1/2}\quad\text{for $0 &lt; x_3 &lt; 1$}.
+\]</span>
+For example, given <span class="math inline">\(x_1 = x_2 = 0\)</span>, the conditional PDF is <span class="math inline">\(2x_3\)</span>; given <span class="math inline">\(x_1 = x_2 = 1\)</span>, it is <span class="math inline">\((2 + x_3)/2.5\)</span>.
+Since the conditional distribution of <span class="math inline">\(X_3\)</span> depends on the values of <span class="math inline">\(X_1\)</span> and <span class="math inline">\(X_2\)</span>, the three variables are not independent.</p>
+</div>
 </div>
 <div id="MultivariateDistFn" class="section level2" number="11.5">
 <h2>
 <span class="header-section-number">11.5</span> Joint distribution functions<a class="anchor" aria-label="anchor" href="#MultivariateDistFn"><i class="fas fa-link"></i></a>
 </h2>
-<p>The <em>multivariate distribution function (CDF)</em> is
+<p>The <em>multivariate distribution function</em> is
 <span class="math display">\[
   F_{X_1, \dots, X_n}(x_1, \dots, x_n)
   = \Pr(X_1 \leq x_1, \dots, X_n \leq x_n).
 \]</span></p>
 <div class="example">
 <p><span id="exm:Dice3D_CDF" class="example"><strong>(#exm:Dice3D_CDF) (Three dice) </strong></span>Let <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span> be the random vector representing the outcome of rolling three fair six-sided dice, as in Example <a href="ChapMultivariate.html#exm:Dice3D">11.3</a> (where the joint probability mass function is given).</p>
-<p>The <em>joint cumulative distribution function</em> is
+<p>The <em>joint distribution function</em> is
 <span class="math display">\[
   F_{X_1, X_2, X_3}(x_1, x_2, x_3)
   = \Pr(X_1 \le x_1, X_2 \le x_2, X_3 \le x_3)
   = \sum_{i = 1}^{\lfloor x_1 \rfloor}
     \sum_{j = 1}^{\lfloor x_2 \rfloor} \sum_{k = 1}^{\lfloor x_3 \rfloor} p(i, j, k),
 \]</span>
-where <span class="math inline">\(\lfloor x \rfloor\)</span> is the <em>floor</em> function (the greatest integer less than or equal to <span class="math inline">\(x\)</span>).</p>
-<p>For instance, the probability that all dice shows less than or equal to <span class="math inline">\(3\)</span> is
+for <span class="math inline">\(1 \le x_1, x_2, x_3 \le 6\)</span>, where <span class="math inline">\(\lfloor x \rfloor\)</span> is the <em>floor</em> function (the greatest integer less than or equal to <span class="math inline">\(x\)</span>).</p>
+<p>For instance, the probability that all dice show less than or equal to <span class="math inline">\(3\)</span> is
 <span class="math display">\[
-  F_{X_1, \dots, X_n}(3, 3, 3)
-  = \sum_{i = 1}^{3} \sum_{j = 1}^{3} \sum_{k = 1}^{3} \frac{1}{216}
+  F_{X_1, X_2, X_3}(3, 3, 3)
+  = \Pr(X_1 = x_1)\Pr(X_2 = x_2)\Pr(X_3 = x_3)
+  = \frac{1}{6^3} = \frac{1}{216}
   = \frac{27}{216} = \frac{1}{8}.
 \]</span></p>
 </div>
 <div class="example">
-<p><span id="exm:UniformCube3D_CDF" class="example"><strong>(#exm:UniformCube3D_CDF) (Three-dimensional uniform cube: CDF) </strong></span>Let <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span> be uniformly distributed on the unit cube <span class="math inline">\([0, 1]^3\)</span>, as in Example <a href="ChapMultivariate.html#exm:UniformCube3D">11.4</a> (where the joint probability density function is given)</p>
-<p>The <em>joint cumulative distribution function</em> is
+<p><span id="exm:UniformCube3D_CDF" class="example"><strong>(#exm:UniformCube3D_CDF) (Three-dimensional uniform cube: CDF) </strong></span>Let <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span> be uniformly distributed on the unit cube <span class="math inline">\([0, 1]^3\)</span>, as in Example <a href="ChapMultivariate.html#exm:UniformCube3D">11.4</a> (where the joint probability density function is given).</p>
+<p>The <em>joint distribution function</em> is
 <span class="math display">\[\begin{align*}
-  F_{X_1, \dots, X_n}(x_1, x_2, x_3)
+  F_{X_1, X_2, X_3}(x_1, x_2, x_3)
   &amp;= \Pr(X_1 \le x_1, X_2 \le x_2, X_3 \le x_3)\\
-  &amp;= \int_0^{x_1}\!\! \int_0^{x_2}\!\! \int_0^{x_3} f(u_1, u_2, u_3)\, du_3\, du_2\, du_1,
+  &amp;= \int_0^{x_1}\!\! \int_0^{x_2}\!\! \int_0^{x_3} f(u_1, u_2, u_3)\, du_3\, du_2\, du_1 = x_1 x_2 x_3,
 \end{align*}\]</span>
 for <span class="math inline">\(0 \le x_1, x_2, x_3 \le 1\)</span>.</p>
 <p>For instance, the probability that each variable is less than <span class="math inline">\(0.5\)</span> is
 <span class="math display">\[
-  Fvs(0.5, 0.5, 0.5) = \int_0^{0.5}\!\! \int_0^{0.5}\!\! \int_0^{0.5} 1 \, du_3\, du_2\, du_1 = 0.5^3 = 0.125.
+  F_{X_1, X_2, X_3}(0.5, 0.5, 0.5)
+  = \int_0^{0.5}\!\! \int_0^{0.5}\!\! \int_0^{0.5} 1 \, du_3\, du_2\, du_1 = 0.5^3
+  = 0.125.
 \]</span></p>
 </div>
 </div>
@@ -438,13 +470,13 @@ Formally, let <span class="math inline">\(\mathbf{X} = (X_1, \dots, X_n)\)</span
 <span class="math display">\[
   p_{X_1, \dots, X_n}(x_1, \dots, x_n)
   = \prod_{i = 1}^{n} p_{X_i}(x_i),
-  \quad (x_1, \dots, x_n) \in \mathcal{X}.
+  \quad (x_1, \dots, x_n) \in \mathcal{R}_{\mathbf{X}}.
 \]</span></p>
 <p>The <em>continuous case</em> is similar; the random variables are independent if and only if the joint probability density function factors as the product of the marginal densities:
 <span class="math display">\[
   f_{X_1, \dots, X_n}(x_1, \dots, x_n)
   = \prod_{i = 1}^{n} f_{X_i}(x_i),
-  \quad (x_1, \dots, x_n) \in \mathcal{X}.
+  \quad (x_1, \dots, x_n) \in \mathcal{R}_{\mathbf{X}}.
 \]</span></p>
 <p>Independence can also be determined using the distribution functions:
 <span class="math display">\[
@@ -454,7 +486,7 @@ where <span class="math inline">\(F\)</span> is the joint cumulative distributio
 <p>In practice, independence allows joint probabilities or volumes to be computed by multiplying the corresponding marginal probabilities or integrating products of marginal densities.</p>
 <div class="example">
 <p><span id="exm:Dice3D_Indep" class="example"><strong>(#exm:Dice3D_Indep) (Three dice example: independence) </strong></span>Consider the outcomes of rolling three fair six-sided dice, represented by the random vector <span class="math inline">\(\mathbf{X} = (X_1, X_2, X_3)\)</span>.<br>
-Each <span class="math inline">\(X_j \in \{1,2,3,4,5,6\}\)</span>, so <span class="math inline">\(\mathcal{X} = \{1,\dots,6\}^3\)</span>.
+Each <span class="math inline">\(X_j \in \{1,2,3,4,5,6\}\)</span>, so <span class="math inline">\(\mathcal{R}_{\mathbf{X}} = \{1,\dots,6\}^3\)</span>.
 The dice are independent, so the joint probability mass function can be written as the product of the marginal probability functions:
 <span class="math display">\[
   p_{X_1, X_2, X_3}(x_1, x_2, x_3)
@@ -469,7 +501,7 @@ Equivalently, the joint distribution factors as
 \]</span>
 The probability that all dice show a value less than or equal to <span class="math inline">\(3\)</span> is
 <span class="math display">\[
-  F_{X_1, \dots, X_n}(3, 3, 3)
+  F_{X_1, X_2, X_3}(3, 3, 3)
   = \prod_{i = 1}^3 F_{X_i}(3)
   = \left(\frac{3}{6}\right)^3
   = \frac{27}{216} = \frac{1}{8}.
@@ -480,13 +512,14 @@ The probability that all dice show a value less than or equal to <span class="m
 <span class="math display">\[
   f_{X_1, X_2, X_3}(x_1, x_2, x_3) = 1, \quad (x_1, x_2, x_3) \in [0, 1]^3.
 \]</span></p>
-<p>The variables <span class="math inline">\(X_1, X_2, X_3\)</span> are independent, so the joint density function can be written as
+<p>Since each marginal PDF is <span class="math inline">\(f_{X_j}(x_j) = 1\)</span> on <span class="math inline">\([0, 1]\)</span> (Example <a href="ChapMultivariate.html#exm:UniformCube3D">11.4</a>), the joint density function factorises as
 <span class="math display">\[
   f(x_1, x_2, x_3)
   = f_{X_1}(x_1)\cdot f_{X_2}(x_2)\cdot f_{X_3}(x_3)
-  = 1 \cdot 1 \cdot 1.
-\]</span></p>
-<p>Equivalently, the joint distribution can be written as
+  = 1 \cdot 1 \cdot 1.\,
+\]</span>
+so <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span> and <span class="math inline">\(X_3\)</span> are independent.
+Equivalently, the joint distribution function can be written as
 <span class="math display">\[
   F_{X_1, X_2, X_3}(x_1, x_2, x_3)
   = \Pr(X_1 \le x_1, X_2 \le x_2, X_3 \le x_3)
@@ -520,27 +553,10 @@ Consider a random vector of <span class="math inline">\(n\)</span> random varia
     \mu_n
   \end{bmatrix}.
 \]</span></p>
-<p>The variance of each variable <span class="math inline">\(X_i\)</span> can be found, so we can write
-<span class="math display">\[
-  \boldsymbol{\sigma}^2
-  = \operatorname{var}[\mathbf{X}]
-  =
-  \begin{bmatrix}
-    \operatorname{var}[X_1] \\
-    \vdots \\
-    \operatorname{var}[X_n]
-  \end{bmatrix}
-  =
-  \begin{bmatrix}
-    \sigma_1^2 \\
-    \vdots \\
-    \sigma_n^2
-  \end{bmatrix}.
-\]</span></p>
 <p>The covariance between each <em>pair</em> of random variables can also be computed (Sect. <a href="ChapBivariate.html#BivariateCovariance">10.9</a>).
 The variances and covariances are conveniently compiled into a <span class="math inline">\(n\times n\)</span> <em>covariance matrix</em>:
 <span class="math display">\[\begin{align*}
-  \Sigma = \text{Cov}(\mathbf{X})
+  \boldsymbol{\Sigma} = \operatorname{Cov}(\mathbf{X})
   = \operatorname{E}\left[(\mathbf{X} - \boldsymbol{\mu})(\mathbf{X} - \boldsymbol{\mu})^T\right]
   =
   \begin{bmatrix}
@@ -550,14 +566,14 @@ The variances and covariances are conveniently compiled into a <span class="math
     \operatorname{Cov}(X_n, X_1)  &amp; \operatorname{Cov}(X_n, X_2)  &amp; \dots   &amp; \sigma_n^2\\
   \end{bmatrix}
 \end{align*}\]</span>
-The entries are <span class="math inline">\(\Sigma_{ij} = \text{Cov}(X_i, X_j)\)</span>.
+The entries are <span class="math inline">\(\Sigma_{ij} = \operatorname{Cov}(X_i, X_j)\)</span>.
 The diagonal entries are the variances
 <span class="math display">\[
-  \Sigma_{ii} = \text{Cov}(X_i, X_i) = \sigma_i^2,
+  \Sigma_{ii} = \operatorname{Cov}(X_i, X_i) = \sigma_i^2,
 \]</span>
 while the off-diagonal entries are covariances.
-Since <span class="math inline">\(\operatorname{Cov}(X_i, X_j) = \operatorname{Cov}(X_j, X_i)\)</span>, <span class="math inline">\(\mathbf{\Sigma}\)</span> is symmetric.</p>
-<p>The <em>correlation matrix</em> <span class="math inline">\(\mathbf{\rho}\)</span> is obtained by normalisation, with element <span class="math inline">\((i, j)\)</span> found as
+Since <span class="math inline">\(\operatorname{Cov}(X_i, X_j) = \operatorname{Cov}(X_j, X_i)\)</span>, <span class="math inline">\(\boldsymbol{\Sigma}\)</span> is symmetric.</p>
+<p>The <em>correlation matrix</em> <span class="math inline">\(\boldsymbol{\rho}\)</span> is obtained by normalisation, with element <span class="math inline">\((i, j)\)</span> found as
 <span class="math display">\[
   \rho_{ij} = \frac{\Sigma_{ij}}{\sqrt{\Sigma_{ii}\,\Sigma_{jj}}}.
 \]</span></p>
@@ -571,15 +587,10 @@ Firstly, the expectation of a linear combination of random variables.</p>
    = \sum_{i = 1}^n a_i \, \mu_i
 \]</span>
 Using vector notation,
-<span class="math display">\[\begin{equation}
-  \operatorname{E}[\mathbf{a}^T\mathbf{X}]
-   = [a_1, a_2]
-   \begin{bmatrix}
-      \mu_1 \\
-      \mu_2
-    \end{bmatrix}
-   = \mathbf{a}^T\boldsymbol{\mu}
-\end{equation}\]</span></p>
+<span class="math display">\[
+  \operatorname{E}[\mathbf{a}^T\mathbf{X}] = \mathbf{a}^T\boldsymbol{\mu},
+\]</span>
+where <span class="math inline">\(\mathbf{a} = [a_1, a_2, \dots, a_n]^T\)</span>.</p>
 <div class="proof">
 <p><span id="unlabeled-div-41" class="proof"><em>Proof</em>. </span>The proof follows directly from Theorem <a href="ChapBivariate.html#thm:ExpTwoRV">10.2</a> by induction.</p>
 </div>
@@ -593,31 +604,18 @@ Using vector notation,
    \sum^n_{i = 1}a^2_i\operatorname{var}[X_i] + 2{\sum\sum}_{i&lt;j}a_i a_j\operatorname{Cov}(X_i, X_j).
 \]</span>
 Using vector notation,
-<span class="math display">\[\begin{align}
-  \operatorname{var}[Y]
-  = \operatorname{var}[\mathbf{a}^T\mathbf{X}\mathbf{a}]
-  = [a_1, a_2]
-  \begin{bmatrix}
-     \sigma^2_1 &amp; \sigma_{12} \\
-     \sigma_{21}&amp; \sigma^2_2
-  \end{bmatrix}
-  \begin{bmatrix}
-     a_1 \\
-     a_2
-  \end{bmatrix}
-  = \mathbf{a}^T\mathbf{\Sigma}\mathbf{a}.
-\end{align}\]</span></p>
+<span class="math display">\[
+  \operatorname{var}[\mathbf{a}^T\mathbf{X}] = \mathbf{a}^T\boldsymbol{\Sigma}\mathbf{a}.
+\]</span></p>
 <div class="proof">
 <p><span id="unlabeled-div-42" class="proof"><em>Proof</em>. </span>For convenience, put <span class="math inline">\(Y = \sum_{i = 1}^n a_iX_i\)</span>.
 Then by definition of variance
 <span class="math display">\[\begin{align*}
      \operatorname{var}[Y]
-     &amp;= \operatorname{E}\big[Y - \operatorname{E}[Y]\big]^2\\
-     &amp;= \big(\operatorname{E}[a_1 X_1 + \dots + a_n X_n - a_1\mu_1 - \dots a_n\mu_n]\big)^2\\
-     &amp;= \big(\operatorname{E}[a_1(X_1 - \mu_1) + \dots + a_n(X_n - \mu_n)]\big)^2\\
-     &amp;= \operatorname{E}\left[ \sum_i a^2_i(X_i - \mu_i)^2 + 2\sum_{i &lt; j}a_i a_j(X_i - \mu_i)X_j - \mu_j)\right]\\
-     &amp;= \sum_i a^2_i\big(\operatorname{E}[X_i - \mu_i]\big)^2 + 2\sum_{i &lt; j}a_i a_j\operatorname{E}[X_i - \mu_i] (X_j - \mu_j)\\
-        %\quad \text{using Theorem\ \@ref(thm:ExpLinear)}\\
+     &amp;= \operatorname{E}\big[(Y - \operatorname{E}[Y])^2\big]\\
+     &amp;= \operatorname{E}\big[(a_1(X_1 - \mu_1) + \dots + a_n(X_n - \mu_n))^2\big]\\
+     &amp;= \operatorname{E}\Big[ \sum_i a^2_i(X_i - \mu_i)^2 + 2\sum_{i &lt; j}a_i a_j(X_i - \mu_i)(X_j - \mu_j)\Big]\\
+     &amp;= \sum_i a^2_i\operatorname{E}\big[(X_i - \mu_i)^2\big] + 2\sum_{i &lt; j}a_i a_j\operatorname{E}\big[(X_i - \mu_i)(X_j - \mu_j)\big]\\
      &amp;= \sum_i a^2_i\sigma^2_i + 2\sum_{i&lt;j}a_i a_j\operatorname{Cov}(X_i, X_j).
 \end{align*}\]</span></p>
 </div>
@@ -627,7 +625,7 @@ That is, each of <span class="math inline">\(X_1, X_2, \dots, X_n\)</span> has t
 (We see the relevance of this in Chap. <a href="ChapDescribingSamples.html#SamplingDistributions">12.4</a>.)
 Because of its importance this special case is called a corollary of Theorems <a href="ChapMultivariate.html#thm:ExpLinear">11.1</a> and <a href="ChapMultivariate.html#thm:LinearCombVariance">11.2</a>.</p>
 <div class="corollary">
-<p><span id="cor:iid" class="corollary"><strong>Corollary 11.1  (iid rvs) </strong></span>If <span class="math inline">\(X_1, X_2, \dots, X_n\)</span> are independently distributed (iid) random variables, each with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>, and <span class="math inline">\(a_1, a_2,\ldots a_n\)</span> are any constants, then
+<p><span id="cor:iid" class="corollary"><strong>Corollary 11.1  (iid rvs) </strong></span>If <span class="math inline">\(X_1, X_2, \dots, X_n\)</span> are independent and identically distributed (iid) random variables, each with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>, and <span class="math inline">\(a_1, a_2,\ldots a_n\)</span> are any constants, then
 <span class="math display">\[\begin{align*}
    \operatorname{E}\left[\sum_{i = 1}^n a_i X_i \right]
    &amp;= \mu\sum_{i = 1}^n a_i;\\
@@ -636,33 +634,32 @@ Because of its importance this special case is called a corollary of Theorems <
 \end{align*}\]</span>
 Using vector notation,
 <span class="math display">\[\begin{align*}
-   \operatorname{E}\left[\mathbf{a}\mathbf{X}\right]
-   &amp;= \mathbf{a}^T \mathbf{\mu};\\
-   \operatorname{var}\left[\mathbf{\sigma}^2 \right]
-   &amp;= \mathbf{a}^T \mathbf{\sigma}^2 \mathbf{a}.
-\end{align*}\]</span></p>
+   \operatorname{E}\left[\mathbf{a}^T\mathbf{X}\right]
+   &amp;= \mu\,\mathbf{a}^T \mathbf{1};\\
+   \operatorname{var}\left[\mathbf{a}^T\mathbf{X}\right]
+   &amp;= \sigma^2\, \mathbf{a}^T \mathbf{a},
+\end{align*}\]</span>
+where <span class="math inline">\(\mathbf{1}\)</span> is a vector of ones (since <span class="math inline">\(\boldsymbol{\mu} = \mu\mathbf{1}\)</span> and <span class="math inline">\(\boldsymbol{\Sigma} = \sigma^2 \mathbf{I}\)</span>).</p>
 <div class="proof">
 <p><span id="unlabeled-div-43" class="proof"><em>Proof</em>. </span>Exercise.</p>
 </div>
 </div>
-<p>The components <span class="math inline">\(X_1, \dots, X_n\)</span> are independent if and only if
-<span class="math display">\[
-  f(x_1, \dots, x_n) = \prod_{i = 1}^n f_{X_i}(x_i);
-\]</span>
-that is, if <span class="math inline">\(\mathbf{\Sigma}\)</span> is a diagonal matrix.</p>
-<p>Vector formulation allows statements to be made about any number of random variables simultaneouslh.
+<p>If the components <span class="math inline">\(X_1, \dots, X_n\)</span> are independent, then all the covariances are zero, so <span class="math inline">\(\boldsymbol{\Sigma}\)</span> is a diagonal matrix.
+The converse is <em>not</em> true in general: a diagonal covariance matrix means only that the components are uncorrelated (see Example <a href="ChapBivariate.html#exm:LinearDependence">10.26</a>).
+The multivariate normal distribution is an important exception (Sect. <a href="ChapMultivariate.html#MVNormalDistribution">11.8</a>).</p>
+<p>Vector formulation allows statements to be made about any number of random variables simultaneously.
 In addition, the vector formulation allows easy implementation in vector-based computer programming used by packages such as <strong>R</strong>.</p>
 <p>One further result is presented (without proof) involving two linear combinations.</p>
 <div class="theorem">
-<p><span id="thm:LinearCombCovar" class="theorem"><strong>Theorem 11.3  (Covariance of combinations) </strong></span>If <span class="math inline">\(\mathbf{X}\)</span> is a random vector of length <span class="math inline">\(n\)</span> with mean <span class="math inline">\(\boldsymbol{\mu}\)</span> and variance <span class="math inline">\(\mathbf{\Sigma}\)</span>, and <span class="math inline">\(\mathbf{a}\)</span> and <span class="math inline">\(\mathbf{b}\)</span> are any constant vectors, each of length <span class="math inline">\(n\)</span>, then
+<p><span id="thm:LinearCombCovar" class="theorem"><strong>Theorem 11.3  (Covariance of combinations) </strong></span>If <span class="math inline">\(\mathbf{X}\)</span> is a random vector of length <span class="math inline">\(n\)</span> with mean <span class="math inline">\(\boldsymbol{\mu}\)</span> and covariance matrix <span class="math inline">\(\boldsymbol{\Sigma}\)</span>, and <span class="math inline">\(\mathbf{a}\)</span> and <span class="math inline">\(\mathbf{b}\)</span> are any constant vectors, each of length <span class="math inline">\(n\)</span>, then
 <span class="math display">\[
    \operatorname{Cov}(\mathbf{a}^T\mathbf{X},\mathbf{b}^T\mathbf{X})
    =
-   \mathbf{a}^T\mathbf{\Sigma}\mathbf{b}.
+   \mathbf{a}^T\boldsymbol{\Sigma}\mathbf{b}.
 \]</span></p>
 </div>
 <div class="example">
-<p><span id="exm:VectorExp" class="example"><strong>Example 11.5  (Expectations using vectors) </strong></span>Suppose the random variables <span class="math inline">\(X_1, X_2, X_3\)</span> have respective means <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span>, and <span class="math inline">\(3\)</span>, respective variances <span class="math inline">\(4\)</span>, <span class="math inline">\(5\)</span>, and <span class="math inline">\(6\)</span>, and covariances <span class="math inline">\(\operatorname{Cov}(X_1, X_2) = -1\)</span>, <span class="math inline">\(\operatorname{Cov}(X_1, X_3) = 1\)</span> and <span class="math inline">\(\operatorname{Cov}(X_2, X_3) = 0\)</span>.</p>
+<p><span id="exm:VectorExp" class="example"><strong>Example 11.6  (Expectations using vectors) </strong></span>Suppose the random variables <span class="math inline">\(X_1, X_2, X_3\)</span> have respective means <span class="math inline">\(1\)</span>, <span class="math inline">\(2\)</span>, and <span class="math inline">\(3\)</span>, respective variances <span class="math inline">\(4\)</span>, <span class="math inline">\(5\)</span>, and <span class="math inline">\(6\)</span>, and covariances <span class="math inline">\(\operatorname{Cov}(X_1, X_2) = -1\)</span>, <span class="math inline">\(\operatorname{Cov}(X_1, X_3) = 1\)</span> and <span class="math inline">\(\operatorname{Cov}(X_2, X_3) = 0\)</span>.</p>
 <p>Consider the random variables <span class="math inline">\(Y_1 = 3X_1 + 2X_2 - X_3\)</span> and <span class="math inline">\(Y_2 = X_3 - X_1\)</span>.
 Determine <span class="math inline">\(\operatorname{E}[Y_1]\)</span>, <span class="math inline">\(\operatorname{E}[Y_2]\)</span>, <span class="math inline">\(\operatorname{var}[Y_1]\)</span>, <span class="math inline">\(\operatorname{var}[Y_2]\)</span> and <span class="math inline">\(\operatorname{Cov}(Y_1,Y_2)\)</span>.</p>
 <p>A vector formulation of this problem allows us to use Theorem <a href="ChapMultivariate.html#thm:LinearCombCovar">11.3</a> directly.
@@ -674,7 +671,7 @@ Putting <span class="math inline">\(\mathbf{a}^T = [3, 2, -1]\)</span> and <span
 \]</span>
 where <span class="math inline">\(\mathbf{X}^T = [X_1, X_2, X_3]\)</span>.
 Also define <span class="math inline">\(\boldsymbol{\mu}^T = [1, 2, 3]\)</span> and
-<span class="math inline">\(\mathbf{\Sigma} =
+<span class="math inline">\(\boldsymbol{\Sigma} =
 \begin{bmatrix}
   4 &amp; -1 &amp; 1\\
 -1 &amp; 5 &amp; 0\\
@@ -696,7 +693,7 @@ Then
 and
 <span class="math display">\[
    \operatorname{var}[Y_1]
-   = \mathbf{a}^T\mathbf{\Sigma}\mathbf{a}
+   = \mathbf{a}^T\boldsymbol{\Sigma}\mathbf{a}
    = [3, 2, -1]
    \begin{bmatrix}
       4 &amp; -1 &amp; 1\\
@@ -714,8 +711,8 @@ Similarly <span class="math inline">\(\operatorname{E}[Y_2] = 2\)</span> and <sp
 Finally:
 <span class="math display">\[
    \operatorname{Cov}(Y_1, Y_2)
-   = \mathbf{a}^T\mathbf{\Sigma}\mathbf{b}
-   = [3, 2, -1]^T
+   = \mathbf{a}^T\boldsymbol{\Sigma}\mathbf{b}
+   = [3, 2, -1]
    \begin{bmatrix}
       4 &amp; -1 &amp; 1\\
       -1 &amp; 5 &amp; 0\\
@@ -730,14 +727,63 @@ Finally:
 \]</span></p>
 </div>
 </div>
-<div id="MultinomialDistribution" class="section level2" number="11.8">
+<div id="MVNormalDistribution" class="section level2" number="11.8">
 <h2>
-<span class="header-section-number">11.8</span> Multinomial distribution<a class="anchor" aria-label="anchor" href="#MultinomialDistribution"><i class="fas fa-link"></i></a>
+<span class="header-section-number">11.8</span> The multivariate normal distribution<a class="anchor" aria-label="anchor" href="#MVNormalDistribution"><i class="fas fa-link"></i></a>
 </h2>
 <p>
-A specific example of a <em>discrete</em> multivariate distribution is the <em>multinomial distribution</em>, a generalization of the binomial distribution.</p>
+The bivariate normal distribution (Sect. <a href="ChapBivariate.html#BVNormalDistribution">10.14</a>) extends naturally to <span class="math inline">\(n\)</span> dimensions using matrix notation.</p>
 <div class="definition">
-<p><span id="def:MultinomialDistribution" class="definition"><strong>Definition 11.3  (Multinomial distribution) </strong></span>Consider an experiment with the the sample space partitioned as <span class="math inline">\(S = \{B_1, B_2, \ldots, B_k\}\)</span>.
+<p><span id="def:MVNormal" class="definition"><strong>Definition 11.3  (Multivariate normal distribution) </strong></span>The random vector <span class="math inline">\(\mathbf{X} = [X_1, \dots, X_n]^T\)</span> has a <em>multivariate normal distribution</em> with mean vector <span class="math inline">\(\boldsymbol{\mu}\)</span> and (symmetric, positive definite) covariance matrix <span class="math inline">\(\boldsymbol{\Sigma}\)</span> if its joint PDF is
+<span class="math display">\[
+  f_{\mathbf{X}}(\mathbf{x})
+  = \frac{1}{(2\pi)^{n/2}\, |\boldsymbol{\Sigma}|^{1/2}}
+    \exp\left\{ -\frac{1}{2}(\mathbf{x} - \boldsymbol{\mu})^T \boldsymbol{\Sigma}^{-1} (\mathbf{x} - \boldsymbol{\mu})\right\}
+  \quad\text{for $\mathbf{x}\in\mathbb{R}^n$},
+\]</span>
+where <span class="math inline">\(|\boldsymbol{\Sigma}|\)</span> is the determinant of <span class="math inline">\(\boldsymbol{\Sigma}\)</span>.
+We write <span class="math inline">\(\mathbf{X}\sim N_n(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)</span>.</p>
+</div>
+<p>When <span class="math inline">\(n = 2\)</span> and
+<span class="math inline">\(\boldsymbol{\Sigma} = \begin{bmatrix} \sigma^2_X &amp; \rho\sigma_X\sigma_Y\\ \rho\sigma_X\sigma_Y &amp; \sigma^2_Y\end{bmatrix}\)</span>,
+this is the bivariate normal PDF (Eq. <a href="ChapBivariate.html#eq:bivarnormalPDF">(10.7)</a>).
+Three important properties are given here without proof:</p>
+<ul>
+<li>each component is normally distributed: <span class="math inline">\(X_i \sim N(\mu_i, \Sigma_{ii})\)</span>;</li>
+<li>every linear combination is normally distributed: <span class="math inline">\(\mathbf{a}^T\mathbf{X} \sim N(\mathbf{a}^T\boldsymbol{\mu}, \mathbf{a}^T\boldsymbol{\Sigma}\mathbf{a})\)</span> (the mean and variance follow from Theorems <a href="ChapMultivariate.html#thm:ExpLinear">11.1</a> and <a href="ChapMultivariate.html#thm:LinearCombVariance">11.2</a>; the <em>normality</em> is the extra property);</li>
+<li>
+<span class="math inline">\(X_i\)</span> and <span class="math inline">\(X_j\)</span> are independent if, and only if, <span class="math inline">\(\Sigma_{ij} = 0\)</span> (which is <em>not</em> true for most distributions).</li>
+</ul>
+<div class="example">
+<p><span id="exm:MVNormalEG" class="example"><strong>Example 11.7  (Multivariate normal) </strong></span>Suppose <span class="math inline">\(\mathbf{X} \sim N_3(\boldsymbol{\mu}, \boldsymbol{\Sigma})\)</span> with <span class="math inline">\(\boldsymbol{\mu}\)</span> and <span class="math inline">\(\boldsymbol{\Sigma}\)</span> as in Example <a href="ChapMultivariate.html#exm:VectorExp">11.6</a>.
+Then <span class="math inline">\(Y_1 = 3X_1 + 2X_2 - X_3 \sim N(4, 44)\)</span>, so
+<span class="math display">\[
+  \Pr(Y_1 &gt; 10) = \Pr\left(Z &gt; \frac{10 - 4}{\sqrt{44}}\right) = \Pr(Z &gt; 0.905) = 0.183.
+\]</span>
+In <strong>R</strong>, this can be checked by simulation:</p>
+<div class="sourceCode" id="cb131"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mu</span>    <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">Sigma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span> <span class="fl">4</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span>,</span>
+<span>                  <span class="op">-</span><span class="fl">1</span>,  <span class="fl">5</span>, <span class="fl">0</span>,</span>
+<span>                   <span class="fl">1</span>,  <span class="fl">0</span>, <span class="fl">6</span><span class="op">)</span>, </span>
+<span>                nrow <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="va">X</span> <span class="op">&lt;-</span> <span class="fu">mnormt</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/mnormt/man/mnorm.html">rmnorm</a></span><span class="op">(</span><span class="fl">100000</span>, </span>
+<span>                    mean <span class="op">=</span> <span class="va">mu</span>, </span>
+<span>                    varcov <span class="op">=</span> <span class="va">Sigma</span><span class="op">)</span></span>
+<span><span class="va">Y1</span> <span class="op">&lt;-</span> <span class="va">X</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html">%*%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">2</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">Y1</span> <span class="op">&gt;</span> <span class="fl">10</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.18354</span></span></code></pre></div>
+</div>
+<p></p>
+</div>
+<div id="MultinomialDistribution" class="section level2" number="11.9">
+<h2>
+<span class="header-section-number">11.9</span> Multinomial distribution<a class="anchor" aria-label="anchor" href="#MultinomialDistribution"><i class="fas fa-link"></i></a>
+</h2>
+<p>
+A specific example of a <em>discrete</em> multivariate distribution is the <em>multinomial distribution</em>, a generalisation of the binomial distribution.</p>
+<div class="definition">
+<p><span id="def:MultinomialDistribution" class="definition"><strong>Definition 11.4  (Multinomial distribution) </strong></span>Consider an experiment with the sample space partitioned as <span class="math inline">\(S = \{B_1, B_2, \ldots, B_k\}\)</span>.
 Let <span class="math inline">\(p_i = \Pr(B_i), \ i = 1, 2,\ldots k\)</span> where <span class="math inline">\(\sum_{i = 1}^k p_i = 1\)</span>.
 Suppose there are <span class="math inline">\(n\)</span> repetitions of the experiment in which <span class="math inline">\(p_i\)</span> is constant.
 Let the random variable <span class="math inline">\(X_i\)</span> be the number of times (in the <span class="math inline">\(n\)</span> repetitions) that the event <span class="math inline">\(B_i\)</span> occurs.
@@ -766,7 +812,7 @@ The probabilities shown in Table <a href="ChapBivariate.html#tab:BVTwoDice">10.
 for <span class="math inline">\(x, y = 0 , 1 , 2\)</span>; <span class="math inline">\(x + y \leq 2\)</span>.</p>
 <p>The following are the basic properties of the multinomial distribution.</p>
 <div class="theorem">
-<p><span id="thm:MultinomialProperties" class="theorem"><strong>Theorem 11.4  (Multinomial distribution properties) </strong></span>Suppose <span class="math inline">\((X_1, X_2, \ldots, X_k)\)</span> has the multinomial distribution given in Def. <a href="ChapMultivariate.html#def:MultinomialDistribution">11.3</a>.
+<p><span id="thm:MultinomialProperties" class="theorem"><strong>Theorem 11.4  (Multinomial distribution properties) </strong></span>Suppose <span class="math inline">\((X_1, X_2, \ldots, X_k)\)</span> has the multinomial distribution given in Def. <a href="ChapMultivariate.html#def:MultinomialDistribution">11.4</a>.
 Then for <span class="math inline">\(i = 1, 2, \ldots, k\)</span>:</p>
 <ul>
 <li>
@@ -798,23 +844,23 @@ So <span class="math inline">\(\operatorname{Cov}(X, Y) = n^2 p_1 p_2 - n p_1 p_
 <p>The two <strong>R</strong> functions for working with the multinomial distribution functions have the form <code>[dr]multinom(size, prob)</code> where <code>size</code><span class="math inline">\({}= n\)</span> and <code>prob</code><span class="math inline">\({} = (p_1, p_2, \dots, p_k)\)</span> for <span class="math inline">\(k\)</span> categories (see App. <a href="UseRDistributions.html#UseRDistributions">E</a>):</p>
 <ul>
 <li>
-<code>dmultinom(x, size, sprob)</code> computes the probability function at <span class="math inline">\(X = {}\)</span><code>x</code>;</li>
+<code>dmultinom(x, size, prob)</code> computes the probability function at <span class="math inline">\(X = {}\)</span><code>x</code>;</li>
 <li>
 <code>rmultinom(n, size, prob)</code> generates <code>n</code> random numbers.</li>
 </ul>
 <p>The functions <code>qmultinom()</code> and <code>pmultinom()</code> are not defined.</p>
 </div>
 <div class="example">
-<p><span id="exm:Multinomial" class="example"><strong>Example 11.6  (Multinomial distribution) </strong></span>Suppose the four basic blood groups O, A, B and AB are known to occur in the proportions <span class="math inline">\(9:8:2:1\)</span>.
+<p><span id="exm:Multinomial" class="example"><strong>Example 11.8  (Multinomial distribution) </strong></span>Suppose the four basic blood groups O, A, B and AB are known to occur in the proportions <span class="math inline">\(9:8:2:1\)</span>.
 Given a random sample of <span class="math inline">\(8\)</span> individuals, what is the probability that there will be <span class="math inline">\(3\)</span> each of Types O and A and <span class="math inline">\(1\)</span> each of Types B and AB?</p>
 <p>The probabilities are <span class="math inline">\(p_1 = 0.45\)</span>, <span class="math inline">\(p_2 = 0.4\)</span>, <span class="math inline">\(p_3 = 0.1\)</span>, <span class="math inline">\(p_4 = 0.05\)</span>, and
 <span class="math display">\[\begin{align*}
    \Pr(X_O = 3, X_A = 3, X_B = 1, X_{AB} = 1)
-   &amp;= \frac{8!}{3!\,3!\,1!\,1!}(0.45)^3 (0.4)^3 (0.1)(.05)\\
+   &amp;= \frac{8!}{3!\,3!\,1!\,1!}(0.45)^3 (0.4)^3 (0.1)(0.05)\\
    &amp;= 0.033.
 \end{align*}\]</span>
 In <strong>R</strong>:</p>
-<div class="sourceCode" id="cb131"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb132"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/Multinom.html">dmultinom</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, </span>
 <span>          size <span class="op">=</span> <span class="fl">8</span>, </span>
 <span>          prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.45</span>, <span class="fl">0.4</span>, <span class="fl">0.1</span>, <span class="fl">0.05</span><span class="op">)</span><span class="op">)</span></span>
@@ -822,20 +868,19 @@ In <strong>R</strong>:</p>
 </div>
 <p></p>
 </div>
-<div id="SimulationBivariate" class="section level2" number="11.9">
+<div id="SimulationBivariate" class="section level2" number="11.10">
 <h2>
-<span class="header-section-number">11.9</span> Simulation<a class="anchor" aria-label="anchor" href="#SimulationBivariate"><i class="fas fa-link"></i></a>
+<span class="header-section-number">11.10</span> Simulation<a class="anchor" aria-label="anchor" href="#SimulationBivariate"><i class="fas fa-link"></i></a>
 </h2>
 <p>As with univariate distributions (Sects. <a href="DiscreteDistributions.html#SimulationDiscrete">6.10</a> and <a href="ContinuousDistributions.html#SimulationContinuous">7.9</a>), simulation can be used with bivariate distributions.
-Random numbers from the <em>bivariate normal</em> distribution (Sect. <a href="ChapBivariate.html#BVNormalDistribution">10.14</a>) are generated using the function <code><a href="https://rdrr.io/pkg/mnorm/man/dmnorm.html">dmnorm()</a></code> from the library <code>mnorm</code>.
-Random numbers from the <em>multinomial</em> distribution (Sect. <a href="ChapMultivariate.html#MultinomialDistribution">11.8</a>) are generated using the function <code><a href="https://rdrr.io/r/stats/Multinom.html">rmultinom()</a></code>.
+Random numbers from the <em>bivariate normal</em> distribution (Sect. <a href="ChapBivariate.html#BVNormalDistribution">10.14</a>) and multivariate normal distribution (Sect. <a href="ChapMultivariate.html#MVNormalDistribution">11.8</a>) are generated using the function <code>mnorm()</code> from the <strong>mnormt</strong> package.
+Random numbers from the <em>multinomial</em> distribution (Sect. <a href="ChapMultivariate.html#MultinomialDistribution">11.9</a>) are generated using the function <code><a href="https://rdrr.io/r/stats/Multinom.html">rmultinom()</a></code>.
 More commonly, univariate distributions are combined.</p>
 <p>Monthly rainfall, for example, is commonly modelled using gamma distributions (for example, <span class="citation">Husak et al. (<a href="references.html#ref-husak2007use">2007</a>)</span>).
-Simulating rainfall is then used in others models (such as for cropping simulations; for example <span class="citation">Ines and Hansen (<a href="references.html#ref-ines2006bias">2006</a>)</span>).
+Simulating rainfall is then used in other models (such as for cropping simulations; for example, <span class="citation">Ines and Hansen (<a href="references.html#ref-ines2006bias">2006</a>)</span>).
 As an example, consider a location where the monthly rainfall is well-modelled by a gamma distribution with a shape parameter <span class="math inline">\(\alpha = 1.6\)</span> and a scale parameter of <span class="math inline">\(\beta = 220\)</span> (Fig. <a href="ChapMultivariate.html#fig:RainfallSim">11.1</a>, left panel):</p>
-<div class="sourceCode" id="cb132"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="st">"mnorm"</span><span class="op">)</span> <span class="co"># Need to explicitly load  mnorm  library</span></span>
-<span><span class="va">MRain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">rgamma</a></span><span class="op">(</span> <span class="fl">2000</span>,</span>
+<div class="sourceCode" id="cb133"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">MRain</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">rgamma</a></span><span class="op">(</span> <span class="fl">2000</span>,</span>
 <span>                 shape <span class="op">=</span> <span class="fl">1.6</span>,</span>
 <span>                 scale <span class="op">=</span> <span class="fl">220</span><span class="op">)</span></span>
 <span></span>
@@ -845,9 +890,9 @@ As an example, consider a location where the monthly rainfall is well-modelled b
 <span><span class="co"># Directly:</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span> <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">pgamma</a></span><span class="op">(</span><span class="fl">900</span>, shape <span class="op">=</span> <span class="fl">1.6</span>, scale <span class="op">=</span> <span class="fl">220</span><span class="op">)</span> <span class="op">)</span> <span class="op">*</span> <span class="fl">100</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4.95</span></span></code></pre></div>
-<p>The percentage of months with rainfall exceeding <span class="math inline">\(1000\,\text{mm}\)</span> was also computed.
+<p>The percentage of months with rainfall exceeding <span class="math inline">\(900\,\text{mm}\)</span> was also computed directly.
 However, now suppose that the shape parameter <span class="math inline">\(\alpha\)</span> also varies, with an exponential distribution with mean <span class="math inline">\(2\)</span> (Fig. <a href="ChapMultivariate.html#fig:RainfallSim">11.1</a>, centre panel):</p>
-<div class="sourceCode" id="cb133"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb134"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">MRain2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">rgamma</a></span><span class="op">(</span> <span class="fl">1000</span>,</span>
 <span>                  shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="fl">1000</span>, rate <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>                  scale <span class="op">=</span> <span class="fl">220</span><span class="op">)</span></span>
@@ -856,24 +901,24 @@ However, now suppose that the shape parameter <span class="math inline">\(\alpha
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">MRain2</span> <span class="op">&gt;</span> <span class="fl">900</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fl">100</span>, <span class="st">"%\n"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Rainfall exceeding 900mm: 13.3 %</span></span></code></pre></div>
 <p>Using simulation, it is also easy to simulate the impact of the scale parameter <span class="math inline">\(\beta\)</span> varying also, suppose with a normal distribution mean of <span class="math inline">\(200\)</span> and variance of <span class="math inline">\(16\)</span> (Fig. <a href="ChapMultivariate.html#fig:RainfallSim">11.1</a>, right panel):</p>
-<div class="sourceCode" id="cb134"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb135"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">MRain3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html">rgamma</a></span><span class="op">(</span> <span class="fl">1000</span>,</span>
 <span>                  shape <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Exponential.html">rexp</a></span><span class="op">(</span><span class="fl">1000</span>, rate <span class="op">=</span> <span class="fl">1</span><span class="op">/</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>                  scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">1000</span>, mean <span class="op">=</span> <span class="fl">200</span>, sd <span class="op">=</span> <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Rainfall exceeding 900:"</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html">cat</a></span><span class="op">(</span><span class="st">"Rainfall exceeding 900mm:"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sum.html">sum</a></span><span class="op">(</span><span class="va">MRain3</span> <span class="op">&gt;</span> <span class="fl">900</span><span class="op">)</span> <span class="op">/</span> <span class="fl">1000</span> <span class="op">*</span> <span class="fl">100</span>, <span class="st">"%\n"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Rainfall exceeding 900: 11.4 %</span></span></code></pre></div>
+<span><span class="co">#&gt; Rainfall exceeding 900mm: 11.4 %</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:RainfallSim"></span>
-<img src="13-Multivariate_files/figure-html/RainfallSim-1.png" alt="Three simulations using the gamma distribution." width="100%"><p class="caption">
+<img src="11-Multivariate_files/figure-html/RainfallSim-1.png" alt="Three simulations using the gamma distribution." width="100%"><p class="caption">
 FIGURE 11.1: Three simulations using the gamma distribution.
 </p>
 </div>
 </div>
-<div id="MultivariateExercises" class="section level2" number="11.10">
+<div id="MultivariateExercises" class="section level2" number="11.11">
 <h2>
-<span class="header-section-number">11.10</span> Exercises<a class="anchor" aria-label="anchor" href="#MultivariateExercises"><i class="fas fa-link"></i></a>
+<span class="header-section-number">11.11</span> Exercises<a class="anchor" aria-label="anchor" href="#MultivariateExercises"><i class="fas fa-link"></i></a>
 </h2>
 <p>Selected answers appear in Sect. <a href="#AnswersChapMultivariate"><strong>??</strong></a>.</p>
 <div class="exerciseList">
@@ -882,12 +927,14 @@ FIGURE 11.1: Three simulations using the gamma distribution.
 Consider the polar coordinates as a bivariate transformation:
 <span class="math display">\[
   X_1 = R \cos(\Theta) \quad \text{and} \quad X_2 = R \sin(\Theta).
-\]</span>
-1. Calculate the Jacobian of the transformation.
-2. Find the joint PDF in terms of <span class="math inline">\(r\)</span> and <span class="math inline">\(\theta\)</span>.
-3. Show that the resulting PDF can be factored into a function of <span class="math inline">\(r\)</span> and a function of <span class="math inline">\(\theta\)</span>.
-What does that tell us about the independence of the radius and the angle?
-3. Hence show that the bivariate normal distribution is a valid joint PDF.</p>
+\]</span></p>
+<ol style="list-style-type: decimal">
+<li>Calculate the Jacobian of the transformation.</li>
+<li>Find the joint PDF in terms of <span class="math inline">\(r\)</span> and <span class="math inline">\(\theta\)</span>.</li>
+<li>Show that the resulting PDF can be factored into a function of <span class="math inline">\(r\)</span> and a function of <span class="math inline">\(\theta\)</span>.
+What does that tell us about the independence of the radius and the angle?</li>
+<li>Hence show that the standard bivariate normal distribution (with <span class="math inline">\(\rho = 0\)</span>) is a valid joint PDF.</li>
+</ol>
 </div>
 <div class="exercise">
 <p><span id="exr:SampleMean" class="exercise"><strong>Exercise 11.2  </strong></span>Suppose <span class="math inline">\(X_1, X_2, \dots, X_n\)</span> are independently distributed random variables, each with mean <span class="math inline">\(\mu\)</span> and variance <span class="math inline">\(\sigma^2\)</span>.
@@ -912,31 +959,7 @@ Define the sample mean as <span class="math inline">\(\overline{X} = \left( \sum
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:JointDiscrete11" class="exercise"><strong>Exercise 11.4  </strong></span>Suppose <span class="math inline">\((X, Y)\)</span> has joint probability function given by
-<span class="math display">\[
-  \Pr(X = x, Y = y) = \frac{|x - y|}{11}
-\]</span>
-for <span class="math inline">\(x = 0, 1, 2\)</span> and <span class="math inline">\(y = 1, 2, 3\)</span>.</p>
-<ol style="list-style-type: decimal">
-<li>Find <span class="math inline">\(\operatorname{E}[X \mid Y = 2]\)</span>.</li>
-<li>Find <span class="math inline">\(\operatorname{E}[Y \mid X\ge 1]\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:CorrContDist" class="exercise"><strong>Exercise 11.5  </strong></span>The PDF of <span class="math inline">\((X, Y)\)</span> is given by
-<span class="math display">\[
-   f_{X, Y}(x, y) = 1 - \alpha(1 - 2x)(1 - 2y),
-\]</span>
-for <span class="math inline">\(0 \le x \le 1\)</span>, <span class="math inline">\(0 \le y \le 1\)</span> and <span class="math inline">\(-1 \le \alpha \le 1\)</span>.</p>
-<ol style="list-style-type: decimal">
-<li>Find the marginal distributions of <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>.</li>
-<li>Evaluate the correlation coefficient <span class="math inline">\(\rho_{XY}\)</span>.</li>
-<li>For what value of <span class="math inline">\(\alpha\)</span> are <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> independent?</li>
-<li>Find <span class="math inline">\(\Pr(X &lt; Y)\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:unlabeled-div-45" class="exercise"><strong>Exercise 11.6  </strong></span>The random variables <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span>, and <span class="math inline">\(X_3\)</span> have y</p>
+<p><span id="exr:LinearCombThree" class="exercise"><strong>Exercise 11.4  </strong></span>The random variables <span class="math inline">\(X_1\)</span>, <span class="math inline">\(X_2\)</span> and <span class="math inline">\(X_3\)</span> have these means and standard deviations:</p>
 <ul>
 <li>
 <span class="math inline">\(X_1\)</span>: mean <span class="math inline">\(\mu_1 = 5\)</span> with standard deviation <span class="math inline">\(\sigma_1 = 2\)</span>.</li>
@@ -957,154 +980,26 @@ for <span class="math inline">\(0 \le x \le 1\)</span>, <span class="math inline
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:unlabeled-div-46" class="exercise"><strong>Exercise 11.7  </strong></span>Let <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> be the body mass index (BMI) and percentage body fat for netball players attending the AIS.
-Assume <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have a bivariate normal distribution with <span class="math inline">\(\mu_X = 23\)</span>, <span class="math inline">\(\mu_Y = 21\)</span>, <span class="math inline">\(\sigma_X = 3\)</span>, <span class="math inline">\(\sigma_Y = 6\)</span> and <span class="math inline">\(\rho_{XY} = 0.8\)</span>.
-Find</p>
-<ol style="list-style-type: decimal">
-<li>the expected BMI of a netball player who has a percent body fat of <span class="math inline">\(30\)</span>.</li>
-<li>the expected percentage body fat of a netball player who has a BMI of <span class="math inline">\(19\)</span>.</li>
-</ol>
+<p><span id="exr:MultinomialGrades" class="exercise"><strong>Exercise 11.5  </strong></span>Historically, final marks in a certain course are approximately normally distributed with mean of <span class="math inline">\(64\)</span> and standard deviation <span class="math inline">\(8\)</span>.
+Grades are awarded as: High Distinction (HD) for marks of <span class="math inline">\(85\)</span> or more; Distinction for <span class="math inline">\(75\)</span> to under <span class="math inline">\(85\)</span>; Credit for <span class="math inline">\(65\)</span> to under <span class="math inline">\(75\)</span>; Pass for <span class="math inline">\(50\)</span> to under <span class="math inline">\(65\)</span>; and Fail for under <span class="math inline">\(50\)</span>.</p>
 </div>
 <div class="exercise">
-<p><span id="exr:unlabeled-div-47" class="exercise"><strong>Exercise 11.8  </strong></span>Let <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have a bivariate normal distribution with parameters <span class="math inline">\(\mu_x = 1\)</span>, <span class="math inline">\(\mu_y = 4\)</span>, <span class="math inline">\(\sigma^2_x = 4\)</span>, <span class="math inline">\(\sigma^2_y = 9\)</span> and <span class="math inline">\(\rho = 0.6\)</span>.
-Find</p>
-<ol style="list-style-type: decimal">
-<li>
-<span class="math inline">\(\Pr(-1.5 &lt; X &lt; 2.5)\)</span>.</li>
-<li>
-<span class="math inline">\(\Pr(-1.5 &lt; X &lt; 2.5 \mid Y = 3)\)</span>.</li>
-<li>
-<span class="math inline">\(\Pr(0 &lt; Y &lt; 8)\)</span>.</li>
-<li>
-<span class="math inline">\(\Pr(0 &lt; Y &lt; 8 \mid X = 0)\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:GammaExp" class="exercise"><strong>Exercise 11.9  </strong></span>Consider <span class="math inline">\(n\)</span> random variables <span class="math inline">\(Z_i\)</span> such that <span class="math inline">\(Z_i \sim \text{Exp}(\beta)\)</span> for every <span class="math inline">\(i = 1, \dots, n\)</span>.
-Show that the distribution of <span class="math inline">\(Z_1 + Z_2 + \cdots + Z_n\)</span> has a gamma distribution <span class="math inline">\(\text{Gamma}(n, \beta)\)</span>, and determine the parameters of this gamma distribution.
-(Hint: See Theorem <a href="ChapExpectation.html#thm:MGFIndependent">5.9</a>.)</p>
-</div>
-<div class="exercise">
-<p><span id="exr:DailyTempBivar" class="exercise"><strong>Exercise 11.10  </strong></span><span class="citation">Wilks (<a href="references.html#ref-climate:wilks:statmethods">1995b</a>)</span> (p. 101) states that the maximum daily temperatures measured at Ithaca (<span class="math inline">\(I\)</span>) and Canandaigua (<span class="math inline">\(C\)</span>) in January 1987 are both symmetrical.
-He also says that the two temperatures could be modelled with a bivariate normal
-distribution with <span class="math inline">\(\mu_I = 29.87\)</span>, <span class="math inline">\(\mu_C = 31.77\)</span>, <span class="math inline">\(\sigma_I = 7.71\)</span>, <span class="math inline">\(\sigma_C = 7.86\)</span> and <span class="math inline">\(\rho_{IC} = 0.957\)</span>.
-(All measurements are in degrees Fahrenheit.)</p>
-<ol style="list-style-type: decimal">
-<li>Explain, in context, what a correlation coefficient of <span class="math inline">\(0.957\)</span> means.</li>
-<li>Determine the marginal distributions of <span class="math inline">\(C\)</span> and of <span class="math inline">\(I\)</span>.</li>
-<li>Find the conditional distribution of <span class="math inline">\(C\mid I\)</span>.</li>
-<li>Plot the PDF of Canandaigua maximum temperature.</li>
-<li>Plot the conditional PDF of Canandaigua maximum temperature given that the maximum temperature at Ithaca is <span class="math inline">\(25^\circ\)</span>F.</li>
-<li>Comment on the differences between the two PDFs plotted above.</li>
-<li>Find <span class="math inline">\(\Pr(C &lt; 32 \mid I = 25)\)</span>.</li>
-<li>Find <span class="math inline">\(\Pr(C &lt; 32)\)</span>.</li>
-<li>Comment on the differences between the last two answers.</li>
-<li>If temperature were measured in degrees Celsius instead of degrees Fahrenheit, how would the value of <span class="math inline">\(\rho_{IC}\)</span> change?</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:DiscreteJointTable" class="exercise"><strong>Exercise 11.11  </strong></span>The discrete random variables <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have the joint probability distribution shown in the following table:</p>
-<div class="inline-table"><table class="table table-sm">
-<thead><tr class="header">
-<th>Value of <span class="math inline">\(x\)</span>
-</th>
-<th><span class="math inline">\(y = 1\)</span></th>
-<th><span class="math inline">\(y = 2\)</span></th>
-<th><span class="math inline">\(y = 3\)</span></th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><span class="math inline">\(x = 0\)</span></td>
-<td>0.20</td>
-<td>0.15</td>
-<td>0.05</td>
-</tr>
-<tr class="even">
-<td><span class="math inline">\(x = 1\)</span></td>
-<td>0.20</td>
-<td>0.25</td>
-<td>0.00</td>
-</tr>
-<tr class="odd">
-<td><span class="math inline">\(x = 3\)</span></td>
-<td>0.10</td>
-<td>0.05</td>
-<td>0.00</td>
-</tr>
-</tbody>
-</table></div>
-<ol style="list-style-type: decimal">
-<li>Determine the marginal distribution of <span class="math inline">\(X\)</span>.</li>
-<li>Calculate <span class="math inline">\(\Pr(X \ne Y)\)</span>.</li>
-<li>Calculate <span class="math inline">\(\Pr(X + Y = 2 \mid X = Y)\)</span>.</li>
-<li>Are <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> independent?
-Justify your answer.</li>
-<li>Calculate the correlation of <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span>; i.e., compute <span class="math inline">\(\text{Cor}(X,Y)\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:unlabeled-div-48" class="exercise"><strong>Exercise 11.12  </strong></span>Suppose <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have the joint PDF
-<span class="math display">\[
-   f_{X, Y}(x, y) = \frac{2 + x + y}{8} \quad\text{for $-1 &lt; x &lt; 1$ and $-1 &lt; y &lt; 1$}.
-\]</span></p>
-<ol style="list-style-type: decimal">
-<li>Sketch the distribution using <strong>R</strong>.</li>
-<li>Determine the marginal PDF of <span class="math inline">\(X\)</span>.</li>
-<li>Are <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> independent?
-Give reasons.</li>
-<li>Determine <span class="math inline">\(\Pr(X &gt; 0, Y &gt; 0)\)</span>.</li>
-<li>Determine <span class="math inline">\(\Pr(X \ge 0, Y \ge 0, X + Y \le 1)\)</span>.</li>
-<li>Determine <span class="math inline">\(\operatorname{E}[XY]\)</span>.</li>
-<li>Determine <span class="math inline">\(\operatorname{var}[Y]\)</span>.</li>
-<li>Determine <span class="math inline">\(\operatorname{Cov}(X, Y)\)</span>.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:unlabeled-div-49" class="exercise"><strong>Exercise 11.13  </strong></span>Historically, final marks in a certain course are approximately normally distributed with mean of <span class="math inline">\(64\)</span> and standard deviation <span class="math inline">\(8\)</span>.
-Out of fifteen students completing the course, what is the probability that <span class="math inline">\(2\)</span> obtain HDs, <span class="math inline">\(3\)</span> Distinctions, <span class="math inline">\(4\)</span> Credits, <span class="math inline">\(5\)</span> Passes and <span class="math inline">\(2\)</span> Fails?</p>
-</div>
-<div class="exercise">
-<p><span id="exr:iidcubic" class="exercise"><strong>Exercise 11.14  </strong></span>Let <span class="math inline">\(X_1, X_2, X_3, \dots, X_n\)</span> denote are independently and identically distributed with PDF
+<p><span id="exr:iidcubic" class="exercise"><strong>Exercise 11.6  </strong></span>Let <span class="math inline">\(X_1, X_2, X_3, \dots, X_n\)</span> be independent and identically distributed with PDF
 <span class="math display">\[
    f_X(x) = 4x^3\quad \text{for $0 &lt; x &lt; 1$}.
 \]</span></p>
 <ol style="list-style-type: decimal">
-<li>Write down an expression for the joint PDF of distribution of <span class="math inline">\(X_1, X_2, X_3, \dots, X_n\)</span>.</li>
+<li>Write down an expression for the joint PDF of <span class="math inline">\(X_1, X_2, X_3, \dots, X_n\)</span>.</li>
 <li>Determine the probability that the first observation <span class="math inline">\(X_1\)</span> is less than <span class="math inline">\(0.5\)</span>.</li>
 <li>Determine the probability that <em>all</em> observations are less than <span class="math inline">\(0.5\)</span>.</li>
 <li>Use the result above to deduce then the probability that the largest observation is less than <span class="math inline">\(0.5\)</span>.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:unlabeled-div-50" class="exercise"><strong>Exercise 11.15  </strong></span>Let <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> have a bivariate normal distribution with <span class="math inline">\(\operatorname{E}[X] = 5\)</span>, <span class="math inline">\(\operatorname{E}[Y] = -2\)</span>, <span class="math inline">\(\operatorname{var}[X] = 4\)</span>, <span class="math inline">\(\operatorname{var}[Y] = 9\)</span>, and <span class="math inline">\(\operatorname{Cov}(X, Y) = -3\)</span>.
-Determine the joint distribution of <span class="math inline">\(U = 3X + 4Y\)</span> and <span class="math inline">\(V = 5X - 6Y\)</span>.</p>
-</div>
-<div class="exercise">
-<p><span id="exr:TwoFairDie" class="exercise"><strong>Exercise 11.16  </strong></span>Two fair dice are rolled.
-Let <span class="math inline">\(X\)</span> and <span class="math inline">\(Y\)</span> denote, respectively, the maximum and minimum of the numbers of spots showing on the two dice.</p>
-<ol style="list-style-type: decimal">
-<li>Construct a table that enumerates the sample space.</li>
-<li>Determine <span class="math inline">\(\operatorname{E}[Y\mid X = 4]\)</span> for <span class="math inline">\(1\le x\le 6\)</span>.</li>
-<li>Simulate this experiment using <strong>R</strong>.
-Compare the simulated results with the theoretical results found above.</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:unlabeled-div-51" class="exercise"><strong>Exercise 11.17  </strong></span>Let <span class="math inline">\(X\)</span> be a random variable for which <span class="math inline">\(\operatorname{E}[X] = \mu\)</span> and <span class="math inline">\(\operatorname{var}[X] = \sigma^2\)</span>, and let <span class="math inline">\(c\)</span> be an arbitrary constant.</p>
-<ol style="list-style-type: decimal">
-<li>Show that
-<span class="math display">\[
-   \operatorname{E}[(X - c)^2] = (\mu - c)^2 + \sigma^2.
-\]</span>
-</li>
-<li>What does the result above tell us about the possible size of <span class="math inline">\(\operatorname{E}[(X - c)^2]\)</span>?</li>
-</ol>
-</div>
-<div class="exercise">
-<p><span id="exr:DailyRainfallSim" class="exercise"><strong>Exercise 11.18  </strong></span>In Sect. <a href="ChapMultivariate.html#SimulationBivariate">11.9</a>, simulation was used for monthly rainfall.
-<em>Daily</em> rainfall, however, is more difficult to model as some days have exactly zero rainfall, and on some days a continuous amount of rainfalls; i.e., daily monthly is a <em>mixed</em> random variable (Sect. <a href="DistributionRandomVariables.html#RVsMixed">4.3.3</a>).</p>
+<p><span id="exr:DailyRainfallSim" class="exercise"><strong>Exercise 11.7  </strong></span>In Sect. <a href="ChapMultivariate.html#SimulationBivariate">11.10</a>, simulation was used for monthly rainfall.
+<em>Daily</em> rainfall, however, is more difficult to model as some days have exactly zero rainfall, and on some days a continuous amount of rainfalls; i.e., daily rainfall is a <em>mixed</em> random variable (Sect. <a href="DistributionRandomVariables.html#RVsMixed">4.3.3</a>).</p>
 <p>One way to model daily rainfall is to use a two-step process <span class="citation">(<a href="references.html#ref-climate:chandler:2002">Chandler and Wheater 2002</a>)</span>.
-Firstly, model whether a day records rainfall or not (using a binomial distribution): the <em>occurrence model</em>.
+Firstly, model whether a day records rainfall or not (using a Bernoulli distribution): the <em>occurrence model</em>.
 Then, for days on which rain falls, model the amount of rainfall using a gamma distribution: the <em>amounts model</em>.</p>
 <ol style="list-style-type: decimal">
 <li>Use this information to model daily rainfall over one year (<span class="math inline">\(365\)</span> days), for a location where the probability of a wet day is <span class="math inline">\(0.32\)</span>, and the amount of rainfall on wet days follows a gamma distribution with <span class="math inline">\(\alpha = 2\)</span> and <span class="math inline">\(\beta = 20\)</span>.
@@ -1116,14 +1011,14 @@ p =  \left\{1 + \cos[ 2\pi\times(\text{day of year})/365]\right\} / 2.2.
 Plot the change in <span class="math inline">\(p\)</span> over the day of the year.</li>
 <li>Revise the first model using this value of <span class="math inline">\(p\)</span>.
 Produce a histogram of the distribution of <em>annual</em> rainfall after <span class="math inline">\(1\,000\)</span> simulations.</li>
-<li>Revise the <em>initial</em> model (where the probability of rain of Day 1 is still <span class="math inline">\(0.32\)</span>), so that the value of <span class="math inline">\(p\)</span> depends on what happened the day before:
+<li>Revise the <em>initial</em> model (where the probability of rain on Day 1 is still <span class="math inline">\(0.32\)</span>), so that the value of <span class="math inline">\(p\)</span> depends on what happened the day before:
 If day <span class="math inline">\(i\)</span> receives rain, then the probability that the following day receives rain is <span class="math inline">\(p = 0.55\)</span>; if day <span class="math inline">\(i\)</span> does <em>not</em> receive rain, then the probability that the following day receives rain is just <span class="math inline">\(p = 0.15\)</span>.
 Produce a histogram of the distribution of <em>annual</em> rainfall after <span class="math inline">\(1\,000\)</span> simulations.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:TrailMix" class="exercise"><strong>Exercise 11.19  </strong></span>A company produces a <span class="math inline">\(500\,\text{g}\)</span> packet of ‘trail mix’ that includes a certain weight of nuts <span class="math inline">\(X\)</span>, dried fruit <span class="math inline">\(Y\)</span>, and seeds <span class="math inline">\(Z\)</span>.
-The actually weights of each ingredient vary randomly, depending on seasonality and availability.</p>
+<p><span id="exr:TrailMix" class="exercise"><strong>Exercise 11.8  </strong></span>A company produces a <span class="math inline">\(500\,\text{g}\)</span> packet of ‘trail mix’ that includes a certain weight of nuts <span class="math inline">\(X\)</span>, dried fruit <span class="math inline">\(Y\)</span>, and seeds <span class="math inline">\(Z\)</span>.
+The actual weights of each ingredient vary randomly, depending on seasonality and availability.</p>
 <ol style="list-style-type: decimal">
 <li>Explain why there are really just two variables in this problem.</li>
 <li>Suppose the weight of nuts <em>plus</em> dried fruit must be between <span class="math inline">\(300\,\text{g}\)</span> and <span class="math inline">\(400\,\text{g}\)</span>.
@@ -1132,11 +1027,11 @@ Draw the sample space.</li>
 <em>In addition</em>, suppose the weight of nuts must be <em>at least</em> <span class="math inline">\(100\,\text{g}\)</span>, and the weight of dried fruit must be <em>at least</em> <span class="math inline">\(100\,\text{g}\)</span>.
 Draw the sample space.</li>
 <li>Under the above conditions, assume the weights of ingredients used in the trail mix are uniformly distributed.
-Determine the probability function.</li>
+Determine the joint PMF.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:MixedNuts" class="exercise"><strong>Exercise 11.20  </strong></span>Mixed nuts come in <span class="math inline">\(250\,\text{g}\)</span> packets, and comprise walnuts, almonds and peanuts.
+<p><span id="exr:MixedNuts" class="exercise"><strong>Exercise 11.9  </strong></span>Mixed nuts come in <span class="math inline">\(250\,\text{g}\)</span> packets, and comprise walnuts, almonds and peanuts.
 The actual weights of each ingredient vary randomly, depending on seasonality and availability.</p>
 <ol style="list-style-type: decimal">
 <li>Explain why there are really just two variables in this problem.</li>
@@ -1146,61 +1041,11 @@ Draw the sample space.</li>
 <em>In addition</em>, suppose the weight of almonds must be <em>at least</em> <span class="math inline">\(25\,\text{g}\)</span>, and the weight of walnuts must be <em>at least</em> <span class="math inline">\(25\,\text{g}\)</span>.
 Draw the sample space.</li>
 <li>Under the above conditions, assume the weights of ingredients used in the mixed nuts packets are uniformly distributed.
-Determine the probability function.</li>
+Determine the joint PMF.</li>
 </ol>
 </div>
 <div class="exercise">
-<p><span id="exr:MixedBiomarker" class="exercise"><strong>Exercise 11.21  </strong></span>Suppose <span class="math inline">\(X\)</span> is the concentration of a biomarker (in mmol.L<sup><span class="math inline">\(-1\)</span></sup>), and <span class="math inline">\(Y\)</span> is a disease indicator where <span class="math inline">\(Y = 1\)</span> refers to a patient with the disease and <span class="math inline">\(Y = 0\)</span> refers to a patient without the disease.<br>
-The prevalence of the disease in the population is
-<span class="math display">\[
-  \Pr(Y = 1) = 0.10, \quad \Pr(Y = 0) = 0.90.
-\]</span>
-Conditional on disease status, biomarker concentrations follow different normal distributions.
-If <span class="math inline">\(Y = 1\)</span>:<br><span class="math display">\[
-  X \mid Y = 1 \sim N(\mu_1=8, \, \sigma_1^2 = 1^2),
-\]</span>
-and if <span class="math inline">\(Y = 0\)</span>:
-<span class="math display">\[
-  X \mid Y = 0 \sim N(\mu_0=5, \, \sigma_0^2 = 1^2).
-\]</span>
-1. Write down the joint density–mass function <span class="math inline">\(f_{X, Y}(x, y)\)</span>.<br>
-2. Derive the marginal density of <span class="math inline">\(X\)</span>, <span class="math inline">\(f_X(x)\)</span>.<br>
-3. Compute <span class="math inline">\(\Pr(Y = 1 \mid X = 7)\)</span> (the posterior probability of disease given biomarker level <span class="math inline">\(7\)</span>).<br>
-4. Interpret this probability in plain language.</p>
-</div>
-<div class="exercise">
-<p><span id="exr:MixedReliability" class="exercise"><strong>Exercise 11.22  </strong></span>A machine component can fail for one of three reasons:</p>
-<ul>
-<li>mechanical failure (<span class="math inline">\(Y = 1\)</span>), with probability <span class="math inline">\(0.5\)</span>;</li>
-<li>electrical failure (<span class="math inline">\(Y = 2\)</span>), with probability <span class="math inline">\(0.3\)</span>;</li>
-<li>thermal failure (<span class="math inline">\(Y = 3\)</span>), with probability <span class="math inline">\(0.2\)</span>.</li>
-</ul>
-<p>The random variable <span class="math inline">\(X\)</span> denotes the <em>time to failure</em> (in hundreds of hours).
-Conditional on knowing the mode of failure, the time-to-failure has the distribution
-<span class="math display">\[
-  f_{X\mid Y}(x\mid Y = y)
-  =  \lambda_y \exp(-\lambda_y x)
-    \quad\text{for $x &gt; 0$}
-\]</span>
-where</p>
-<ul>
-<li>
-<span class="math inline">\(\lambda_y = 1\)</span> if the failure is mechanical;</li>
-<li>
-<span class="math inline">\(\lambda_y = 0.5\)</span> if the failure is electrical; and</li>
-<li>
-<span class="math inline">\(\lambda_y = 0.25\)</span> if the failure is thermal.</li>
-</ul>
-<ol style="list-style-type: decimal">
-<li>Write down the joint density–mass function <span class="math inline">\(f_{X, Y}(x, y)\)</span>.</li>
-<li>Find the marginal density of the time to failure <span class="math inline">\(f_X(x)\)</span>.</li>
-<li>Compute <span class="math inline">\(\Pr(Y = 1 \mid X \leq 2)\)</span>, the probability that the failure mode was mechanical given that the component failed within <span class="math inline">\(200\)</span> hours.</li>
-<li>Interpret the result in words.</li>
-</ol>
-</div>
-<hr>
-<div class="exercise">
-<p><span id="exr:MultivariateTriathlon" class="exercise"><strong>Exercise 11.23  </strong></span>An Olympic triathlon consist of three legs: a <span class="math inline">\(1.5\,\text{km}\)</span> swim, a <span class="math inline">\(40\,\text{km}\)</span> bicycle ride, and a <span class="math inline">\(10\,\text{km}\)</span> run.
+<p><span id="exr:MultivariateTriathlon" class="exercise"><strong>Exercise 11.10  </strong></span>An Olympic triathlon consists of three legs: a <span class="math inline">\(1.5\,\text{km}\)</span> swim, a <span class="math inline">\(40\,\text{km}\)</span> bicycle ride, and a <span class="math inline">\(10\,\text{km}\)</span> run.
 Denote the time (in minutes) to complete each leg as <span class="math inline">\(S\)</span>, <span class="math inline">\(B\)</span> and <span class="math inline">\(R\)</span> respectively.
 The total time for the winner to complete the triathlon is <span class="math inline">\(T = S + B + R\)</span>.
 For two triathlons (say, Triathlons <span class="math inline">\(1\)</span> and <span class="math inline">\(2\)</span>):
@@ -1214,24 +1059,24 @@ Assuming the time for each leg is independent of the other legs, answer the foll
 <li>Determine the mean completion time for the winner of each triathlon.</li>
 <li>Determine the standard deviation of the completion time for the winner of each triathlon.</li>
 <li>Determine the distribution for <span class="math inline">\(T_1 - T_2\)</span>.</li>
-<li>Determine the probability that the winner of Triathlon <span class="math inline">\(1\)</span> will record a faster finishing time that the winner of Triathlon <span class="math inline">\(2\)</span>.</li>
+<li>Determine the probability that the winner of Triathlon <span class="math inline">\(1\)</span> will record a faster finishing time than the winner of Triathlon <span class="math inline">\(2\)</span>.</li>
 <li>Explain what independence means in this context.</li>
 </ol>
 <p>The times for the three legs are usually not independent: many competitors are better athletes than others.
 The correlations between the winner’s times for each leg are shown in Table <a href="ChapMultivariate.html#tab:TriCor">11.1</a>, and are the same for both triathlons.
-Using these correlations, answer the following question:</p>
+Using these correlations, answer the following questions:</p>
 <ol start="6" style="list-style-type: decimal">
-<li>Determine the mean completion time for the winner of each triathlon.</li>
+<li>Assuming the times are multivariate normal, determine the mean completion time for the winner of each triathlon.</li>
 <li>Compute the covariance between the times for each leg.</li>
 <li>Determine the standard deviation of the completion time for the winner of each triathlon.
 Compare to the standard deviations under the assumption of independence, and comment.</li>
 <li>Determine the distribution for <span class="math inline">\(T_1 - T_2\)</span>.</li>
-<li>Determine the probability that the winner of Triathlon <span class="math inline">\(1\)</span> will record a faster finishing time that the winner of Triathlon <span class="math inline">\(2\)</span>.</li>
+<li>Determine the probability that the winner of Triathlon <span class="math inline">\(1\)</span> will record a faster finishing time than the winner of Triathlon <span class="math inline">\(2\)</span>.</li>
 </ol>
 </div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:TriCor">TABLE 11.1: </span>The correlations between the triathlons winners times for each leg.
+<span id="tab:TriCor">TABLE 11.1: </span>The correlations between the triathlons winners’ times for each leg.
 </caption>
 <thead><tr>
 <th style="text-align:left;font-weight: bold;">
@@ -1292,7 +1137,7 @@ Compare to the standard deviations under the assumption of independence, and com
 </tbody>
 </table></div>
 <div class="exercise">
-<p><span id="exr:MultivariateIM" class="exercise"><strong>Exercise 11.24  </strong></span>In the <span class="math inline">\(200\,\text{m}\)</span> individual medley (IM), swimmers complete two laps each of butterfly, backstroke, breaststroke, and freestyle (usually front crawl) in a <span class="math inline">\(50\,\text{m}\)</span> pool, in that order.
+<p><span id="exr:MultivariateIM" class="exercise"><strong>Exercise 11.11  </strong></span>In the <span class="math inline">\(200\,\text{m}\)</span> individual medley (IM), swimmers complete two laps each of butterfly, backstroke, breaststroke, and freestyle swimmers complete one length (<span class="math inline">\(50\,\text{m}\)</span>) of each of butterfly, backstroke, breaststroke, and freestyle (usually front crawl) in a <span class="math inline">\(50\,\text{m}\)</span> pool, in that order.
 Denote the time (in seconds) to complete each stroke as <span class="math inline">\(A\)</span>, <span class="math inline">\(B\)</span>, <span class="math inline">\(C\)</span> and <span class="math inline">\(D\)</span> respectively.
 The total time for the IM is <span class="math inline">\(T = A + B + C + D\)</span>.
 For IM competitors at state level:
@@ -1305,13 +1150,13 @@ Assuming the time for each stroke is independent of the others, answer the follo
 <li>Determine the mean completion time for the IM.</li>
 <li>Determine the standard deviation of the completion times for the IM.</li>
 <li>Determine the distribution for <span class="math inline">\(T\)</span>.</li>
-<li>Determine the probability that the IM completion time is under <span class="math inline">\(160\sec\)</span>.</li>
+<li>Determine the probability that the IM completion time is under <span class="math inline">\(160\,\text{s}\)</span>.</li>
 <li>Determine the probability that the IM completion time is between <span class="math inline">\(160\,\text{s}\)</span> and <span class="math inline">\(165\,\text{s}\)</span>.</li>
 <li>Explain what independence means in this context.</li>
 </ol>
 <p>The completion times for the four strokes are usually not independent.
 The correlations between the times are shown in Table <a href="ChapMultivariate.html#tab:IMCor">11.2</a>.
-Using these correlations, answer the following question:</p>
+Using these correlations, answer the following questions:</p>
 <ol start="7" style="list-style-type: decimal">
 <li>Determine the mean completion time for the IM.</li>
 <li>Compute the covariance between the times for each stroke.</li>
@@ -1324,7 +1169,7 @@ Compare to the standard deviations under the assumption of independence, and com
 </div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:IMCor">TABLE 11.2: </span>The correlations between the strokes in an IM@.
+<span id="tab:IMCor">TABLE 11.2: </span>The correlations between the times for the strokes in an IM.
 </caption>
 <thead><tr>
 <th style="text-align:left;font-weight: bold;">
@@ -1391,7 +1236,7 @@ Breaststroke
 <span class="math inline">\(1.00\)</span>
 </td>
 <td style="text-align:right;">
-0.65
+<span class="math inline">\(0.65\)</span>
 </td>
 </tr>
 <tr>
@@ -1414,7 +1259,7 @@ Front crawl
 </tbody>
 </table></div>
 <div class="exercise">
-<p><span id="exr:MultivariateCommute" class="exercise"><strong>Exercise 11.25  </strong></span>A trip from home to work consist of these stages (Fig. <a href="ChapMultivariate.html#fig:WorkToHome">11.2</a>):</p>
+<p><span id="exr:MultivariateCommute" class="exercise"><strong>Exercise 11.12  </strong></span>A trip from home to work consists of these stages (Fig. <a href="ChapMultivariate.html#fig:WorkToHome">11.2</a>):</p>
 <ul>
 <li>Leg 1 from Home (H) to the traffic lights (TL);</li>
 <li>Leg 2 from the traffic lights to the Stop sign (SS);</li>
@@ -1423,15 +1268,16 @@ Front crawl
 </ul>
 <p>The time to complete each part of the journey, in minutes, is modelled as follows:</p>
 <ul>
-<li>The time to travel Leg 1: <span class="math inline">\(T_1 \sim N(\mu = 2, \sigma^2 = 0.2)\)</span>.</li>
-<li>The time spent at the traffic lights: <span class="math inline">\(T_{TL} \sim \text{CPG}(\lambda = 3, \alpha = 2, \beta = 0.2)\)</span> since the traffic light may be green;</li>
-<li>The time to travel Leg 2: <span class="math inline">\(T_1 \sim N(\mu = 4, \sigma^2 = 0.15)\)</span>.</li>
-<li>The time spent at the Stop sign: <span class="math inline">\(T_1 \sim \text{Gamma}(\alpha = 1, \beta = 1.5)\)</span>.</li>
-<li>The time to travel Leg 3: <span class="math inline">\(T_1 \sim N(\mu = 3, \sigma^2 = 0.25)\)</span>.</li>
-<li>The time spent waiting to turn right: <span class="math inline">\(T_1 \sim \text{CPG}(\lambda = 1, \alpha = 30/60, \beta = 10/60)\)</span>.</li>
-<li>The time to travel Leg 4: <span class="math inline">\(T_1 \sim N(\mu = 3, \sigma = 0.75)\)</span>.</li>
+<li>The time to travel Leg 1: <span class="math inline">\(L_1 \sim N(\mu = 2, \sigma^2 = 0.2)\)</span>.</li>
+<li>The time spent at the traffic lights: <span class="math inline">\(W_{TL} \sim \text{CPG}(\lambda = 3, \alpha = 2, \beta = 0.2)\)</span> (the wait is zero if the lights are green).</li>
+<li>The time to travel Leg 2: <span class="math inline">\(L_2 \sim N(\mu = 4, \sigma^2 = 0.15)\)</span>.</li>
+<li>The time spent at the Stop sign: <span class="math inline">\(W_{SS} \sim \text{Gamma}(\alpha = 1, \beta = 1.5)\)</span>.</li>
+<li>The time to travel Leg 3: <span class="math inline">\(L_3 \sim N(\mu = 3, \sigma^2 = 0.25)\)</span>.</li>
+<li>The time spent waiting to turn right: <span class="math inline">\(W_{RT} \sim \text{CPG}(\lambda = 1, \alpha = 30/60, \beta = 10/60)\)</span>.</li>
+<li>The time to travel Leg 4: <span class="math inline">\(L_4 \sim N(\mu = 3, \sigma^2 = 0.75^2)\)</span>.</li>
 </ul>
-<p>Use this information to answer the questions below.</p>
+<p>The total commute time is <span class="math inline">\(T = L_1 + W_{TL} + L_2 + W_{SS} + L_3 + W_{RT} + L_4\)</span>, where all components are independent.
+Use this information to answer the questions below.</p>
 <ol style="list-style-type: decimal">
 <li>Which part of the journey takes the longest time, on average?</li>
 <li>Which part of the journey has the most variable time?</li>
@@ -1439,7 +1285,7 @@ Front crawl
 <li>Create an <strong>R</strong> function to model the trip from Home to Work.
 (A function to produce random numbers from a CPG distribution is given in Sect. <a href="ChapterMixedDistributions.html#MixedSimulation">8.5.1</a>.)</li>
 <li>Complete <span class="math inline">\(1\,000\)</span> simulations, and hence find an approximation to the density function describing the commute time from Home to Work.</li>
-<li>From the simulation, estimate <span class="math inline">\(\operatorname{E}(X)\)</span> and <span class="math inline">\(\operatorname{var}(X)\)</span>.</li>
+<li>From the simulation, estimate <span class="math inline">\(\operatorname{E}[T]\)</span> and <span class="math inline">\(\operatorname{var}[T]\)</span>.</li>
 <li>The fastest <span class="math inline">\(10\)</span>% of commute times take what time?</li>
 <li>The slowest <span class="math inline">\(10\)</span>% of commute times take what time?</li>
 <li>Form an interval containing the central <span class="math inline">\(50\)</span>% of commute times.</li>
@@ -1447,12 +1293,12 @@ Front crawl
 </div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:WorkToHome"></span>
-<img src="13-Multivariate_files/figure-html/WorkToHome-1.png" alt="The journey from Home (H) to Work (W). TL represent traffic lights; SS represents a Stop Sign; TR represents a right turn." width="60%"><p class="caption">
-FIGURE 11.2: The journey from Home (H) to Work (W). TL represent traffic lights; SS represents a Stop Sign; TR represents a right turn.
+<img src="11-Multivariate_files/figure-html/WorkToHome-1.png" alt="The journey from Home (H) to Work (W). TL represent traffic lights; SS represents a Stop Sign; RT represents a right turn." width="60%"><p class="caption">
+FIGURE 11.2: The journey from Home (H) to Work (W). TL represent traffic lights; SS represents a Stop Sign; RT represents a right turn.
 </p>
 </div>
 <div class="exercise">
-<p><span id="exr:MultivariateCommute2" class="exercise"><strong>Exercise 11.26  </strong></span>A trip from home to work consist of these stages (Fig. <a href="ChapMultivariate.html#fig:WorkToHome">11.2</a>):</p>
+<p><span id="exr:MultivariateCommute2" class="exercise"><strong>Exercise 11.13  </strong></span>A trip from home to work consists of these stages (Fig. <a href="ChapMultivariate.html#fig:WorkToHome2">11.3</a>):</p>
 <ul>
 <li>Leg 1 from Home (H) to the traffic lights (TL);</li>
 <li>Leg 2 from the traffic lights to the railway crossing (RC);</li>
@@ -1460,25 +1306,26 @@ FIGURE 11.2: The journey from Home (H) to Work (W). TL represent traffic lights;
 </ul>
 <p>The time to complete each part of the journey, in minutes, is modelled as follows:</p>
 <ul>
-<li>The time to travel Leg 1: <span class="math inline">\(T_1 \sim N(\mu = 5, \sigma^2 = 0.2)\)</span>.</li>
-<li>The time to travel Leg 2: <span class="math inline">\(T_1 \sim N(\mu = 2, \sigma^2 = 0.1)\)</span>.</li>
-<li>The time to travel Leg 3: <span class="math inline">\(T_1 \sim N(\mu = 6, \sigma = 0.35)\)</span>.</li>
+<li>The time to travel Leg 1: <span class="math inline">\(L_1 \sim N(\mu = 5, \sigma^2 = 0.2)\)</span>.</li>
+<li>The time to travel Leg 2: <span class="math inline">\(L_2 \sim N(\mu = 2, \sigma^2 = 0.1)\)</span>.</li>
+<li>The time to travel Leg 3: <span class="math inline">\(L_3 \sim N(\mu = 6, \sigma^2 = 0.35^2)\)</span>.</li>
 </ul>
 <p>The number of trains encountered at the railway crossing, say <span class="math inline">\(N\)</span>, is modelled using <span class="math inline">\(N\sim\text{Bernoulli}(0.1)\)</span>.
 If a train arrives, the extra time added to the journey is exactly <span class="math inline">\(3\,\text{mins}\)</span>.</p>
 <p>In addition, at the traffic lights:</p>
 <ul>
 <li>the probability that the lights are green (including amber where the driver can proceed) is <span class="math inline">\(0.4\)</span>;</li>
-<li>the probability that the lights are red (including amber where the driver cannot proceed) is <span class="math inline">\(0.6\)</span>; the wait <span class="math inline">\(W\)</span> is then modelled using <span class="math inline">\(W\sim \text{logNormal}(\mu = 0.25, \sigma=0.60)\)</span>.</li>
+<li>the probability that the lights are red (including amber where the driver cannot proceed) is <span class="math inline">\(0.6\)</span>; the wait <span class="math inline">\(W\)</span> is then modelled using <span class="math inline">\(W\sim \text{Log-normal}(\mu = 0.25, \sigma^2 = 0.60^2)\)</span>.</li>
 </ul>
-<p>Use this information to answer the questions below.</p>
+<p>The total commute time <span class="math inline">\(T\)</span> is <span class="math inline">\(L_1 + L_2 + L_3 + 3N\)</span>, plus <span class="math inline">\(W\)</span> if the lights are red.</p>
+<p>!Use this information to answer the questions below.</p>
 <ol style="list-style-type: decimal">
 <li>Which part of the journey takes the longest time, on average?</li>
 <li>Which part of the journey has the most variable time?</li>
 <li>Which part of the journey has the largest <span class="math inline">\(90\)</span>th percentile time?</li>
 <li>Create an <strong>R</strong> function to model the trip from Home to Work.</li>
 <li>Complete <span class="math inline">\(1\,000\)</span> simulations, and hence find an approximation to the density function describing the commute time from Home to Work.</li>
-<li>From the simulation, estimate <span class="math inline">\(\operatorname{E}(X)\)</span> and <span class="math inline">\(\operatorname{var}(X)\)</span>.</li>
+<li>From the simulation, estimate <span class="math inline">\(\operatorname{E}[T]\)</span> and <span class="math inline">\(\operatorname{var}[T]\)</span>.</li>
 <li>The fastest <span class="math inline">\(10\)</span>% of commute times take what time?</li>
 <li>The slowest <span class="math inline">\(10\)</span>% of commute times take what time?</li>
 <li>Form an interval containing the central <span class="math inline">\(50\)</span>% of commute times.</li>
@@ -1486,27 +1333,27 @@ If a train arrives, the extra time added to the journey is exactly <span class="
 </div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:WorkToHome2"></span>
-<img src="13-Multivariate_files/figure-html/WorkToHome2-1.png" alt="The journey from Home (H) to Work (W). TL represent traffic lights; RC represents a railway crossing." width="50%"><p class="caption">
+<img src="11-Multivariate_files/figure-html/WorkToHome2-1.png" alt="The journey from Home (H) to Work (W). TL represent traffic lights; RC represents a railway crossing." width="50%"><p class="caption">
 FIGURE 11.3: The journey from Home (H) to Work (W). TL represent traffic lights; RC represents a railway crossing.
 </p>
 </div>
 <div class="exercise">
-<p><span id="exr:MultivariateElevator" class="exercise"><strong>Exercise 11.27  </strong></span>A building has a ground floor, and then 12 storeys above the ground floor.
+<p><span id="exr:MultivariateElevator" class="exercise"><strong>Exercise 11.14  </strong></span>A building has a ground floor, and then 12 storeys above the ground floor.
 A series of elevators services the building.</p>
-<p>Suppose a tenant on Storey i (where <span class="math inline">\(i = 1, 2, \dots 12\)</span>) calls the elevator.
+<p>Suppose a tenant on Storey <span class="math inline">\(i\)</span> (where <span class="math inline">\(i = 1, 2, \dots, 12\)</span>) calls the elevator.
 Assume the elevator then travels from the ground floor (i.e., <span class="math inline">\(i = 0\)</span>) to the <span class="math inline">\(i\)</span>th storey, without stopping.</p>
 <p>When the elevator is called, the time to arrive (in seconds) has three components:</p>
 <ul>
 <li>the elevator accelerates between the ground floor and the first storey, the acceleration phase <span class="math inline">\(A\)</span>;</li>
-<li>the elevator then travels from storey <span class="math inline">\(j-1\)</span> and storey <span class="math inline">\(j\)</span> (for <span class="math inline">\(j = 1, 2, \dots, i-2\)</span>); the cruising phase <span class="math inline">\(C\)</span>; and</li>
+<li>the elevator then cruises from storey <span class="math inline">\(1\)</span> to storey <span class="math inline">\(i - 1\)</span>, taking time <span class="math inline">\(C_j\)</span> for each of the <span class="math inline">\(i - 2\)</span> storeys passed (for <span class="math inline">\(j = 1, 2, \dots, i - 2\)</span>), the cruising phase <span class="math inline">\(C\)</span>; and</li>
 <li>the elevator then decelerates between storey <span class="math inline">\(i-1\)</span> and storey <span class="math inline">\(i\)</span>, the deceleration phase <span class="math inline">\(D\)</span>.</li>
 </ul>
 <p>The total time for the elevator to reach the <span class="math inline">\(i\)</span>th storey is therefore <span class="math inline">\(T = A + C + D\)</span>.
 Each phase is modelled independently as
 <span class="math display">\[\begin{align*}
-  A  \sim\text{Gamma}(\text{shape} = 9, \text{scale} = 0.4);
-  C_j\sim N(\mu = 1.5, \sigma^2 = 0.2^2);\\
-  D  \sim\text{Gamma}(\text{shape} = 9, \text{scale} = 0.4),
+  A   &amp;\sim \text{Gamma}(\text{shape} = 9, \text{scale} = 0.4);\\
+  C_j &amp;\sim N(\mu = 1.5, \sigma^2 = 0.2^2);\\
+  D   &amp;\sim \text{Gamma}(\text{shape} = 9, \text{scale} = 0.4),
 \end{align*}\]</span>
 where <span class="math inline">\(C = \sum_{j=1}^{i-2} C_j\)</span> with <span class="math inline">\(C = 0\)</span> when <span class="math inline">\(i \le 2\)</span>.
 Thus,
@@ -1546,19 +1393,20 @@ Thus,
 <li><a class="nav-link" href="#MultivariateIntroduction"><span class="header-section-number">11.1</span> Introduction</a></li>
 <li><a class="nav-link" href="#Multivariate"><span class="header-section-number">11.2</span> Multivariate random variables and matrix notation</a></li>
 <li><a class="nav-link" href="#MultivariateProbFn"><span class="header-section-number">11.3</span> Joint probability functions</a></li>
-<li><a class="nav-link" href="#marginal-and-conditional-distributions"><span class="header-section-number">11.4</span> Marginal and conditional distributions</a></li>
+<li><a class="nav-link" href="#MultivariateMarginal"><span class="header-section-number">11.4</span> Marginal and conditional distributions</a></li>
 <li><a class="nav-link" href="#MultivariateDistFn"><span class="header-section-number">11.5</span> Joint distribution functions</a></li>
 <li><a class="nav-link" href="#MultivariateIndependence"><span class="header-section-number">11.6</span> Multivariate independence</a></li>
 <li><a class="nav-link" href="#MultivariateExpectation"><span class="header-section-number">11.7</span> Expectation and covariance</a></li>
-<li><a class="nav-link" href="#MultinomialDistribution"><span class="header-section-number">11.8</span> Multinomial distribution</a></li>
-<li><a class="nav-link" href="#SimulationBivariate"><span class="header-section-number">11.9</span> Simulation</a></li>
-<li><a class="nav-link" href="#MultivariateExercises"><span class="header-section-number">11.10</span> Exercises</a></li>
+<li><a class="nav-link" href="#MVNormalDistribution"><span class="header-section-number">11.8</span> The multivariate normal distribution</a></li>
+<li><a class="nav-link" href="#MultinomialDistribution"><span class="header-section-number">11.9</span> Multinomial distribution</a></li>
+<li><a class="nav-link" href="#SimulationBivariate"><span class="header-section-number">11.10</span> Simulation</a></li>
+<li><a class="nav-link" href="#MultivariateExercises"><span class="header-section-number">11.11</span> Exercises</a></li>
 </ul>
 
       <div class="book-extra">
         <ul class="list-unstyled">
-<li><a id="book-source" href="https://github.com/PeterKDunn/DistTheory/blob/main/13-Multivariate.Rmd">View source <i class="fab fa-github"></i></a></li>
-          <li><a id="book-edit" href="https://github.com/PeterKDunn/DistTheory/edit/main/13-Multivariate.Rmd">Edit this page <i class="fab fa-github"></i></a></li>
+<li><a id="book-source" href="https://github.com/PeterKDunn/DistTheory/blob/main/11-Multivariate.Rmd">View source <i class="fab fa-github"></i></a></li>
+          <li><a id="book-edit" href="https://github.com/PeterKDunn/DistTheory/edit/main/11-Multivariate.Rmd">Edit this page <i class="fab fa-github"></i></a></li>
         </ul>
 </div>
     </nav>
@@ -1570,7 +1418,7 @@ Thus,
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>The Theory of Statistical Distributions</strong>" was written by Peter K. Dunn and Taryn Axelsen. It was last built on Last updated: 2026-12-11.</p>
+    <p>"<strong>The Theory of Statistical Distributions</strong>" was written by Peter K. Dunn and Taryn Axelsen. It was last built on Last updated: 2026-12-14.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">
