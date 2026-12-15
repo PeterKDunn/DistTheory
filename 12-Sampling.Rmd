@@ -47,7 +47,7 @@ $$
   \mu = \operatorname{E}[X] = \int_{-\infty}^\infty x\cdot f_X(x)\,dx.
 $$
 
-If the heights are modelled using the normal distribution $N(\mu = 163, \sigma^2 = 7^2)$, the mean is modelled as\ $163\cms$ and the variance as $49\cms^2$ (and hence standard deviation $7\cms^2$.
+If the heights are modelled using the normal distribution $N(\mu = 163, \sigma^2 = 7^2)$, the mean is modelled as\ $163\cms$ and the variance as $49\cms^2$ (and hence standard deviation $7\cms$).
 :::
 
 
@@ -190,7 +190,7 @@ Since the population is (artificially) small in this scenario, the exact samplin
 Using **R**, the population can be defined:
 
 ```{r}
-Population <- c(22, 23, 27, 28, 38)      # ALL population values
+Population <- c(22, 23, 27, 28, 38)      # ALL the population values
 median(Population)                       # Find population median
 ```
 
@@ -222,7 +222,7 @@ table(median_S_4)
 ```
 
 So the sample median when $n = 4$ is often a very good estimate of the population median (the sample medians range from\ $25$ to\ $27.5$).
-The larger sample size produces a better estimate, in general, and the value of the statistic varies less from sample to sample.
+The larger sample size produces a better estimate in general (in the sense that the estimates using $n = 4$ are likely to be closer to the true value than using $n = 2$), and the value of the statistic varies less from sample to sample.
 
 
 ### Sampling distributions: large populations {#SamplingDistributionsLargerPopulations}
@@ -233,7 +233,7 @@ These sampling distributions, generated from simulated data, are called *empiric
 
 
 :::{.example #SampleEstimating name="Empirical sampling distributions"}
-Consider taking a single random sample of $n = 5$ observations from a $N(\mu = 163, \sigma^2 = 7^2)$ distribution, and computing the median value in the sample:
+Consider taking a single random sample of $n = 5$ observations from a $N(\mu = 163, \sigma^2 = 7^2)$ distribution (Example\ \@ref(exm:Heights)), and computing the median value in the sample:
 
 ```{r echo=FALSE}
 set.seed(1592875)
@@ -261,6 +261,7 @@ Xsample_5 <- array(
 Xmedian_5 <- apply(Xsample_5,     # For this data...
                    MARGIN = 2,    # ... and for each column...
                    FUN = median)  # ... compute the median
+# NOTE: When using aaply() with a matrix: 1 indicates rows, 2 indicates columns
 hist(Xmedian_5)                   # Plot the histogram of sample medians
 ```
 
@@ -289,10 +290,10 @@ par( mfrow = c(1, 2))
 set.seed(1592875)
 
 hist(Xmedian_5, 
-     xlim = c(165, 185),
+     xlim = c(140, 185),
      xlab = "Sample median",
      ylab = "",
-     breaks = seq(165, 185, by = 1),
+     breaks = seq(140, 185, by = 1),
      main = "Sampling medians:\nsamples of size 5",
      axes = FALSE)
 axis(side = 1)
@@ -300,10 +301,10 @@ axis(side = 1)
 #####
 
 hist(Xmedian_100, 
-     xlim = c(165, 185),
+     xlim = c(140, 185),
      xlab = "Sample median",
      ylab = "",
-     breaks = seq(165, 185, by = 0.5),
+     breaks = seq(140, 185, by = 0.5),
      main = "Sampling medians:\nsamples of size 100",
      axes = FALSE)
 axis(side = 1)
@@ -345,10 +346,10 @@ hist(Xmean_100)          # Create the histogram of sample means
 par( mfrow = c(1, 2))
 
 hist(Xmean, 
-     xlim = c(165, 180),
+     xlim = c(145, 180),
      xlab = expression(Sample~mean~bar(italic(x))),
      ylab = "",
-     breaks = seq(150, 180, by = 1),
+     breaks = seq(145, 180, by = 1),
      main = "Sampling mean:\nsamples of size 5",
      sub = paste0("(Average sample estimate: ", round(mean(Xmean), 1), ")"),
      axes = FALSE)
@@ -364,10 +365,10 @@ points(x = mean(Xmean),
 #####
 
 hist(Xmean_100, 
-     xlim = c(165, 180),
+     xlim = c(145, 180),
      xlab = expression(Sample~mean~bar(italic(x))),
      ylab = "",
-     breaks = seq(150, 180, by = 0.5),
+     breaks = seq(145, 180, by = 0.5),
      main = "Sampling mean:\nsamples of size 100",
      sub = paste0("(Average sample estimate: ", round(mean(Xmean_100), 1), ")"),
      axes = FALSE)
@@ -699,7 +700,7 @@ Xvar_100   <- apply(Xsample_100,
                     MARGIN = 2, 
                     FUN = var) 
 
-xRange_A   <- c(0, 70)
+xRange_A   <- c(0, 350)
 
 #####
 
@@ -710,7 +711,7 @@ hist(Xvarn_5,
      xlim = xRange_A,
      xlab = "Sample variance",
      ylab = "",
-     breaks = seq(min(xRange_A), max(xRange_A), by = 2),
+     breaks = seq(min(xRange_A), max(xRange_A), by = 10),
      main = "Sample variance:\nsamples of size 5",
      sub = paste0("(Average value: ", round(mean(Xvarn_5), 3), ")"),
      axes = FALSE)
@@ -732,7 +733,7 @@ hist(Xvarn_100,
      xlim = xRange_A,
      xlab = "Sample variance",
      ylab = "",
-     breaks = seq(min(xRange_A), max(xRange_A), by = 2),
+     breaks = seq(min(xRange_A), max(xRange_A), by = 10),
      main = "Sample variance:\nsamples of size 100",
      sub = paste0("(Average value: ", round(mean(Xvarn_100), 3), ")"),
      axes = FALSE)
@@ -756,7 +757,7 @@ hist(Xvar_5,
      xlim = xRange_A,
      xlab = "Sample variance",
      ylab = "",
-     breaks = seq(min(Xvar_5), max(Xvar_5 + 5), by = 2),
+     breaks = seq(min(Xvar_5), max(Xvar_5 + 15), by = 10),
      main = "Sample variance:\nsamples of size 5",
      sub = paste0("(Average value: ", round(mean(Xvar_5), 3), ")"),
      axes = FALSE)
@@ -778,7 +779,7 @@ hist(Xvar_100,
      xlim = xRange_A,
      xlab = "Sample variance",
      ylab = "",
-     breaks = seq(min(xRange_A), max(xRange_A), by = 2),
+     breaks = seq(min(xRange_A), max(xRange_A), by = 10),
      main = "Sample variance:\nsamples of size 100",
      sub = paste0("(Average value: ", round(mean(Xvar_100), 3), ")"),
      axes = FALSE)
@@ -912,7 +913,7 @@ hist(sim_means[[1]],
      axes = FALSE,
      xlim = c(0, 2),
      main = "Sample means:\nn = 5", 
-     sub = bquote("(mean;" ~ .(round(mean(sim_means[[1]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[1]]), 4))),
+     sub = bquote("(mean;" ~ .(round(mean(sim_means[[1]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[1]]), 4))*")"),
      ylab = "",
      xlab = "Sample means")
 axis(side = 1)
@@ -924,7 +925,7 @@ hist(sim_means[[2]],
      axes = FALSE,
      xlim = c(0, 2),
      main = "Sample means:\nn = 20", 
-     sub = bquote("(mean;" ~ .(round(mean(sim_means[[2]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[2]]), 4))),
+     sub = bquote("(mean;" ~ .(round(mean(sim_means[[2]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[2]]), 4))*")"),
      ylab = "",
      xlab = "Sample mean")
 axis(side = 1)
@@ -937,7 +938,7 @@ hist(sim_means[[3]],
      xlim = c(0, 2),
      breaks = 5,
      main = "Sample means:\nn = 100", 
-     sub = bquote("(mean;" ~ .(round(mean(sim_means[[3]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[3]]), 4))),
+     sub = bquote("(mean;" ~ .(round(mean(sim_means[[3]]), 3)) ~ "and var:" ~ .(round(var(sim_means[[3]]), 4))*")"),
      ylab = "",
      xlab = "Sample mean")
 axis(side = 1)
@@ -1091,7 +1092,7 @@ Then, we seek $\Pr(T > 4010)$:
 $$
   \Pr(T > 4010)
   = 
-  \Pr(Z > (4010 - 4000) / \sqrt{10}) 
+  \Pr\left(Z > (4010 - 4000) / \sqrt{10}\right) 
   \approx
   \Pr(Z > 3.162)
   =
@@ -1318,7 +1319,7 @@ plotDiscrete( x = x,
 
 hist( sample_Means_10,
       las = 1,
-      ylim = c(0, 0.9),
+      ylim = c(0, 0.95),
       freq = FALSE,
       axes = FALSE,
       xlab = expression(Sample~means~bar(italic(x)) ),
@@ -1918,7 +1919,7 @@ where `df` is the degrees of freedom (see Appendix\ \@ref(UseRDistributions)).
 :::
 
 
-```{r TPlots, echo=FALSE, out.width='100%', fig.height=2.75, fig.width=6.5, fig.cap=fig.cap="Some $t$-distributions (thick lines), with the standard normal distribution (lighter-coloured lines) for comparison."}
+```{r TPlots, echo=FALSE, out.width='100%', fig.height=2.75, fig.width=6.5, fig.cap="Some $t$-distributions (thick lines), with the standard normal distribution (lighter-coloured lines) for comparison."}
 par( mfrow = c(1, 3))
 
 xx <- seq(-4, 4,
