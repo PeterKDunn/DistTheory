@@ -10,14 +10,16 @@ source("R/SetColours.R")
 ::: {.objectivesBox .objectives data-latex="{iconmonstr-target-4-240.png}"}
 On completion of this chapter you should be able to:
 
-* explain the idea of Bayesian statistics.
-* compute conditional, marginal, prior and posterior distributions in the context of Bayesian statistics.
-* compute conjugate distributions and identify hyperparameters for Bayesian situations.
+* explain the idea of treating a parameter as a random variable, and the roles of the prior, likelihood and posterior.
+* compute marginal distributions when a parameter has a distribution.
+* use Bayes' theorem to find posterior distributions, for discrete and continuous parameters.
+* identify conjugate priors, and use them to find posterior distributions and their hyperparameters.
+* compute posterior summaries (such as means and credible intervals) using **R**, including by grid approximation.
 :::
 
 ## Random parameters {#RandomParameters}
 
-So far, parameters used to describe model or populations have been fixed values.
+So far, parameters used to describe models or populations have been fixed values.
 In some applications, though, the *parameters* themselves may be assumed to have distributions.
 This idea is best introduced using examples.
 
@@ -30,7 +32,7 @@ The mean $\theta$ is not constant, but varies (due to the specific questions tha
 
 
 :::{.example #RandomPar2 name="Vehicle crashes"}
-The number of motor vehicle crashes per day occur in a town vary according to a Poisson distribution with mean $\theta$.
+The number of motor vehicle crashes per day in a town varies according to a Poisson distribution with mean $\theta$.
 The number of crashes on a specific day $X$ can be modelled with this distribution, but the mean $\theta$ is $10$\ per day when fine, and $20$\ per day when wet.
 About $10$% of days are wet.
 :::
@@ -38,13 +40,13 @@ About $10$% of days are wet.
 
 :::{.example #RandomPar3 name="Goal kicking"}
 The probability that a rugby league goal-kicker lands a goal is\ $\theta$.
-This number of kicks landed\ $X$ can be modelled using a binomial distribution with probability\ $\theta$, but the probability of a successful kick\ $\theta$ may vary (depending on the conditions, where the kick is taken from, who is taking the kick, fatigue, and so on), such that $\theta \sim \text{Beta}(4, 4)$.
+The number of kicks landed\ $X$ can be modelled using a binomial distribution with probability\ $\theta$, but the probability of a successful kick\ $\theta$ may vary (depending on the conditions, where the kick is taken from, who is taking the kick, fatigue, and so on), such that $\theta \sim \text{Beta}(4, 4)$.
 :::
 
 
 In each of these examples, a distribution $f_{X}(x; \theta)$ describes the data for some given value of\ $\Theta$.
-However, the value of\ $\Theta$ itself has a distribution, $f_\Theta(\theta)$, so the actual distribution $f_{X}(x; \theta)$ depends in *which* value of\ $\Theta$ is realised.
-Hence, the distribution $f_X(x; \theta)$ is effectively a *conditional* distribution $f_{x\mid\Theta}(x)$, and the parameter\ $\Theta$ is effectively a random variable.
+However, the value of\ $\Theta$ itself has a distribution, $f_\Theta(\theta)$, so the actual distribution $f_{X}(x; \theta)$ depends on *which* value of\ $\Theta$ is realised.
+Hence, the distribution $f_X(x; \theta)$ is effectively a *conditional* distribution $f_{X\mid\Theta}(x)$, and the parameter\ $\Theta$ is effectively a random variable.
 
 The *marginal* distribution of\ $X$ (i.e., $f_X(x)$) can be found from Def.\ \@ref(def:BVContMarginal) if\ $X$ and\ $\Theta$ are continuous:
 \begin{equation}
@@ -61,7 +63,7 @@ For\ $X$ and\ $\Theta$ discrete, Def.\ \@ref(def:BVDiscreteMarginal) yields
 The mixed cases can be dealt with similarly: 
 \begin{equation}
    f_X(x) 
-   = \sum_\theta f_{X}(x)\,p_\Theta(\theta)
+   = \sum_\theta f_{X\mid\Theta}(x)\,p_\Theta(\theta)
    (\#eq:marg3)
 \end{equation}
 for\ $X$ continuous and\ $\Theta$ discrete, and
@@ -97,6 +99,7 @@ after considerable algebra involving completing the square.
 Then, $X\sim N(60, 11.18^2)$ (see Fig.\ \@ref(fig:RandomMarginal), left panel; note that $11.18 = \sqrt{5^2 + 10^2}$.)
 
 This describes the distribution of\ $X$, taking into account the various values of\ $\Theta$ that are possible (as described by $f_\Theta(\theta)$.)
+The mean and variance of\ $X$ follow quickly from the laws of total expectation and variance (Sect.\ \@ref(TotalExpectation)): $\operatorname{E}[X] = \operatorname{E}[\Theta] = 60$ and $\operatorname{var}[X] = \operatorname{E}[5^2] + \operatorname{var}[\Theta] = 25 + 100 = 125 = 11.18^2$.
 :::
 
 
@@ -104,7 +107,7 @@ This describes the distribution of\ $X$, taking into account the various values 
 (Follows Example\ \@ref(exm:RandomPar2).)
 Let\ $X$ be the number of motor vehicle crashes per day.
 Then\ $X \sim \text{Poisson}(\Theta)$ for some given value of\ $\Theta$.
-However, the mean parameter\ $\Theta$ has the distribution by $\Pr(\Theta = 10) = 0.9$ and $\Pr(\Theta = 20) = 0.1$, or
+However, the mean parameter\ $\Theta$ has the distribution given by $\Pr(\Theta = 10) = 0.9$ and $\Pr(\Theta = 20) = 0.1$, or
 $$
    p_\Theta(\theta) = 0.1^{(\theta - 10)/10} 0.9^{(20 - \theta)/10}\quad\text{for $\theta = 10, 20$}.
 $$
@@ -121,27 +124,28 @@ See Fig.\ \@ref(fig:RandomMarginal) (centre panel).
 
 :::{.example #RandomParGoalKicking name="Goal kicking"}
 (Follows Example\ \@ref(exm:RandomPar3).)
-Suppose the goal-kicker takes $10$\ kicks at goal in a match; the number of successful kicks\ $X$ can be be modelled by the binomial distribution $\text{Bin}(n = 10, p = \Theta)$, where the probability\ $\Theta$ has a $\text{Beta}(4, 4)$ distribution. 
-From Eq.\ \@ref(eq:marg4), the marginal PDF of\ $X$ is
+Suppose the goal-kicker takes $10$\ kicks at goal in a match; the number of successful kicks\ $X$ can be modelled by the binomial distribution $\text{Bin}(n = 10, p = \Theta)$, where the probability\ $\Theta$ has a $\text{Beta}(4, 4)$ distribution. 
+From Eq.\ \@ref(eq:marg4), the marginal PMF of\ $X$ is
 \begin{align}
   p_X(x)
   &= \int p_{X \mid \Theta}(x)\,f_\Theta(\theta)\,d\theta\notag\\
   &= \int_0^1 \binom{10}{x}\theta^x(1 - \theta)^{10 - x}
      \frac{\Gamma(8)}{\Gamma(4)\,\Gamma(4)} \theta^3(1 - \theta)^3\,d\theta\notag\\
-  &= \frac{\Gamma(8)}{\Gamma(4)\,\Gamma(4)}\binom{10}{x}\int_0^1 \theta^{x + 3}(1 - \theta)^{10 - x + 3}\,d\theta\notag\\
+  &= \frac{\Gamma(8)}{\Gamma(4)\,\Gamma(4)}\binom{10}{x}\int_0^1 \theta^{x + 3}(1 - \theta)^{10 - x + 3}\,d\theta\notag
 \end{align}
-where the integral can be simplified by seeing it is a Beta function (see Eq.\ \@ref(eq:BetaFunction)) with parameters $x + 4$ and $14 - x$, so that $\int_0^1 \theta^{x + 3}(1 - \theta)^{10 - x + 3}\,d\theta = \Gamma(x - 4)\Gamma(14 - x)/\Gamma(18)$.
+where the integral can be simplified by seeing it is a Beta function (see Eq.\ \@ref(eq:BetaFunction)) with parameters $x + 4$ and $14 - x$, so that $\int_0^1 \theta^{x + 3}(1 - \theta)^{10 - x + 3}\,d\theta = \Gamma(x + 4)\Gamma(14 - x)/\Gamma(18)$.
 Then:
-$$
+\begin{equation}
   p_X(x)
   = \frac{7!\, 10!\, (x + 3)!\, (13 - x)!}{3!^2\, 17!\, x!\, (10 - x)!}\quad\text{for $x = 0 , 1 , 2,\dots, 10$}.
    (\#eq:goal2)
-$$
+\end{equation}
 See Fig.\ \@ref(fig:RandomMarginal) (right panel).
+This marginal distribution is called the *beta-binomial distribution*.\index{Beta-binomial distribution}
 :::
 
 
-```{r RandomMarginal, echo=FALSE, out.width='100%', fig.width = 7.0, fig.height=2.25, fig.align="center", fig.cap="Marginal distributions"}
+```{r RandomMarginal, echo=FALSE, out.width='100%', fig.width = 7.0, fig.height=2.25, fig.align="center", fig.cap="Marginal distributions. Left: exam marks (Example\\ \\@ref(exm:RandomParExam)). Centre: daily crashes (Example\\ \\@ref(exm:RandomParAccidents)). Right: goals kicked (Example\\ \\@ref(exm:RandomParGoalKicking))."}
 par( mfrow = c(1, 3),
      mar = c(5, 2, 4, 2) + 0.1)
 
@@ -158,7 +162,7 @@ plot(yy ~ xx,
      type = "l",
      axes = FALSE,
      xlab = "Exam mark",
-     ylab = "Prob. function",
+     ylab = "Density",
      main = "Marginal distn\nof exam marks")
 axis(side = 1)
 box()
@@ -177,7 +181,7 @@ plot(yy ~ xx,
      axes = FALSE,
      lty = 2,
      xlab = "Number of accidents",
-     ylab = "Prob. function",
+     ylab = "Density",
      main = "Marginal distn\nfor accidents")
 axis(side = 1)
 points(yy ~ xx,
@@ -196,7 +200,7 @@ plot(yy ~ xx,
      axes = FALSE,
      lty = 2,
      xlab = "Number of goals",
-     ylab = "Prob. function",
+     ylab = "Density",
      main = "Marginal distn\nfor goal kicks")
 axis(side = 1)
 points(yy ~ xx,
@@ -211,11 +215,11 @@ Recall Bayes' theorem in Sect.\ \@ref(BayesTheorem).
 Let\ $E$ be an event, with $H_1, \ldots, H_n$ a sequence of mutually exclusive and exhaustive events partitioning the sample space. 
 Then
 $$
-  \Pr(H_n \mid E ) 
-  = \frac{\Pr(H_n) \Pr(E \mid H_n) }{\Pr(E)}
-  = \frac{\Pr(H_n) \Pr(E \mid H_n) }{\sum_m \Pr(H_m ) \Pr(E \mid H_m )}
+  \Pr(H_k \mid E ) 
+  = \frac{\Pr(H_k) \Pr(E \mid H_k) }{\Pr(E)}
+  = \frac{\Pr(H_k) \Pr(E \mid H_k) }{\sum_{m = 1}^n \Pr(H_m ) \Pr(E \mid H_m )}
 $$
-assuming that $\Pr(E) \neq 0$.
+for $k = 1, 2, \dots, n$, assuming that $\Pr(E) \neq 0$.
 Bayes' theorem extends to random variables.
 
 Suppose that\ $X$ and\ $Y$ are discrete random variables, where $p_Y(y)$ is the probability function for\ $Y$ and $p_{X \mid Y}(x)$ is the conditional PMF for\ $X$ given\ $Y$.
@@ -235,47 +239,37 @@ In their most usual form, the above equations for the combinations of continuous
     = \frac{f_{X \mid Y}(x)\,f_Y(y)}{f_X(x)};
    (\#eq:Bayescts)\\
   p_{Y \mid X}(y)
-  &= \frac{f_{X, Y}(x, y)}{p_X(x)}
-   = \frac{f_{X \mid Y}(x)\,p_Y(y)}{\sum_y f_{X \mid Y}(x)\,p_Y(y)}
-   = \frac{f_{X \mid Y}(x)\,p_Y(y)}{p_X(x)};
+  &= \frac{f_{X, Y}(x, y)}{f_X(x)}  
+   = \frac{f_{X \mid Y}(x)\,p_Y(y)}{\sum_y f_{X \mid Y}(x)\,p_Y(y)}  
+   = \frac{f_{X \mid Y}(x)\,p_Y(y)}{f_X(x)};
   (\#eq:Bayesdiscts)\\
-  f_{Y \mid X}(y, x)
+  f_{Y \mid X}(y)
   &= \frac{f_{X, Y}(x, y)}{p_X(x)}
    = \frac{p_{X \mid Y}(x)\,f_Y(y)}{\int_y p_{X \mid Y}(x)\,f_Y(y)\,dy}
    = \frac{p_{X \mid Y}(x)\,f_Y(y)}{p_X(x)}.
   (\#eq:Bayesctsdis)
 \end{align}
-<!-- \begin{align} -->
-<!--    f_{Y \mid X}(y, x) -->
-<!--    &= \frac{f_{X, Y}(x, y)}{f_X(x)} -->
-<!--    = \frac{f_{X \mid Y}(x, y)f_Y(y)}{\int_y f_{X \mid Y}(x, y)f_Y(y)\,dy}; -->
-<!--    (\#eq:Bayescts)\\ -->
-<!--   p_{Y \mid X}(y, x) -->
-<!--   &= \frac{f_{X, Y}(x, y)}{p_X(x)} -->
-<!--   = \frac{f_{X \mid Y}(x, y)p_Y(y)}{\sum_y f_{X \mid Y}(x, y)p_Y(y)}, -->
-<!--   (\#eq:Bayesdiscts) -->
-<!--   \quad \text{and}\\ -->
-<!--   f_{Y \mid X}(y, x) -->
-<!--   &= \frac{f_{X, Y}(x, y)}{p_X(x)} -->
-<!--   = \frac{p_{X \mid Y}(x, y)f_Y(y)}{\int_y p_{X \mid Y}(x, y)f_Y(y)\,dy}. -->
-<!--   (\#eq:Bayesctsdis) -->
-<!-- \end{align} -->
+
 
 In all cases, Eqs.\ \@ref(eq:Bayesdis) to\ \@ref(eq:Bayesctsdis), the left-hand side shows that the distribution is a function of\ $y$, given the observed data\ $X$.
 The *denominator* of the right-hand side is only a function of the observed data\ $X$, and contains no unknowns (so is effectively a normalising constant whose value ensures that the expression is a valid probability function).
 
-Because of this, sometimes these expressions in \@ref(eq:Bayesdis) to \@ref(eq:Bayesctsdis) are written as proportionalities rather than equalities by omitting the denominator (the normalising constant); also, write\ $\Theta$ as the parameter of interest:
+Because of this, sometimes these expressions in Eqs.\ \@ref(eq:Bayesdis) to \@ref(eq:Bayesctsdis) are written as proportionalities rather than equalities by omitting the denominator (the normalising constant); also, write\ $\Theta$ as the parameter of interest:
 \begin{align*}
    f_{\Theta|X}(\theta \mid x)      
    &\propto f_{X|\Theta}(x)      \times f_\Theta(\theta)\\
    \text{Posterior distn} 
-   &\propto \text{Sampling distn} \times \text{Prior distn}.
+   &\propto \text{Likelihood} \times \text{Prior distn}.
 \end{align*}
 Here:
 
-* The *prior distribution*: This is the distribution of the parameter\ $\Theta$ that is assumed before the data\ $X$ are observed, perhaps based on past experience.
-* The *sampling distribution* or the *likelihood function*: This describes the distribution from which the data are assumed to come.
-* The *posterior distribution*: This describes the distribution of the parameter\ $\Theta$, after the data\ $X$ is observed.
+* The *prior distribution*: 
+  This is the distribution of the parameter\ $\Theta$ that is assumed before the data\ $X$ are observed, perhaps based on past experience.
+* The *sampling distribution* $f_{X\mid\Theta}(x)$: 
+  The distribution from which the data are assumed to come. 
+  Viewed as a function of\ $\theta$ for the observed\ $x$, it is called the *likelihood function*.
+* The *posterior distribution*: 
+  This describes the distribution of the parameter\ $\Theta$, after the data\ $X$ is observed.
 
 The distribution for\ $\Theta$ is assumed *prior* to seeing the data (i.e., $f_\Theta(\theta)$), and is then adjusted with the knowledge of the data\ $X$ to produce the *conditional* (or *posterior*) distribution $f_{\Theta|X}(\theta)$.
 
@@ -291,7 +285,7 @@ In this context:
 
 :::{.example #ExamScores3 name="Exam scores"}
 (Follows Examples\ \@ref(exm:RandomPar1) and\ \@ref(exm:RandomParExam).)
-The conditional PDF of the mean score\ $\Theta$, given an observed exam score $X = x$, follows directly from Eq.\  \@ref(eq:Bayescts) on substituting Eq.\ \@ref(eq:exam2):
+The conditional PDF of the mean score\ $\Theta$, given an observed exam score $X = x$, follows directly from Eq.\ \@ref(eq:Bayescts) on substituting Eq.\ \@ref(eq:exam2):
 \begin{align}
   f_{\Theta \mid X}(\theta)
   &= \frac{f_{X|\Theta}(x)\,f_\Theta(\theta)}{f_X(x)}\notag\\
@@ -306,6 +300,9 @@ The conditional PDF of the mean score\ $\Theta$, given an observed exam score $X
    (\#eq:exam3)
 \end{align}
 after some algebraic manipulation; i.e., $\Theta | (X = x)\sim N(0.8x + 12, 4.472^2)$.
+
+Notice that the posterior mean $0.8x + 0.2\times 60$ is a *weighted average* of the observed score\ $x$ and the prior mean\ $60$.
+The weights are proportional to the *precisions* (reciprocals of the variances): the data have precision $1/5^2 = 0.04$ and the prior has precision $1/10^2 = 0.01$, so the data receive weight $0.04/(0.04 + 0.01) = 0.8$.
 
 This distribution derived above is for the mean score, *given* an observed value of\ $x$.
 Thus we have:
@@ -323,12 +320,12 @@ Consider the implications:
 
 See Fig.\ \@ref(fig:PosteriorExam).
 In other words, our *prior* belief of the mean score is adjusted in light of the observed evidence to produce the *posterior* distribution.
-The extra observations adds to the confidence of the estimate (i.e., reduced variance).
+The extra observation adds to the confidence of the estimate (i.e., reduced variance).
 :::
 
 
 
-```{r PosteriorExam, echo=FALSE, fig.align="center", out.width='100%', fig.height=2.25, fig.width=7, fig.cap="Exam scores: The prior distribution for the mean $\\Theta$ (left panel) and the posterior distribution when $x = 50$ centre panel) and when $x = 70$ (right panel). The dashed grey lines in the two right plots shows the prior distribution."}
+```{r PosteriorExam, echo=FALSE, fig.align="center", out.width='100%', fig.height=2.25, fig.width=7, fig.cap="Exam scores: The prior distribution for the mean $\\Theta$ (left panel) and the posterior distribution when $x = 50$ (centre panel) and when $x = 70$ (right panel). The dashed grey lines in the two right plots shows the prior distribution."}
 par( mfrow = c(1, 3),
      mar = c(5, 2, 4, 2) + 0.1)
 
@@ -406,11 +403,11 @@ box()
 
 
 :::{.example #Accidents3 name="Vehicle crashes"}
-(Follows Examples\ \@ref(exm:RandomPar1) and\ \@ref(exm:RandomParAccidents).)
-From Eq.\ \@ref(eq:RandomParAccidents) and Eq.\ \@ref(eq:Bayescts), the conditional probabily function of the mean number of accidents per day\ $\Theta$ given\ $X$ is 
+(Follows Examples\ \@ref(exm:RandomPar2) and\ \@ref(exm:RandomParAccidents).)
+From Eq.\ \@ref(eq:RandomParAccidents) and Eq.\ \@ref(eq:Bayesdis), the conditional probability function of the mean number of accidents per day\ $\Theta$ given\ $X$ is 
 \begin{align}
   p_{\Theta \mid X}(\theta)
-  &= \frac{f_{X \mid \Theta}(x)\,f_\Theta(\theta)}{p_X(x)}\notag\\
+  &= \frac{p_{X \mid \Theta}(x)\,p_\Theta(\theta)}{p_X(x)}\notag\\
   &= \begin{cases}
         \displaystyle \frac{0.9\frac{\exp(-10)10^x}{x!}} {0.9 \frac{\exp(-10)10^x}{x!} + 0.1 \frac{\exp(-20){20^x}}{x!}} & \text{for $\theta = 10$}\\[6pt]
         \displaystyle \frac{0.1\frac{\exp(-20)20^x}{x!}}
@@ -429,7 +426,7 @@ $$
   p_\Theta(\theta) = 
   \begin{cases}
     0.9 & \text{for $\theta = 10$ (i.e., fine)};\\
-    0.1 & \text{for $\theta = 20$ (i.e, wet)}.
+    0.1 & \text{for $\theta = 20$ (i.e., wet)}.
   \end{cases}
 $$
 After observing the number of crashes, the prior belief is adjusted accordingly to produce the *posterior* distribution (Eq.\ \@ref(eq:accidents3)); i.e.:
@@ -470,7 +467,7 @@ daccidents <- function(x, mu){
   f / denom
 }
 
-yA <- c(0.1, 0.9)
+yA <- c(0.9, 0.1)
 
 plot(yA ~ xx,
      type = "h",
@@ -482,7 +479,7 @@ plot(yA ~ xx,
      xlim = c(5, 25),
      ylim = c(0, 1),
      xlab = expression(Mean~Theta),
-     ylab = "Prob. function",
+     ylab = "Density",
      main = expression(bold(Prior~prob.~of~Theta) ) )
 points(yA ~ xx,
        pch = 4,
@@ -508,7 +505,7 @@ plot(yy ~ xx,
      xlim = c(5, 25),
      ylim = c(0, 1),
      xlab = expression(Mean~Theta),
-     ylab = "Prob. function",
+     ylab = "Density",
      main = expression( bold(atop("Posterior distn", 
                              when~italic(x)==8)) ) )
 points(yy ~ xx,
@@ -526,7 +523,7 @@ box()
 
 
 
-x <- 20
+x <- 17
 yy <- daccidents(x, mu = c(10, 20) )
 
 plot(yy ~ xx,
@@ -539,7 +536,7 @@ plot(yy ~ xx,
      xlim = c(5, 25),
      ylim = c(0, 1),
      xlab = expression(Mean~Theta),
-     ylab = "Prob. function",
+     ylab = "Density",
      main = expression(bold(atop("Posterior distn", 
                             when~italic(x)==17)) ) )
 points(yy ~ xx,
@@ -559,7 +556,7 @@ box()
 
 :::{.example #GoalKicking3 name="Goal kicking"}
 (Follows Examples\ \@ref(exm:RandomPar3) and\ \@ref(exm:RandomParGoalKicking).)
-From Eq.\ \@ref(eq:marg4), the conditional PDF of\ $\Theta$ given\ $X$ is
+From Eq.\ \@ref(eq:Bayesctsdis), the conditional PDF of\ $\Theta$ given\ $X$ is
 $$
   f_{\Theta \mid X}(\theta)
   = \frac{p_{X \mid \Theta}(x)\, f_\Theta(\theta)}{p_X(x)}
@@ -574,7 +571,7 @@ Putting the pieces together:
   f_{\Theta \mid X}(\theta)
   &= \frac{ \binom{10}{x}\theta^x (1 - \theta)^{10 - x}
      \frac{\Gamma(8)}{\Gamma(4)\Gamma(4)} \theta^3 (1 - \theta)^3}
-          {\frac{7!\, 10!\, (x + 3)!\, (13 - x)!}{3!^2\, 17!\, x!\, (10 - x)!} } \\
+          {\frac{7!\, 10!\, (x + 3)!\, (13 - x)!}{3!^2\, 17!\, x!\, (10 - x)!} } \notag\\
   &= \frac{17!\theta^{x + 3} (1 - \theta)^{13 - x}}{(x + 3)! (13 - x)!}
    (\#eq:goal3)
 \end{align}
@@ -583,15 +580,15 @@ In contrast, the *prior* distribution for\ $\Theta$ was $\text{Beta}(4, 4)$.
 
 After observing the $10$\ kicks, the prior belief is adjusted accordingly:
 
-* If the number of kicks made is $5/10 = 0.5$, the prior belief is adjusted to $\text{Beta}(9, 9)$, but the mean remains as $9/(9 + 9) = 0.5$;
-* If the number of kicks made is $8/10 = 0.8$, the prior belief is adjusted upwards;  $\text{Beta}(12, 6)$ where the mean becomes $12/(12 + 6) = 0.67$;
-* If the number of kicks made is $1/10 = 0.1$, the prior belief is adjusted downwards: $\text{Beta}(5, 13)$ where the mean becomes $5/(5 + 13) = 0.28$.
+* If $5$ of the $10$ kicks are successful, the prior belief is adjusted to $\text{Beta}(9, 9)$, but the mean remains as $9/(9 + 9) = 0.5$;
+* If $8$ of the $10$ kicks are successful, the prior belief is adjusted upwards;  $\text{Beta}(12, 6)$ where the mean becomes $12/(12 + 6) = 0.67$;
+* If $1$ of the $10$ kicks are successful, the prior belief is adjusted downwards: $\text{Beta}(5, 13)$ where the mean becomes $5/(5 + 13) = 0.28$.
 
 See Fig.\ \@ref(fig:PostPosteriorKicks).
 :::
 
 
-```{r PostPosteriorKicks, echo=FALSE, out.width='100%', fig.height=2.25, fig.width=5.5, fig.align="center", fig.cap="Goal kicking: The prior distribution for $\\theta$ (left panel) and the posterior distribution when $x = 8$ (i.e., lands 8 kicks out of 10; centre panel) and when $x = 1$ (i.e., lands 1 kick out of 10; right panel). The grey vertical lines correspond to the distribution means. The dashed grey lines in the two right plots show the prior distribution."}
+```{r PostPosteriorKicks, echo=FALSE, out.width='100%', fig.height=2.25, fig.width=5.5, fig.align="center", fig.cap="Goal kicking: The prior distribution for $\\theta$ (left panel) and the posterior distribution when $x = 8$ (i.e., lands 8 kicks out of 10; centre panel) and when $x = 1$ (i.e., lands 1 kick out of 10; right panel). The dashed grey lines in the two right plots shows the prior distribution."}
 
 par( mfrow = c(1, 3),
      mar = c(5, 2, 4, 2) + 0.1)
@@ -606,7 +603,7 @@ plot(yA ~ xx,
      lty = 2,
      axes = FALSE,
      xlab = expression(Probability~theta),
-     ylab = "Prob. function",
+     ylab = "Density",
      main = expression(bold(Prior~prob.~theta) ))
 axis(side = 1,
      at = c(0, 0.5, 1))
@@ -616,16 +613,16 @@ box()
 
 x <- 8
 yy <- dbeta(xx, 4 + x, 14 - x)
-yy <- yy/max(yy) * max(yA)
 
 plot(yA ~ xx,
      type = "l",
+     ylim = c(0, max(yy)),
      lwd = 2,
      col = "grey",
      lty = 2,
      axes = FALSE,
      xlab = expression(Probability~theta),
-     ylab = "Prob. function",
+     ylab = "Density",
      main = expression(bold(atop("Posterior distn", 
                             when~italic(x)==8)) ) )
 lines( yy ~ xx,
@@ -639,16 +636,16 @@ box()
 
 x <- 1
 yy <- dbeta(xx, 4 + x, 14 - x)
-yy <- yy/max(yy) * max(yA)
 
 plot(yA ~ xx,
      type = "l",
+     ylim = c(0, max(yy)),
      lwd = 2,
      col = "grey",
      lty = 2,
      axes = FALSE,
      xlab = expression(Probability~theta),
-     ylab = "Prob. function",
+     ylab = "Density",
      main = expression(bold(atop("Posterior distn", 
                             when~italic(x)==1)) ) )
 lines( yy ~ xx,
@@ -664,8 +661,8 @@ Applying meaning to the conditional distribution of parameters, such as those in
 However, the idea of *modifying* a parameter of a distribution based on new information has proven constructive, and is the basis of an important branch of statistics called *Bayesian statistics*.
 
 The algebra involved in deriving posterior distributions is, except in special cases (Table\ \@ref(tab:PriorPosteriorTable)), intractable and so numerical methods are necessary (including simulation techniques).
-If the prior and posterior distributions are the same type of distribution (e.g., both normal distribution), they are called *conjugate distributions*.
-The prior and posterior distribution combinations in Table\ \@ref(tab:PriorPosteriorTable)) and conjugate distributions.
+If the prior and posterior distributions are the same type of distribution (e.g., both normal distributions), the prior is said to be *conjugate* to the sampling distribution.
+The combinations in Table\ \@ref(tab:PriorPosteriorTable) are all conjugate pairs; Examples\ \@ref(exm:ExamScores3) and\ \@ref(exm:GoalKicking3) are special cases with $n = 1$.
 
 
 ```{r PriorPosteriorTable, echo=FALSE}
@@ -678,12 +675,12 @@ colnames(Conjugates) <- c("Sampling distribution",
 Conjugates[1, ] <- c("$X \\sim \\text{Bin}(m, p)$",
                      "$p \\sim \\text{Beta}(a, b)$",
                      "$p \\mid X \\sim \\text{Beta}(a + \\sum x, b + mn - \\sum x)$")
-Conjugates[2, ] <- c("$X \\sim \\text{Gamma}(\\alpha, \\beta)$",
-                     "$\\beta \\sim \\text{Gamma}(\\alpha_0, \\beta_0)$",
-                     "$\\beta \\mid X \\sim \\text{Gamma}(\\alpha_0 + n\\alpha, \\beta_0 + \\sum x)$")
+Conjugates[2, ] <- c("$X \\sim \\text{Gamma}(\\alpha, \\text{rate } \\lambda)$",
+                     "$\\lambda \\sim \\text{Gamma}(\\alpha_0, \\text{rate } \\beta_0)$",
+                     "$\\beta \\mid X \\sim \\text{Gamma}(\\alpha_0 + n\\alpha, \\text{rate } \\beta_0 + \\sum x)$")
 Conjugates[3, ] <- c("$X \\sim \\text{Poisson}(\\lambda)$",
-                     "$\\lambda \\sim \\text{Gamma}(\\alpha_0, \\beta_0)$",
-                     "$\\lambda \\mid X \\sim \\text{Gamma}(\\alpha_0 + \\sum x, \\beta_0 + n)$")
+                     "$\\lambda \\sim \\text{Gamma}(\\alpha_0, \\text{rate} \\beta_0)$",
+                     "$\\lambda \\mid X \\sim \\text{Gamma}(\\alpha_0 + \\sum x, \\text{rate } \\beta_0 + n)$")
 Conjugates[4, ] <- c("$X \\sim N(\\mu, \\sigma^2)$",
                      "$\\mu \\sim N(\\mu_0, \\sigma^2_0)$",
                      "$\\mu \\mid X \\sim N(\\mu_P, \\sigma_P^2)$")
@@ -701,10 +698,10 @@ if( knitr::is_latex_output() ) {
                align = c("l"),
                col.names = c("distn $f(X\\mid\\Theta)$",
                              "distn $f(\\Theta)$",
-                             "distn $f(\\Theta\\mid X$)"),
+                             "distn $f(\\Theta\\mid X)$"),
                longtable = FALSE,                
                escape = FALSE,
-               caption = "Conjugate distributions for random parameters: The sampling distribution,  $f(X\\mid\\Theta)$; the prior distribution $f(\\Theta)$; and the posterior distribution $f(\\Theta\\mid X$)") %>%
+               caption = "Conjugate distributions for random parameters: The sampling distribution,  $f(X\\mid\\Theta)$; the prior distribution $f(\\Theta)$; and the posterior distribution $f(\\Theta\\mid X)$, based on $n$ independent observations $x_1, \\dots, x_n$.") %>%
     kable_styling(font_size = 10) %>%
     row_spec(0, bold = TRUE) %>%
     add_header_above(c("Sampling" = 1,  # Multi-line header
@@ -720,10 +717,10 @@ if( knitr::is_latex_output() ) {
                align = c("l"),
                col.names = c("distribution $f(X\\mid\\Theta)$",
                              "distribution $f(\\Theta)$",
-                             "distribution $f(\\Theta\\mid X$)"),
+                             "distribution $f(\\Theta\\mid X)$"),
                longtable = FALSE,                
                escape = FALSE,
-               caption = "Conjugate distributions for random parameters: The sampling distribution,  $f(X\\mid\\Theta)$; the prior distribution $f(\\Theta)$; and the posterior distribution $f(\\Theta\\mid X$)") %>%
+               caption = "Conjugate distributions for random parameters: The sampling distribution,  $f(X\\mid\\Theta)$; the prior distribution $f(\\Theta)$; and the posterior distribution $f(\\Theta\\mid X)$, based on $n$ independent observations $x_1, \\dots, x_n$.") %>%
     kable_styling(font_size = 11) %>%
     row_spec(0, bold = TRUE) %>%
     add_header_above(c("Sampling" = 1,  # Multi-line header
@@ -736,10 +733,36 @@ if( knitr::is_latex_output() ) {
 ```
 
 
-## Statistical computing
+## Statistical computing {#BayesianComputing}
 
-Bayesian statistics is generally computational, as many of the integrals are difficult to compute or even impossible to compute.
+When a conjugate prior is used, posterior summaries come directly from the standard **R** functions.
+For example, after the goal-kicker lands $8$ of $10$ kicks (Example\ \@ref(exm:GoalKicking3)), the posterior is $\text{Beta}(12, 6)$.
+A $95$% *credible interval*\index{Credible interval} for\ $\Theta$ (an interval containing\ $\Theta$ with posterior probability\ $0.95$) is:
 
+```{r}
+qbeta( c(0.025, 0.975), 
+       shape1 = 12, shape2 = 6)
+```
+
+Unlike a confidence interval, the credible interval has a direct probability interpretation: given the data and the prior, $\Pr(0.440 < \Theta < 0.858) = 0.95$.
+
+Without a conjugate prior, the posterior rarely has a closed form.
+A simple numerical approach is *grid approximation*\index{Grid approximation}: evaluate likelihood ${}\times{}$ prior on a fine grid of values of\ $\theta$, then rescale so the values sum to one.
+Suppose, for example, the prior for the goal-kicker is *triangular* on $(0, 1)$, with its peak at\ $0.5$ (which is not a beta distribution), and again $x = 8$ of $10$ kicks are landed:
+
+```{r}
+theta <- seq(0, 1, length = 1001)     # The grid of values of theta
+prior <- pmin(theta, 1 - theta)       # Triangular prior (unnormalised)
+like  <- dbinom(8, size = 10, prob = theta)
+
+post <- like * prior
+post <- post / sum(post)              # Rescale so the probabilities sum to one
+
+sum(theta * post)                     # Posterior mean
+sum(post[theta > 0.5])                # Posterior Pr(Theta > 0.5)
+```
+
+For models with more than one or two parameters, grids become impractical, and simulation methods such as *Markov chain Monte Carlo* (MCMC)\index{Markov chain Monte Carlo} are used; these are beyond the scope of this book.
 
 
 ## Exercises {#ExercisesBayesian}
@@ -749,12 +772,49 @@ Selected answers appear in Sect.\ \@ref(AnswersChapBayesianIntro).
 
 ::::{.exerciseList}
 :::{.exercise #Reproduction}
-In studies of human reproduction [@paul2005testing], the number of menstrual cycles until pregnancy is denoted\ $Y$, where\ $Y$ is often modelled using a geometric distribution: $Y\sim \text{Geom}(\theta)$, where\ $\theta$ is the pre-cycle conception probability.
-$\theta$ is usually considered constant for each couple, but can vary between couples with a beta distribution: $\theta\sim \text{Beta}(m, n)$.
+In studies of human reproduction [@paul2005testing], the number of menstrual cycles until pregnancy\ $Y$ is often modelled using a geometric distribution, $\Pr(Y = y \mid \theta) = \theta(1 - \theta)^{y - 1}$ for $y = 1, 2, \dots$, where\ $\theta$ is the per-cycle conception probability.
+The value of\ $\theta$ is usually considered constant for each couple, but varies between couples according to a beta distribution: $\Theta\sim \text{Beta}(a, b)$.
 
-1. Determine the *posterior* probability $f_{\theta\mid y}(\theta)$, and identify the distribution in terms of known distributions (including parameters).
+1. Show that the posterior distribution of\ $\Theta$, given\ $Y = y$, is a beta distribution, and find its parameters.
    (The normalising constant is not needed.)
-1. Determine the *prior* probability $\theta$ if $m = 1.2$ and $n = 2$, and hence the expected number of cycles till pregnancy.
-1. Determine the *posterior* probability $\theta$ if $m = 1.2$ and $n = 2$, and a couple takes three cycles to fall pregnant.
+1. Suppose $a = 1.2$ and $b = 2$. 
+   Find the prior mean of\ $\Theta$.
+1. Show that the expected number of cycles until pregnancy is $\operatorname{E}[Y] = \operatorname{E}[1/\Theta] = (a + b - 1)/(a - 1)$, and evaluate it for $a = 1.2$ and $b = 2$.
+   Compare with $1/\operatorname{E}[\Theta]$, and explain the difference.
+1. Find the posterior mean of\ $\Theta$ for a couple who take three cycles to become pregnant.
 :::
+
+
+:::{.exercise #BayesPoissonGamma}
+The number of crashes per day at an intersection is $X \sim \text{Poisson}(\lambda)$.
+Based on past experience, the prior for\ $\lambda$ is $\text{Gamma}(\alpha_0 = 4, \text{rate } \beta_0 = 0.4)$.
+On five days, the observed numbers of crashes are $12$, $9$, $15$, $11$ and\ $13$.
+
+1. Find the prior mean of\ $\lambda$.
+1. Use Table\ \@ref(tab:PriorPosteriorTable) to find the posterior distribution of\ $\lambda$.
+1. Find the posterior mean of\ $\lambda$, and a $95$% credible interval for\ $\lambda$ using **R**.
+1. Write the posterior mean as a weighted average of the prior mean and the sample mean, and comment.
+:::
+
+
+:::{.exercise #BayesSequential}
+A goal-kicker has prior $\Theta \sim \text{Beta}(4, 4)$ (Example\ \@ref(exm:GoalKicking3)).
+In the first match, she lands $8$ of $10$ kicks; in the second match, $6$ of $10$ kicks.
+
+1. Find the posterior after the first match.
+1. Using that posterior as the prior for the second match, find the posterior after the second match.
+1. Show that the same posterior results from updating the original prior once, using all $14$ successes in $20$ kicks.
+1. Explain why this makes sense.
+:::
+
+
+:::{.exercise #BayesNormalNormal}
+As in Example\ \@ref(exm:ExamScores3), $X \mid \Theta \sim N(\Theta, 5^2)$ and $\Theta \sim N(60, 10^2)$.
+Now, four independent scores are observed for the same student, with sample mean $\bar{x} = 70$.
+
+1. Use Table\ \@ref(tab:PriorPosteriorTable) to find the posterior distribution of\ $\Theta$.
+1. Compare the posterior mean and variance with those from Example\ \@ref(exm:ExamScores3) for a single score of $x = 70$, and explain the differences.
+:::
+  
+
 ::::

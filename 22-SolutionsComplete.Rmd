@@ -1258,11 +1258,6 @@ c(
 ```
 
 
-:::{.answer data-latex=""}
-**Exercise\ \@ref(exr:SimulationSensivityNumber).**
-TBA.
-:::
-
 
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:SimulationMontyHall).**
@@ -3850,40 +3845,6 @@ lines(px ~ I(1:K),
 :::
 
 
-:::{.answer data-latex=""}
-**Exercise\ \@ref(exr:InvertMGFcontinuous).**
-
-1. Since $M_X(t) = \lambda/(\lambda - t)$, then $M_X(it) = \lambda/(\lambda - it)$.
-   Then
-\begin{align*}
-  f_X(x)
-  &= \int_{-\infty}^{\infty} M_X(it) ] \exp(-itx)\, dt \\
-  &= \int_{-\infty}^{\infty} \frac{\lambda}{\lambda - it} (\cos(-tx) + \sin(-tx))\, dt\\
-  &= \int_{-\infty}^{\infty} \frac{\lambda(\lambda + it)}{\lambda^2 + t^2} (\cos(tx) - \sin(tx))\, dt \\
-  &= \int_{-\infty}^\lambda \frac{\lambda}{\lambda^2 + t^2} (\lambda\cos(tx) + t\sin(tx))\, dt.
-\end{align*}
-
-
-```{r Integrand, echo=FALSE, fig.cap="The integrand.", fig.align="center", out.width='90%', fig.width=8, fig.height=3.5}
-t <- seq(-50, 2, # Recall: t only from -infty to lambda (= 2)
-         length = 1000)
-integrand <- function(t, lambda=2, x=1){
-  lambda / (lambda^2 + t^2) *
-    (lambda * cos(t * x) + t*sin(t*x))
-}
-
-plot(integrand(t) ~ t,
-     type = "l",
-     col = ColourSolid,
-     xlab = expression(italic(t)),
-     ylab = "Integrand",
-     lwd = 3,
-     las = 1)
-abline(h = 0,
-       col = "grey")
-```
-:::
-
 
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:PooledTest2).**
@@ -4110,15 +4071,6 @@ Let $D = 1$ if defective (prob\ $0.1$), $D = 0$ otherwise.
 1. Differentiating: $\kappa_1 = \mu$, $\kappa_2 = \sigma^2$, $\kappa_3 = 0$ and $\kappa_4 = 0$.
 2. $\gamma_1 = \kappa_3/\kappa_2^{3/2} = 0$; 
    $\gamma_2 = \kappa_4/\kappa_2^2 = 0$.
-:::
-
-
-:::{.answer data-latex=""}
-**Exercise\ \@ref(exr:MomentsFromCGF2).**
-
-1. $K'_X(t) = \lambda \exp(t)$, so $\kappa_r = \lambda$ for all $r \ge 1$.
-1. $\gamma_1 = \lambda/\lambda^{3/2} = 1/\sqrt{\lambda}$;
-   $\gamma_2 = \lambda/\lambda^2 = 1/\lambda$.
 :::
 
 
@@ -7184,7 +7136,7 @@ The upper $5$% exceedance probabilities and skewness reveal these differences cl
 A histogram of the positive values drawn with `freq = FALSE` has total area\ $1$, so it estimates the density of $X\mid X > 0$, not the probability function of\ $X$.
 To show both parts of the distribution on the same scale, the histogram heights are multiplied by the proportion of non-zero values, $1 - \Pr(X = 0)$, so that the point at $x = 0$ and the histogram together represent a total probability of\ $1$.
 
-```{r cpg_plots, fig.width=8, fig.height=3, out.width='100%'}
+```{r cpg_plots2, fig.width=8, fig.height=3, out.width='100%'}
 lambdas <- c(0.5, 2, 8)
 alpha   <- 2
 beta    <- 1
@@ -7223,7 +7175,7 @@ $$
 $$
 
 This is the MGF of a CPG$(\lambda_1 + \lambda_2, \alpha, \beta)$ distribution. 
-Since the MGF uniquely determines the distribution, $T$ has a CPG$(\lambda_1 + \lambda_2, \alpha, \beta)$. 
+Since the MGF uniquely determines the distribution, $T$ has a CPG$(\lambda_1 + \lambda_2, \alpha, \beta)$ distribution.
 
 
 Reproductive property of CPG:
@@ -7253,7 +7205,7 @@ cat("\nCDF comparison at deciles:\n")
 df_cdf <- data.frame(
   x      = round(x_pts, 2),
   sim    = round(sapply(x_pts, function(x) mean(T_sum <= x)), 3),
-   theory = round(sapply(x_pts, function(x) mean(T_theory <= x)), 3)
+  theory = round(tweedie::ptweedie(x_pts, xi = xi_T, mu = mu_T, phi = phi_T), 3)
 )
 print(df_cdf)
 ```
@@ -9847,17 +9799,6 @@ Then, $\operatorname{E}[Y \mid X\ge 1] = 12/5$.
 
 
 :::{.answer data-latex=""}
-**Exercise\ \@ref(exr:GammaExp).**
-For an exponential distribution, the MGF is $M_X(t) = (1 - \beta t)^{-1}$.
-The MGF is a sum is the product of the MGFs (Theorem\ \@ref(thm:MGFIndependent)), so the MGF of $W = Z_1 + Z_2 + \cdots + Z_n$ is
-$$
-   M_W(t) = \prod_{i = 1}^n (1 - \beta t)^{-1} =  (1 - \beta t)^{-n},
-$$
-which is the MGF of a gamma distribution with parameters\ $n$ and\ $\beta$, as to be shown. 
-:::
-
-
-:::{.answer data-latex=""}
 **Exercise\ \@ref(exr:DiscreteJointTable).**
 
 1. Adding:
@@ -10813,47 +10754,6 @@ $$
 Hence $\bar{X}$ is unbiased for $\lambda$.
 :::
 
-:::{.answer data-latex=""}
-**Exercise\ \@ref(exr:Unbiased2).**
-
-1. Since $X_i \sim \operatorname{Uniform}(0,\theta)$, we have $\operatorname{E}[X_i] = \theta/2$.
-   By linearity of expectation,
-$$
-  \operatorname{E}[2\bar{X}]
-  = \frac{2}{n}\sum_{i=1}^n \operatorname{E}[X_i]
-  = \frac{2}{n} \cdot \frac{n\theta}{2}
-  = \theta.
-$$
-  Hence $2\bar{X}$ is unbiased for $\theta$.
-
-2. The CDF of each $X_i$ is $F(x) = x/\theta$ for $x \in [0, \theta]$.
-   Since the $X_i$ are independent,
-$$
-  F_M(x)
-  = \Pr(M \leq x)
-  = \Pr(X_1 \leq x, \ldots, X_n \leq x)
-  = \left(\frac{x}{\theta}\right)^{\!n}, \quad x \in [0, \theta].
-$$
-  Differentiating, the PDF of $M$ is
-$$
-  f_M(x) = \frac{n}{\theta^n}\,x^{n - 1}, \quad x \in [0,\theta].
-$$
-  Hence
-$$
-  \operatorname{E}[M]
-  = \int_0^\theta x \cdot \frac{n}{\theta^n}\,x^{n - 1}\,dx
-  = \frac{n}{\theta^n}\int_0^\theta x^n\,dx
-  = \frac{n}{\theta^n} \cdot \frac{\theta^{n + 1}}{n + 1}
-  = \frac{n}{n + 1}\,\theta.
-$$
-  Since $\operatorname{E}[M] = n\theta/(n + 1) \neq \theta$, $M$ is biased for $\theta$, with bias $-\theta/(n + 1) < 0$, i.e.\ $M$ systematically underestimates $\theta$.
-3. From Part\ 2, $\operatorname{E}[M] = n\theta/(n + 1)$, so
-$$
-  \operatorname{E}\!\left[\frac{n + 1}{n}M\right] = \theta.
-$$
-Hence $M(n + 1)/n$ is an unbiased estimator of\ $\theta$.
-:::
-  
 
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:UnbiasedVarianceMu).**
@@ -11453,36 +11353,6 @@ Without the correction there is slightly more error.
 :::
 
 
-:::{.answer data-latex=""}
-**Exercise\ \@ref(exr:ExMeanVarIndep).**
-
-```{r out.width='70%', fig.cap="Correlations between sample mean and sample variance.", fig.align="center", fig.width=7, fig.height=3.5}
-set.seed(12)
-nsim <- 5000; n    <- 30
-
-results <- replicate(nsim, {
-  x <- rnorm(n, mean = 0, sd = 1)
-  c(mean(x), var(x))
-})
-
-xbars <- results[1, ]
-s2s   <- results[2, ]
-
-# 1. Scatterplot
-plot(xbars, s2s,
-     pch  = ".",
-     main = "Sample mean vs sample variance\nfrom N(0,1), n = 30",
-     xlab = expression(bar(X)),
-     ylab = expression(S^2))
-
-# 2. Correlation
-r <- cor(xbars, s2s)
-cat("Correlation between Xbar and S^2:", round(r, 4), "\n")
-```
-
-The scatterplot shows no discernible pattern and the correlation is very close to zero, consistent with the theoretical result that $\overline{X}$ and $S^2$ are independent when sampling from a normal distribution.
-:::
-
 
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:VarianceDecomposition).**
@@ -11762,19 +11632,32 @@ Both methods gives $0.68$.
 :::{.answer data-latex=""}
 **Exercise\ \@ref(exr:Reproduction).**
 
-1. $f(\theta| y)\propto f(y\mid\theta)\times f(\theta)$, where (given):
-$$
-    f(y\mid \theta) = (1 - \theta)^y\theta
-    \quad\text{and}\quad
-    f(\theta) = \frac{\theta^{m - 1}(1 - \theta)^{n - 1}}{B(m, n)}.
-$$
-  Combining then: $f(\theta| y)\propto \theta^{(m + 1) - 1} (1 - \theta)^{(n + y) - 1}$.
-   which is a beta distribution with parameters $m + 1$ and $n + y$.
-2. Prior: $\operatorname{E}[\theta] = m / (m + n) = 1.2/(1.2 + 2) = 0.375$.
-   So then, $\operatorname{E}[Y] = (1 - p)/p = 1.667$.
-3. Posterior: $\operatorname{E}[\theta] = (m + 1)/(m + 1 + n + y) = 0.3056$; slightly reduced.
+1. A beta distribution with parameters $a + 1$ and $b + y - 1$.
+2. $0.375$.
+3. $\operatorname{E}[Y] = 11$, versus $1/\operatorname{E}[\Theta] = 2.67$. 
+   The heavy right tail of $1/\Theta$ for small $\theta$ drives this.
+4: $\text{Beta}(2.2, 4)$, with mean $0.355$.
 :::
 
+
+:::{.answer data-latex=""}
+**Exercise\ \@ref(exr:BayesPoissonGamma).**
+Prior mean 10; posterior $\text{Gamma}(64, \text{rate } 5.4)$, mean $11.85$, $95$% interval $(9.13, 14.93)$; weights $0.074$ (prior) and $0.926$ (data).
+:::
+
+
+:::{.answer data-latex=""}
+**Exercise\ \@ref(exr:BayesSequential).**
+
+$\text{Beta}(12, 6)$, then $\text{Beta}(18, 10)$, the same either way.
+:::
+
+
+:::{.answer data-latex=""}
+**Exercise\ \@ref(exr:BayesNormalNormal).**
+$N(69.41, 5.88)$, versus $N(68, 20)$ from one score. 
+More data gives more weight to the data and a smaller posterior variance.
+:::
   
 
 <!-- Restore size of captions -->
