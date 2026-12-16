@@ -10,7 +10,7 @@ source("R/SetColours.R")
 ::: {.objectivesBox .objectives data-latex="{iconmonstr-target-4-240.png}"}
 On completion of this chapter, you should be able to:
 
-* determine the sampling distributions of a given order statistics.
+* determine the sampling distribution of a given order statistic, for continuous and discrete random variables.
 * explain how to find the distributions of order statistics.
 * use order statistics in practical problems.
 :::
@@ -43,7 +43,7 @@ $$
    \text{median} = 
    \begin{cases}
       \displaystyle\frac{X_{(n/2)} + X_{(n/2 + 1)}}{2} & \text{for $n$ even;}\\
-      X_{([n + 1]/2)}                     & \text{for $n$ is odd.}
+      X_{([n + 1]/2)}                                  & \text{for $n$ odd.}
   \end{cases}
 $$
 In some circumstances, the median for even\ $n$\ uses a slightly different formula.
@@ -59,22 +59,22 @@ The order statistics are
 $$
   x_{(1)} = 2; \quad  x_{(2)} = 3; \quad  x_{(3)} = 5; \quad  x_{(4)} = 5; \quad  x_{(5)} = 6.
 $$
-The minimum value is $X_{(1)} = 2$, and the maximum value is $X_{(5)} = 6$.
-The median value is $X_{(3)} = 5$.
+The minimum value is $x_{(1)} = 2$, and the maximum value is $x_{(5)} = 6$.
+The median value is $x_{(3)} = 5$.
 :::
 
 
 :::{.example #OrderedStatisticsMedianEvenn name="Median: $n$ even"}
 Consider a sample of six die rolls, say $Y_i$:
 $$
-  y_1 = 1; \quad y_2 = 4; \quad  y_3 = 6; \quad  y_4 = 2; \quad  y_5 = 5 \quad  y_6 = 1.
+  y_1 = 1; \quad y_2 = 4; \quad  y_3 = 6; \quad  y_4 = 2; \quad  y_5 = 5; \quad  y_6 = 1.
 $$
 The order statistics are 
 $$
   y_{(1)} = 1; \quad  y_{(2)} = 1; \quad  y_{(3)} = 2; \quad  y_{(4)} = 4; \quad  y_{(5)} = 5; \quad  y_{(6)} = 6.
 $$
-The minimum value is $y_{(1)} = 1$, and the maximum value is $y_{(4)} = 6$.
-The median value is $\left(X_{(3)} + X_{(4)}\right)/2 = (2 + 4)/2 = 3$, which is not one of the observations in the sample.
+The minimum value is $y_{(1)} = 1$, and the maximum value is $y_{(6)} = 6$.
+The median value is $\left(y_{(3)} + y_{(4)}\right)/2 = (2 + 4)/2 = 3$, which is not one of the observations in the sample.
 :::
 
 
@@ -93,12 +93,29 @@ $$
 
 
 
-:::{,example}
-EXAMPLE with range and IQR
+:::{.example #RangeIQRExample name="Range and IQR"}
+Consider the sample of $n = 8$ values
+$$
+  12,\ 7,\ 15,\ 9,\ 21,\ 10,\ 14,\ 8.
+$$
+The order statistics are
+$$
+  x_{(1)} = 7,\ x_{(2)} = 8,\ x_{(3)} = 9,\ x_{(4)} = 10,\ x_{(5)} = 12,\ x_{(6)} = 14,\ x_{(7)} = 15,\ x_{(8)} = 21.
+$$
+The range is $x_{(8)} - x_{(1)} = 21 - 7 = 14$.
+Since $n/4 = 2$ and $3n/4 = 6$, the IQR is $x_{(6)} - x_{(2)} = 14 - 8 = 6$.
+
+By default, **R** uses an interpolated definition of quantiles (Sect.\ \@ref(QuantilesOrderStats)), so gives a slightly different value for the IQR:
+
+```{r}
+s <- c(12, 7, 15, 9, 21, 10, 14, 8)
+diff(range(s))   # Range
+IQR(s)           # Inter-quartile range (R's default method)
+```
 :::
 
 
-Unless the sample size\ $n$ is a multiple of four, the exact order statistics $X_{(3n/4)}$ and $X_{(n/4 )}$ may not be defined, and in these situation different ways exist to approximate these order statistics.
+Unless the sample size\ $n$ is a multiple of four, the exact order statistics $X_{(3n/4)}$ and $X_{(n/4 )}$ may not be defined, and in these situations different ways exist to approximate these order statistics.
 
 
 
@@ -113,37 +130,32 @@ Consider a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$ drawn
 Then define $X_{(n)} = \operatorname{max}\{X_1, X_2, \dots, X_n\}$ as the maximum value in the sample.
 
 The distribution function for $X_{(n)}$ is $F_{X_{(n)}}(x) = \Pr(X_{{(n)}} \le x)$, by definition: the probability that the maximum value is less than some given value\ $x$.
-If the value of $X_{(n)}$ is less than or equal to some value\ $x$, then \emph{all} the values in the sample must be less than that value\ $x$.
+If the value of $X_{(n)}$ is less than or equal to some value\ $x$, then *all* the values in the sample must be less or equal to\ $x$.
 Since the observations $X_1, X_2, \dots X_n$ are all independent and identically distributed (iid),\index{iid} the probability that *all* observations are less than or equal to some value\ $x$ is
 $$
    F_{X_{(n)}}(x) = [F_X(x)]^{n}
 $$
-for $x \in R_X$.
+for $x \in \mathcal{R}_X$.
 
 The density function then is found by differentiating $F_{X_{(n)}}(x)$ with respect to\ $x$ (Sect.\ \@ref(DistributionFunction)), to obtain
 $$
    f_{X_{(n)}}(x) = n [F_X(x)]^{n - 1} \times f_X(x)
 $$
-for $x \in R_X$.
+for $x \in \mathcal{R}_X$.
 
 
-:::{.definition #OrderStatsMaximumDistn name="Distribution of the maximum value"}
+:::{.theorem #OrderStatsMaximumDistn name="Distribution of the maximum value"}
 Consider a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$ drawn independently from a continuous distribution with density function $f_X(x)$ and distribution function $F_X(x)$.
 Then the distribution function for the maximum value (order statistic $X_{(n)}$) is
 $$
-   F_{X_{(n)}}(x) = 
-       \begin{cases}
-      0                   & \text{for $x \le 0$}\\
-      [F_X(x)]^{n}        & \text{for $0 < x < 1$}\\
-      1                   & \text{for $x \ge 1$.}
-    \end{cases}
+   F_{X_{(n)}}(x) = [F_X(x)]^{n}
 $$
 and the density function is
 $$
    f_{X_{(n)}}(x) = 
       n [F_X(x)]^{n - 1} \times f_X(x) 
 $$
-for $x\in R_X$.
+for $x \in \mathcal{R}_X$.
 :::
 
 
@@ -162,14 +174,14 @@ $$
     1                & \text{for $x > 1$}.
   \end{cases}
 $$
-Hence, the density function for the maximum value in a sample of size\ $n$ is, from Def.\ \@ref(def:OrderStatsMaximumDistn),
+Hence, the density function for the maximum value in a sample of size\ $n$ is, from Def.\ \@ref(thm:OrderStatsMaximumDistn),
 $$
   f_{X_{(n)}}(x) 
   = n\, x^{n - 1} \times 1
   = n \, x^{n - 1},
 $$
 for $0 < x < 1$.
-In addition, the distribution function is, from Def.\ \@ref(def:OrderStatsMaximumDistn),
+In addition, the distribution function is, from Def.\ \@ref(thm:OrderStatsMaximumDistn),
 $$
   F_{X_{(n)}}(x) 
   = 
@@ -193,7 +205,7 @@ $$
   = 10 \, x^{9},
 $$
 for $0 < x < 1$.
-In addition, the distribution function is, from Def.\ \@ref(def:OrderStatsMaximumDistn),
+In addition, the distribution function is, from Def.\ \@ref(thm:OrderStatsMaximumDistn),
 $$
   F_{X_{(n)}}(x) 
   = 
@@ -206,13 +218,13 @@ $$
 Fig.\ \@ref(fig:OrderStatsMax) shows the probability density function (left panel) and the distribution function (right panel).
 For example, the probability that the largest value in a sample of size\ $10$ is smaller than\ $0.8$ is
 $$
-  F_{(10)}(0.8) = 0.8^{10} = 0.1073742\dots
+  F_{X_{(10)}}(0.8) = 0.8^{10} = 0.1073742\dots
 $$
 
 The expected value and variance of the maximum value are:
 \begin{align*}
-  \operatorname{E}[X_{(n)}]   &= \frac{10}{11} \approx 0.90909;\\
-  \operatorname{var}[X_{(n)}] &= \frac{10}{12} - \left( \frac{10}{11} \right)^2\approx 0.006887.
+  \operatorname{E}[X_{(10)}]   &= \frac{10}{11} \approx 0.90909;\\
+  \operatorname{var}[X_{(10)}] &= \frac{10}{12} - \left( \frac{10}{11} \right)^2\approx 0.006887.
 \end{align*}
 These results can be confirmed using a quick computer simulation:
 
@@ -234,7 +246,7 @@ cat("Variance of the maximum value", var(x_Max), "\n")
 :::
 
 
-```{r OrderStatsMax, echo=FALSE, fig.align="center", fig.cap="The distribution of the maximum value for the uniform distribution on $[0, 1]$ in a sample of size\\ $10$. Left: the probability density function of the maximum value $X_{(10)}$. Right: the distribution function of the maximum value $X_{(10)}$. The grey, dotted lines show $F_{(10)}(0.8)$.", fig.width=8, fig.height=4, out.width="90%"}
+```{r OrderStatsMax, echo=FALSE, fig.align="center", fig.cap="The distribution of the maximum value for the uniform distribution on $[0, 1]$ in a sample of size\\ $10$. Left: the probability density function of the maximum value $X_{(10)}$. Right: the distribution function of the maximum value $X_{(10)}$. The grey, dotted lines show $F_{X_{(10)}}(0.8)$.", fig.width=8, fig.height=4, out.width="90%"}
 
 par(mfrow = c(1, 2))
 
@@ -289,38 +301,38 @@ Consider again a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$
 Then define $X_{(1)} = \operatorname{min}\{X_1, X_2, \dots, X_n\}$ as the minimum value in the sample.
 
 The distribution function for $X_{(1)}$ is $F_{X_{(1)}}(x) = \Pr(X_{{(1)}} \le x)$.
-If the value of $X_{(1)}$ is less than or equal to some value\ $x$, then there must be *at least* one value less than that value\ $x$.
+If the value of $X_{(1)}$ is less than or equal to some value\ $x$, then there must be *at least* one value less or equal to\ $x$.
 Alternatively, this means that we cannot have *all* the sample values larger than the value\ $x$ (as then there must be *none* that are less than\ $x$).
 
 The probability that *all* values are larger than\ $x$ is $[1 - F_X(x)]^n$ (since all\ $n$ values have identical, independent distributions).
-Hence, the probability that *all* values are *not* larger than\ $x$ is
+Hence, the probability that *not all* values are larger than\ $x$ (that is, $F_{X_{(1)}}(x)$) is
 $$
   1 - [1 - F_X(x)]^n
 $$
-for $x \in R_X$.
+for $x \in \mathcal{R}_X$.
 The density function is found by differentiating $F_{X_{(1)}}(x)$ with respect to\ $x$ (Sect.\ \@ref(DistributionFunction)), to obtain
 $$
   f_{X_{(1)}}(x) = n [1 - F_X(x)]^{n-1} f_X(x)
 $$
-for $x \in R_X$.
+for $x \in \mathcal{R}_X$.
 
 
-:::{.definition #OrderStatsMinimumDistn name="Distribution of the minimum value"}
+:::{.theorem #OrderStatsMinimumDistn name="Distribution of the minimum value"}
 Consider a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$ drawn independently from a continuous distribution with density function $f_X(x)$ and distribution function $F_X(x)$.
 Then the distribution function for the minimum value (order statistic $X_{(1)}$) is
 $$
-   F_{(X_1)}(x) = 1 - [1 - F_X(x)]^{n}
+   F_{X_{(1)}}(x) = 1 - [1 - F_X(x)]^{n}
 $$
 and the density function is
 $$
-   f_{(X_1)}(x) = n [1 - F_X(x)]^{n - 1} \times f_X(x)
+   f_{X_{(1)}}(x) = n [1 - F_X(x)]^{n - 1} \times f_X(x)
 $$
-for $x\in R_X$.
+for $x \in \mathcal{R}_X$.
 :::
 
 
 :::{.example #OrderStatsMinUniform name="Uniform distribution: minimum value"}
-For the continuous uniform distribution (Sect.\ \@ref(ContinuousUniform)) defined on $[0, 1]$, the density function and distribution function are giuven in Example\ \@ref(exm:OrderStatsMaxUniform).
+For the continuous uniform distribution (Sect.\ \@ref(ContinuousUniform)) defined on $[0, 1]$, the density function and distribution function are given in Example\ \@ref(exm:OrderStatsMaxUniform).
 Using these, the density function for the minimum value in a sample of size\ $n$ is
 $$
   f_{X_{(1)}}(x) 
@@ -351,13 +363,13 @@ $$
   \begin{cases} 
     0                 & \text{for $x < 0$}\\
     1 - (1 - x)^{10}  & \text{for $0 \le x\le 1$}\\
-    1                 & \text{for $x > 0$.}
+    1                 & \text{for $x > 1$.}
   \end{cases}
 $$
 Figure\ \@ref(fig:OrderStatsMin) shows the probability density function (left panel) and the distribution function (right panel).
 For example, the probability that the smallest value in a sample of size\ $10$ is smaller than\ $0.2$ is
 $$
-  F_{(1)}(0.2) = 1 - (1 - 0.2)^{10} = 0.8926\dots
+  F_{X_{(1)}}(0.2) = 1 - (1 - 0.2)^{10} = 0.8926\dots
 $$
 This can be confirmed using a small simulation:
 
@@ -370,17 +382,17 @@ for (i in 1:num_Sims){
   x <- runif(sample_Size,
              min = 0,
              max = 1)
-  x_Min[i] <- max(x) 
+  x_Min[i] <- min(x) 
 }
 
 cat("Proportion of smallest values less than 0.2: ", 
-    round(sum(x_Min) / num_Sims, 3), "\n")
+    round(mean(x_Min < 0.2), 3), "\n")
 ```
 
 
 Using the density function of the minimum value, the expected value and the variance of the minimum value can be found too; for example,
 $$
-  \operatorname{E}[X_{(10)}] = \int_0^1 x \cdot 10(1 - x)^9\, dx = 1/11 = 0.0909\dots
+  \operatorname{E}[X_{(1)}] = \int_0^1 x \cdot 10(1 - x)^9\, dx = 1/11 = 0.0909\dots
 $$
 :::
 
@@ -439,10 +451,10 @@ lines( x = c(0.2, 0.2),
 
 The ideas developed above for the distribution of the minimum and maximum value in a sample can be applied to other order statistics also.
 Consider a sample from a continuous distribution with density function\ $f_X(x)$ and distribution function\ $F_X(x)$.
-The $k$th order statistic $X_{(k)}$ has the distribution function $F_{X_(k)}(x) = \Pr(X_{(k)}\le x)$. 
+The $k$th order statistic $X_{(k)}$ has the distribution function $F_{X_{(k)}}(x) = \Pr(X_{(k)}\le x)$. 
 By definition, this is the probability that the $k$th smallest value in the sample is less than (or equal to) some value\ $x$.
 
-Writing $X_{(k)} \le x$ means that *at least*\ $k$ of the\ $n$ observations are smaller than the value\ $x$; that is, $k, k + 1, \dots n$ of the\ $n$ observations are smaller than\ $x$.
+Writing $X_{(k)} \le x$ means that *at least*\ $k$ of the\ $n$ observations are less than or equal to\ $x$; that is, $k, k + 1, \dots, n$ of the observations are less than or equal to\ $x$.
 
 First, consider the case where exactly\ $k$ observations are smaller than\ $x$.
 This means there must be $k$\ observations with a value less than or equal to $x$; the probability of this is
@@ -475,27 +487,29 @@ From this distribution function, the probability density function can be obtaine
 $$
   f_{X_{(k)}}(x) 
   = \frac{d}{dx} F_{X_{(k)}}(x) 
-  = \frac{n!}{(k - 1)!\,(n - r)!}f_{X}(x) [F_{X}(x)]^{k - 1} [1 - F_{X}(x)]^{n - r},
+  = \frac{n!}{(k - 1)!\,(n - k)!}f_{X}(x) [F_{X}(x)]^{k - 1} [1 - F_{X}(x)]^{n - k},
 $$
-for $n > k \ge 1$ and\ $n$ and\ $k$ are integers.
+for integers $1 \le k \le n$.
 
 
-:::{.definition #OrderStatsDistn name="Distribution of an order statistic: continuous rv"}
+:::{.theorem #OrderStatsDistn name="Distribution of an order statistic: continuous rv"}
 Consider a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$ drawn independently from a continuous distribution with density function $f_X(x)$ and distribution function $F_X(x)$.
 Then the distribution function for the $k$th order statistic $X_{(k)}$ is
 \begin{equation}
   F_{X_{(k)}}(x) = \Pr(X_{(k)}\le x) 
   = 
-  \sum_{i = k}^n \binom{n}{k}\times [F_{X}(x)]^i \times [1 - F_{X}(x)]^{n - i}
+  \sum_{i = k}^n \binom{n}{i}\times [F_{X}(x)]^i \times [1 - F_{X}(x)]^{n - i}
    (\#eq:OrderStatisticDF)
 \end{equation}
 and the density function of the $k$th order statistic $X_{(k)}$ 
 is:
 \begin{equation}
-   f_{X_{(k)}}(x) = \frac{n!}{(k - 1)! (n - k)!} [F_X(x)]^{k-1} [1 - F_X(x)]^{n-k} f(x),
+   f_{X_{(k)}}(x) 
+   = 
+   \frac{n!}{(k - 1)! (n - k)!} [F_X(x)]^{k-1} [1 - F_X(x)]^{n-k} f_X(x),
    (\#eq:OrderStatisticPDF)
 \end{equation}
-where $n > k > 0$ and\ $n$ and\ $k$ are integers.
+for integers $1 \le k \le n$..
 :::
 
 
@@ -515,13 +529,13 @@ Consider simulating $5\,000$ samples of size $n = 10$ from a Unif$(0, 1)$ distri
 ```{r OrderStatsSimOnly}
 n <- 10   # Take samples of size 10
 
-samples2 <- replicate(5000,               # 1000 repetitions
+samples2 <- replicate(5000,               # 5000 repetitions
                       sort(runif(n))[2])  # 2nd order statistic
-samples6 <- replicate(5000,               # 1000 repetitions
+samples6 <- replicate(5000,               # 5000 repetitions
                       sort(runif(n))[6])  # 6th order statistic
 ```
 
-The distribution of $X_{(2)}$ (i.e., `samples2`) and $X_{(6)}$ (i.e., `samples6`) are shown in Fig.\  \@ref(fig:OrderStats1).
+The distribution of $X_{(2)}$ (i.e., `samples2`) and $X_{(6)}$ (i.e., `samples6`) are shown in Fig.\ \@ref(fig:OrderStats1).
 :::
 
 
@@ -558,8 +572,7 @@ hist(samples6,
      breaks = breaks,
      xlim = c(0, 1),
      las = 1,
-     main = expression(bold(atop(Distribution~of~italic(X)[(6)]),
-                            "("*the~maximum~value*")")),
+     main = expression(bold(Distribution~of~italic(X)[(6)])),
      xlab = expression(italic(x)[(6)]),
      ylab = "Density")
 lines( os6(x_Plot) ~ x_Plot,
@@ -569,78 +582,56 @@ lines( os6(x_Plot) ~ x_Plot,
 
 :::{.example #ServerRoom name="Air conditioner servicing"}
 A new server room has four air-conditioning units installed. 
-The lifetime of each unit (in hours) follows an exponential distribution with mean $\lambda = 2000\hs$. 
-The units operate independently.
-A service technician is called when *two* of the units fail. 
-We seek the distribution of the time until the call to the technician is made.
+The lifetime of each unit (in hours) follows an exponential distribution with mean $2000\hs$, and the units operate independently.
+A service technician is called when *two* of the units have failed. 
+We seek the distribution of the time until the technician is called.
 
-Let $T_1, T_2, T_3, T_4$ denote the lifetimes of the four units. 
-Then:
+Let $T_1, T_2, T_3, T_4$ denote the lifetimes of the four units, so that $T_i \sim \text{Exp}(\lambda)$ independently, with rate $\lambda = 1/2000$:
 $$
-  T_i \sim \text{Exponential}(\lambda)\quad\text{for $i = 1, 2, 3, 4$},
-$$
-where $\lambda = 1/2000$, and the $T_i$ are independent.
-That is,
-$$
-  f_{T_i}(t)= \frac{1}{\lambda}\exp(-t/\lambda)
+  f_{T}(t) = \lambda\exp(-\lambda t)
   \quad\text{and}\quad
-  F_{T_i}(t)= \exp(-t/\lambda)
+  F_{T}(t) = 1 - \exp(-\lambda t)
+  \quad\text{for $t > 0$}.
 $$
-for $0 < x < \infty$.
-
-Define the order statistics as $T_{(1)} < T_{(2)} < T_{(3)} < T_{(4)}$. 
-The technician is called at time \( T_{(2)} \), the *second failure*.
-Since we have $n = 4$ and $k = 2$, the distribution of $T_{(2)}$ is (from REF)
+The technician is called at time $T_{(2)}$, the time of the *second* failure.
+Using Eq.\ \@ref(eq:OrderStatisticPDF) with $n = 4$ and $k = 2$,
+\begin{align*}
+  f_{T_{(2)}}(t) 
+  &= \frac{4!}{1!\,2!} [1 - \exp(-\lambda t)]^1\, [\exp(-\lambda t)]^2 \, \lambda\exp(-\lambda t)\\
+  &= 12\lambda\big[\exp(-3\lambda t) - \exp(-4\lambda t)\big]
+  \quad\text{for $t > 0$}.
+\end{align*}
+Then
 $$
-   f_{T_{(2)}}(t) = 
-   6 [\exp(-t/\lambda)]^1 [1 - \exp(-t/\lambda)] ^2 \times \frac{1}{\lambda}\exp(-t/\lambda),
-$$
-which is very complicated.
-
-However, the exponential distribution has the *memoryless property* (REF), so a different approach is much simpler.
-The time to the *first* failure $T_{(1)}$ has the probability density function
-$$
-   T_{(1)} \sim \text{Exponential}(4\lambda)
-$$
-since *any* of the $4$\ units can fail first.
-The time *between* the first and second failure also has an exponential distribution, due to the memoryless property, this means that
-$$
-  T_{(2)} - T_{(1)} \sim \text{Exponential}(3\lambda)
-$$
-because only $3$\ units remain after the first failure.
-
-Thus, the total time until the second failure is:
-$$
-  T_{(2)} = E_1 + E_2
-$$
-where
-$$
-  E_1 \sim \text{Exp}(4\lambda) \quad\text{and}\quad E_2 \sim \text{Exp}(3\lambda).
+  \operatorname{E}[T_{(2)}]
+  = 12\lambda \int_0^\infty t\big[\exp(-3\lambda t) - \exp(-4\lambda t)\big]\,dt
+  = 12\lambda\left(\frac{1}{9\lambda^2} - \frac{1}{16\lambda^2}\right)
+  = \frac{7}{12\lambda}
+  \approx 1166.7\hs.
 $$
 
-This distribution is not exponential, but the *sum of two independent exponentials with different rates*.
-
-The expected value is
+The memoryless property of the exponential distribution gives the same result more directly, and with more insight.
+The time to the *first* failure is the minimum of four independent $\text{Exp}(\lambda)$ lifetimes, so $F_{T_{(1)}}(t) = 1 - [\exp(-\lambda t)]^4$ (Def.\ \@ref(thm:OrderStatsMinimumDistn)); that is, $T_{(1)} \sim \text{Exp}(4\lambda)$.
+Once one unit has failed, the three working units are 'as good as new' (by the memoryless property), so the extra time until the next failure is $T_{(2)} - T_{(1)} \sim \text{Exp}(3\lambda)$, independent of $T_{(1)}$.
+Hence $T_{(2)}$ is the sum of independent $\text{Exp}(4\lambda)$ and $\text{Exp}(3\lambda)$ random variables, and
 $$
-\operatorname{E}[T_{(2)}] = \frac{1}{4\lambda} + \frac{1}{3\lambda} = \frac{1}{\lambda} \left( \frac{1}{4} + \frac{1}{3} \right) = 2000 \cdot \frac{7}{12} = 1166.6\dots\hs.
+  \operatorname{E}[T_{(2)}] = \frac{1}{4\lambda} + \frac{1}{3\lambda} = 2000\times\frac{7}{12} \approx 1166.7\hs.
 $$
+On average, the technician is called after about\ $1167\hs$.
 
-On average, a technician will be called after about\ $1166.67\hs$.
+The PDF of this sum is a hypoexponential distribution\index{Convolution} (Example\ \@ref(exm:HypoExponential)):
+$$
+  \frac{(4\lambda)(3\lambda)}{4\lambda - 3\lambda}\big[\exp(-3\lambda t) - \exp(-4\lambda t)\big] 
+  = 12\lambda\big[\exp(-3\lambda t) - \exp(-4\lambda t)\big],
+$$
+agreeing with the result above.
+This approach extends to the $k$th failure out of\ $n$ components: $T_{(k)}$ is the sum of independent $\text{Exp}(n\lambda)$, $\text{Exp}((n - 1)\lambda)$, \dots, $\text{Exp}((n - k + 1)\lambda)$ random variables.
 :::
-
-
-
-The PDF of $T_{(2)}$ can be found using *convolution* (Sect.\ \@ref(Convolutions)):\index{Convolution}
-$$
-  f_{T_{(2)}}(t) = \int_0^t f_{E_1}(x) f_{E_2}(t - x)\, dx
-$$
-where $f_{E_1}(x) = 4\lambda \exp(-4\lambda x)$, and $f_{E_2}(x) = 3\lambda \exp(-3\lambda x)$.
-This approach can be extended to *any* $k$th failure out of\ $n$ components.
 
 
 ## Order statistics for discrete random variables {#OrderStatisticsDiscrete}
 
-Working with order statistics is easier with continuous random variables than for discrete random variables, because ties are not possible for continuous random variables (since $\Pr(X = x) = 0$ for some value\ $x$ when $X$ is a continuous random variable).
+Working with order statistics is easier with continuous random variables than for discrete random variables, because ties are not possible for continuous random variables (since $\Pr(X = x) = 0$ for every value\ $x$ when $X$ is a continuous random variable).
 As a result, the formulas for discrete random variables are more complicated than for continuous random variables, since they need to accommodate the possibility of ties in the sample.
 
 Let $X_1, X_2, \dots, X_n$ be iid from a discrete distribution with probability mass function
@@ -772,14 +763,14 @@ F_{X_{(1)}}(x)
 The probability mass function is the probability that all observations are at least\ $x$, but not all are greater than\ $x$:
 \begin{align*}
   p_{X_{(1)}}(x) 
-    &= \Pr(X_{(1)} \ge x) - \Pr(X_{(1)} \ge x+1) \\
+    &= \Pr(X_{(1)} \ge x) - \Pr(X_{(1)} > x) \\
     &= \big[ 1 - F_X(x^-) \big]^n - \big[ 1 - F_X(x) \big]^n.
 \end{align*}
 
 
 :::{.example #DiscreteOrderStatsDiceMin name="Rolling a fair die: minimum"}  
 Suppose a fair die is rolled $n = 10$ times, and the number\ $X$ that appears on each roll is recorded.
-Then $X \sim\text{Unif}(1, 6)$ and so
+Then\ $X$ has a discrete uniform distribution on $\{1, 2, \dots, 6\}$, and so
 $$
   p_X(x)
   = 
@@ -799,15 +790,14 @@ $$
 Then the distribution function for the minimum value (i.e., $X_{(1)}$) is
 \begin{align*}
   \Pr\big(X_{(1)} \le x\big) 
-  &= \big[1 - F_X(x - 1)\big]^{10} \\
+  &= \big[1 - F_X(x)\big]^{10} \\
   &= 
   \begin{cases}
     0 & \text{for $x < 1$}\\
     \displaystyle 1 - \left[1 -\frac{\lfloor{x}\rfloor}{6}\right]^{10} & \text{for $1 \le x\le 6$}\\
-    1 & \text{for $x > 6$}
+    1 & \text{for $x > 6$.}
   \end{cases}
 \end{align*}
-for $1 \le x\le 6$.
 If we focus on the distribution function at *integer outcomes* only,
 $$
   F_{X_{(1)}}(x) 
@@ -816,8 +806,8 @@ $$
 $$
 Since, for dice, the outcomes from rolling are consecutive integers, $x^- = x - 1$; hence, the corresponding probability mass function is:
 $$
-  \Pr\left(X_{(1)} = s\right) 
-  = \left(\frac{6 - x}{6}\right)^{10} - \left(\frac{5 - x}{6}\right)^{10}
+  \Pr\left(X_{(1)} = x\right) 
+  = \left(\frac{7 - x}{6}\right)^{10} - \left(\frac{6 - x}{6}\right)^{10}
   \quad
   \text{for $x = 1, \dots, 6$.}
 $$
@@ -842,7 +832,7 @@ The situation can be simulated and plotted also (the bars in Fig.\ \@ref(fig:Ord
 set.seed(62004) # For reproducibility
 
 # Replicate many sets of 10 rolls of a die
-rolls_In_Set <- 10  # Sets f 10 rolls
+rolls_In_Set <- 10  # Sets of 10 rolls
 num_Sims <- 1000    # Number of simulations
 
 rolls <- sample( x = 1:6,
@@ -863,7 +853,7 @@ min_Roll <- factor(min_Roll,
 
 For example, this means that in a set of $10$\ rolls, the probability that the minimum roll is a two is about
 $$
-  \Pr( X_{(7)} = 2) \approx 0.14 =  14\%.
+  \Pr( X_{(1)} = 2) \approx 0.14 =  14\%.
 $$
 :::
 
@@ -877,7 +867,7 @@ More generally, for the $k$th order statistic\ $X_{(k)}$ for a discrete random v
 
 First, define the *number* of observations less than or equal to\ $x$ as
 $$
-  Y = \sum_{j = 1}^n I\{X_j\le x\} \sim \mathrm{Binom}\!\left(n,\,F_X(x)\right).
+  Y = \sum_{j = 1}^n I\{X_j\le x\} \sim \text{Bin}\!\left(n, \,F_X(x)\right).
 $$
 Then
 \begin{align*}
@@ -887,7 +877,7 @@ Then
   &= \sum_{i = k}^n \binom{n}{i}\,F_X(x)^{i}\,[1 - F_X(x)]^{\,n - i}.
 \end{align*}
 
-For a discrete random variable\ $X$, the probability mass function is how much the distributions function 'jumps' at the values of\ $x$.
+For a discrete random variable\ $X$, the probability mass function is how much the distribution function 'jumps' at the values of\ $x$.
 So, the probability mass function for $X_{(k)}$ can be found from the distribution function as
 \begin{align*}
   p_{X_{(k)}}(x)
@@ -901,7 +891,7 @@ So, the probability mass function for $X_{(k)}$ can be found from the distributi
 
 
 :::{.definition #OrderStatsDistnDiscrete name="Distribution of an order statistic: discrete rv"}
-Consider a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$ drawn independently from a discrete distribution with probability mass function $f_X(x)$ and distribution function $F_X(x)$.
+Consider a sample of size\ $n$, say $X_1, X_2, \dots, X_n$, with all $X_i$ drawn independently from a discrete distribution with probability mass function $p_X(x)$ and distribution function $F_X(x)$.
 Then the distribution function of the $k$th order statistic $X_{(k)}$ is
 \begin{equation}
   F_{X_{(k)}}(x) 
@@ -909,7 +899,7 @@ Then the distribution function of the $k$th order statistic $X_{(k)}$ is
   = \sum_{i = k}^n \binom{n}{i}\, F_X(x)^{i}\,[1 - F_X(x)]^{n - i}
   (\#eq:OrderStatisticDFdiscrete)
 \end{equation}
-The probability mass function of the $k$th order statistic $X_{(k)}$ at integer values of\ $x\in R$ is:
+The probability mass function of the $k$th order statistic $X_{(k)}$ at each value\ $x$ in the support is:
 \begin{align}
   p_{X_{(k)}}(x) 
   &= F_{X_{(k)}}(x) - F_{X_{(k)}}(x^-)\notag \\
@@ -922,7 +912,7 @@ The probability mass function of the $k$th order statistic $X_{(k)}$ at integer 
          \right\}
    (\#eq:OrderStatisticPMF)
 \end{align}
-where $n > k > 0$ and\ $n$ and\ $k$ are integers.
+for integers $1 \le k \le n$..
 :::
 
 
@@ -960,46 +950,32 @@ $$
 for $x\in\{ 1, 2, 3, 4, 5, 6\}$.
 These can be computed in **R**, then plotted (the dots in Fig.\ \@ref(fig:OrderStatsDiscreteExample), right panel):
 
-```{r OrderStatsDiscrete10thSim}
-### SIMULATED 
-# Simulation, using  rolls  from the last Example
-Order_Stats_7 <- apply( rolls,
-                        MARGIN = 1, # i.e., across rows
-                        FUN = function(x){ sort(x)[7]} )
-
-Order_Stats_7 <- factor(Order_Stats_7, 
-                        levels = c(1:6))
-table(Order_Stats_7)/num_Sims
-```
-
-
-The situation can be simulated and plotted also (the bars in Fig.\ \@ref(fig:OrderStatsDiscreteExample), right panel): 
-
-
-
 ```{r OrderStatsDiscrete10thTheory}
-### SIMULATED 
-# Simulation, using  rolls  from the last Example
-Order_Stats_7 <- apply( rolls,
-                        MARGIN = 1, # i.e., across rows
-                        FUN = function(x){ sort(x)[7]} )
-
-Order_Stats_7 <- factor(Order_Stats_7, 
-                        levels = c(1:6))
-table(Order_Stats_7)/num_Sims
-
 ### THEORETICAL
 x_Values <- 1:6
 i <- 7:10
 DF <- array( dim = 6)
 
-for (x in seq_along(x_Values)){
+for (x in x_Values){
    DF[x] <- sum( choose(10, i) *
-                 (x/6)^i * ( (1 - (x/6)))^(10 - i) )
+                 (x/6)^i * (1 - x/6)^(10 - i) )
 }
 
 PMF <- diff( c(0, DF) )
 round(PMF, 3)
+```
+
+The situation can also be simulated (the bars in Fig.\ \@ref(fig:OrderStatsDiscreteExample), right panel), using the simulated `rolls` from Example\ \@ref(exm:DiscreteOrderStatsDiceMin):
+
+```{r OrderStatsDiscrete10thSim}
+### SIMULATED 
+Order_Stats_7 <- apply( rolls,
+                        MARGIN = 1, # i.e., across rows
+                        FUN = function(x){ sort(x)[7]} )
+
+Order_Stats_7 <- factor(Order_Stats_7, 
+                        levels = c(1:6))
+table(Order_Stats_7)/num_Sims
 ```
 
 For example, this means that, in a set of $10$\ rolls, the probability that the seventh smallest roll is a two is about
@@ -1009,7 +985,7 @@ $$
 :::
 
 
-```{r OrderStatsDiscreteExample, echo=FALSE, fig.align="center", fig.cap="Left: the distribution of the first order statistic (the minimum roll), in sets of $10$\\ rolls. Right: the distribution of the $7$th order statistic, in sets of $10$\\ rolls. In both cases, the bars show the values from $1\\,000$ simulated sets of $10$\\ rolls, and the solid dots are the theoretical values.", fig.width=8, fig.height=4, out.width="90%", results='hide', echo=FALSE}
+```{r OrderStatsDiscreteExample, echo=FALSE, fig.align="center", fig.cap="Left: the distribution of the first order statistic (the minimum roll), in sets of $10$\\ rolls. Right: the distribution of the $7$th order statistic, in sets of $10$\\ rolls. In both cases, the bars show the values from $1\\,000$ simulated sets of $10$\\ rolls, and the solid dots are the theoretical values.", fig.width=8, fig.height=4, out.width="90%", results='hide'}
 
 par( mfrow = c(1, 2))
 
@@ -1069,12 +1045,12 @@ For example, the sample median is $X_{(\lceil n/2 \rceil)}$ (or an average of tw
 
 
 ::: {.softwareBox .software data-latex="{iconmonstr-laptop-4-240.png}"}
-General order statistics in **R** are found by first *sorting* the sample values using `sort()`, and the selecting the relevant values from the result using *indexing*; for example, `sort(x_Values)[3]` selects the *third sorted* value from the sample.  
+General order statistics in **R** are found by first *sorting* the sample values using `sort()`, then selecting the relevant values from the result using *indexing*; for example, `sort(x_Values)[3]` selects the *third sorted* value from the sample.  
 
 
 **R** can also find quantiles,\index{Quantiles} using the `quantile()` function.
-`quantile(x, probs)` computes the order statistics specified as probabilities (called *quantiles*)\index{Quantiles} defined in `prob`.
-Generally, the *exact* quantiles cannot be found, and are approximated.
+`quantile(x, probs)` computes the sample quantiles\index{Quantiles} for the probabilities given in `probs`.
+Sample quantiles are not uniquely defined when they fall between two order statistics.
 **R** offers *nine* different methods for approximating quantiles that cannot be exactly defined [@hyndman1996sample].
 :::
 
@@ -1093,8 +1069,8 @@ x_Sort <- sort(x_Sample)
 # Examine first few values:
 head( round( x_Sort, 4) )
 
-# Compute 25th quantiles (first quartile)
-# Using each of the none different methods in R:
+# Compute 0.25 quantile (first quartile)
+# Using each of the nine different methods in R:
 for (method in (1:9)){
   cat("Method ", method, ": ",
       round( quantile(x_Sort, 0.25, type = method), 5),
@@ -1115,17 +1091,21 @@ Selected answers appear in Sect.\ \@ref(AnswersOrderStatistics).
 
 ::::{.exerciseList}
 :::{.exercise #OrderStatisticsUniform}
-Prove that the probably density function for the order statistics in the case of the continuous uniform distribution, shown in Eq.\ \@ref(eq:ContinuousUniformPMForder), is a valid density function.
-(Hint: observe the similarity between Eq.\ \@ref(eq:ContinuousUniformPMForder) and the beta density function in Sect.\ \@ref(BetaDistribution).)
+Show that, for a sample of size\ $n$ from the continuous uniform distribution on $[0, 1]$, the PDF of the $k$th order statistic is
+$$
+  f_{X_{(k)}}(x) = \frac{n!}{(k - 1)!\,(n - k)!}\, x^{k - 1}(1 - x)^{n - k}\quad\text{for $0 < x < 1$},
+$$
+and that this is a valid PDF.
+(Hint: compare with the beta distribution in Sect.\ \@ref(BetaDistribution).)
 :::
 
 
 :::{.exercise #OrderStatisticsUniformExpectations}
 Prove that the expected value and variance of the order statistics in the case of the continuous uniform distribution are
 $$
-  \operatorname{E}[X] = k/(n + 1)\qquad\text{and}\qquad \operatorname{var}[X] = \frac{k (k + 1)}{(n + 1)(n + 2)},
+  \operatorname{E}[X_{(k)}] = \frac{k}{n + 1}\qquad\text{and}\qquad \operatorname{var}[X_{(k)}] = \frac{k (n - k + 1)}{(n + 1)^2(n + 2)},
 $$
-as in Sect.\ \@ref(OrderStatisticsDistribution).
+where $X_{(k)}$ is the $k$th order statistic in a sample of size\ $n$ from the uniform distribution on $[0, 1]$.
 (Hint: observe the similarity between Eq.\ \@ref(eq:ContinuousUniformPMForder) and the beta density function in Sect.\ \@ref(BetaDistribution).)
 :::
 
@@ -1149,7 +1129,7 @@ Suppose a sample of\ $n$ independent values is taken from the exponential distri
 
 1. Determine the distribution function for the minimum value, $X_{(1)}$.
 2. Hence determine the density function for the minimum value, $X_{(1)}$.
-3. What is the probability that the minimum value in a sample of size\ $n$ is larger than $\lambda/2$?
+3. What is the probability that the minimum value in a sample of size\ $n$ is larger than half the population mean, $1/(2\lambda)$?
 4. Compute the expected value of the minimum value in the sample.
 :::
 
@@ -1159,18 +1139,18 @@ Suppose a sample of\ $n$ independent values is taken from the exponential distri
 
 1. Determine the distribution function for the maximum value, $X_{(n)}$.
 2. Hence determine the density function for the maximum value, $X_{(n)}$.
-3. What is the probability that the maximum value in a sample of size\ $n$ is larger than $\lambda/2$?
+3. What is the probability that the maximum value in a sample of size\ $n$ is larger than half the population mean, $1/(2\lambda)$?
 4. Compute the expected value of the maximum value in the sample.
 :::
 
-:::{.exercise}
-A new computer server room has four air-conditioning units installed.
-The lifetime of each unit follows an exponential, with a mean lifetime of $2000\hs$.
-When two units fail, a service technician is called.
 
-1. Describe the distribution showing the wait time until a technician need to be called. 
+:::{.exercise #ServerRoomThird}
+Consider again the server room in Example\ \@ref(exm:ServerRoom), but suppose the technician is called only when *three* of the four units have failed.
+
+1. Find the PDF of the time until the technician is called, using Eq.\ \@ref(eq:OrderStatisticPDF).
+2. Use the memoryless property to find the expected time until the technician is called.
+3. Confirm your answer to Part\ 2 by simulation in **R**.
 :::
-
 
 
 :::{.exercise #OrderStatsDiscreteSpecialCases}
@@ -1202,14 +1182,15 @@ and use $(R, S, T)$ to denote the *number* of observations that are less than, e
       0.3 & \text{for $x = 3$}.
     \end{cases}
   $$
-  Show that the above expressions and Equation\ \@ref(eq:OrderStatisticDFdiscrete) are equivalent for the case $n = 3$ and finding the second order statistic $X_{(2)}$.
+  For $n = 3$, find $\Pr(X_{(2)} = 2)$ in two ways: using Equation\ \@ref(eq:OrderStatisticPMF), and using the multinomial distribution from Part\ 1, noting that $X_{(k)} = x$ exactly when $R < k \le R + S$.
+  Show that both give the same answer.
 :::
 
 
 :::{.exercise #RandomNumbers}
 Suppose you choose a number at random from the continuous uniform distribution between\ $0$ and\ $1$. 
 Then, you keep choosing numbers from this $\text{Unif}(0, 1)$ distribution until you obtain a number larger than the one you started with. 
-You record the number of times you have to select a number before you have success (i.e., a larger number that the initially-selected number). 
+You record the number of times you have to select a number before you have success (i.e., a larger number than the initially-selected number). 
 
 More precisely:
 
@@ -1217,7 +1198,8 @@ More precisely:
 2. You then draw $Y_1, Y_2, \dots \overset{\text{iid}}{\sim} \text{Unif}(0, 1)$, until you get a value $Y_n > X$.
 3. Your score is $N$, the number of trials until this happens.
 
-What is the expected value of\ $N$, the number of values to draw to exceed the initially-selected number?
+What is the expected value of\ $N$, the number of values to draw to exceed the initially-selected number? 
+(Hint: first find $\operatorname{E}[N \mid X = x]$.)
 :::
 
 
@@ -1237,14 +1219,14 @@ The cable fails as soon as the *first* strand breaks.
 A levee is designed to withstand the maximum annual water level. 
 Suppose the maximum water levels (in metres) over the next $10$\ years are independent and follow a Uniform distribution $U(0, 15)$.
 
-1. What is the CDF of the $10$-year maximum, $X_{(10)}$?
+1. What is the distribution function of the $10$-year maximum, $X_{(10)}$?
 2. Calculate the probability that the $10$-year maximum exceeds $14\ms$.
 3. In **R**, simulate $1\,000$ decades and find the empirical median of $X_{(10)}$.
 :::
 
 
 :::{.exercise #OrderSequencing}
-A sequencer reads a DNA fragment $n$\ times to ensure accuracy. 
+A sequencer reads a DNA fragment three times to ensure accuracy.
 Let\ $X_i$ be the quality score of the $i$-th read. 
 To filter out noise, the lab uses the **median** score of three reads ($X_{(2)}$). 
 Assume $X_i \sim U(0, 100)$.
@@ -1257,8 +1239,8 @@ Assume $X_i \sim U(0, 100)$.
 
 :::{.exercise #OrderSensors}
 A satellite has three redundant temperature sensors. 
-The system remains operational as long as at least two sensors provide a reading below $80^0$C. 
-Let\ $X_i$ be the temperature read by sensor\ $i$, where $X_i \sim \text{Normal}(\mu=75, \sigma=5)$.
+The system remains operational as long as at least two sensors provide a reading below $80^\circ$C. 
+Let\ $X_i$ be the temperature read by sensor\ $i$, where $X_i \sim N(\mu=75, \sigma^2=5^2)$.
 
 1. Express the *system success* event in terms of an order statistic.
 2. Calculate the probability of success using the **R** function `pnorm()` and the binomial logic (or order statistic CDF).
